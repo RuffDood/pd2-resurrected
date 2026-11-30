@@ -6,8 +6,7 @@ registers one command named after itself; `core-events` takes sub-commands, the 
 A test fails when a plugin command or a `core-events event` word is missing from this page
 (`tools/tests/test_console_commands_doc.py`).
 
-Not here: Cartographer's commands (the map plugin, built in d2r-tools: see its docs there) and D2RLoader's own
-`cheat ...` commands (toolkit `knowledge/cheat-commands.md`).
+Not here: D2RLoader's own `cheat ...` commands (toolkit `knowledge/cheat-commands.md`).
 
 Log lines go to the plugin's log (`core-maps.log` for core-events, whose plugin id is `core-maps`).
 
@@ -42,7 +41,7 @@ Example: `core-ui`.
 
 `core-ui stash personal|materials|maps|bossing|<n>` : opens the stash (if closed) and selects a tab, so a game check
 needs no clicks. `personal` and `materials` are the stock tabs, `maps` and `bossing` ours, `<n>` is shared page `n`
-(1-20; 16 is the Maps page, 20 the Bossing page). Dev only: it opens the stash anywhere, not only in town, so use it in town for checks. Precondition: in a game; fails with a usage line if the stash tab signatures were not found. Log line:
+(1-22; 16 is the Maps page, 20 the Bossing page). Dev only: it opens the stash anywhere, not only in town, so use it in town for checks. Precondition: in a game; fails with a usage line if the stash tab signatures were not found. Log line:
 `stash tabs: console opened <Personal|Materials|Maps|Bossing|Shared> (page <n>)`, or `stash tabs: console open failed (<result>)`. Example: `core-ui stash maps`.
 
 ## aa-settings-host

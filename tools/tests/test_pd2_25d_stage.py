@@ -1,0 +1,366 @@
+"""pd2_25d_stage (#2321) on synthetic inputs: missing inputs fail clearly, and the LOD check keeps unrelated models."""
+import argparse
+import json
+import os
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_25d_stage as S  # noqa: E402
+
+
+def table(models):
+    """A model_lod_desc.bin: models = [(key, bound, [[mesh tag, ...] per LOD])], sorted by key."""
+    n1 = len(models)
+    n2 = sum(len(m[2]) for m in models)
+    n3 = sum(len(lod) for m in models for lod in m[2])
+    a1, a2 = 24, 24 + n1 * 44
+    a3 = a2 + n2 * 12
+    head = struct.pack("<6i", n1, a1 - 4, n2, a2 - 12, n3, a3 - 20)
+    e1, e2, e3 = bytearray(), bytearray(), bytearray()
+    for i, (key, b, lods) in enumerate(models):
+        at = a1 + i * 44
+        first_lod = a2 + len(e2)
+        e1 += struct.pack("<I6fB3xIII", key, -b, -b, -b, b, b, b, (1 << len(lods)) - 1 << 1, len(lods),
+                          first_lod - (at + 36), 32)
+        for lod in lods:
+            p = a2 + len(e2)
+            e2 += struct.pack("<B3xII", 0, len(lod), a3 + len(e3) - (p + 8))
+            for tag in lod:
+                e3 += struct.pack("<6fIHH", -1, -1, -1, 1, 1, tag, 1, 1, 0x20)
+    return head + bytes(e1 + e2 + e3)
+
+
+class LodCheckTests(unittest.TestCase):
+    BASE = [(10, 1.0, [[1], [2]]), (20, 2.0, [[3]])]
+
+    def test_an_added_model_keeps_the_others(self):
+        merged = table(self.BASE[:1] + [(15, 5.0, [[9]])] + self.BASE[1:])
+        self.assertEqual(S.lost_entries(table(self.BASE), merged), [])
+
+    def test_a_changed_or_dropped_model_is_reported(self):
+        self.assertEqual(S.lost_entries(table(self.BASE), table([(10, 1.0, [[1], [7]]), (20, 2.0, [[3]])])),
+                         ["0000000a"])
+        self.assertEqual(S.lost_entries(table(self.BASE), table(self.BASE[:1])), ["00000014"])
+        self.assertEqual(S.lost_entries(table(self.BASE), table(self.BASE[:1]), {20}), [])
+
+    @unittest.skipUnless(os.environ.get("PD2R_MXL"), "set PD2R_MXL to an MXL2012-D2R checkout")
+    def test_mxl_merge_keeps_the_others(self):
+        sys.path.insert(0, str(Path(os.environ["PD2R_MXL"]) / "tools"))
+        import model_lod_desc
+        donor, new = "data/hd/a/donor.model", "data/hd/b/new.model"
+        fnv = model_lod_desc.fnv
+        base = table(sorted([(fnv(donor), 1.0, [[1]]), (fnv("data/hd/c/other.model"), 2.0, [[2], [3]])]))
+        merged = model_lod_desc.add(base, {new: donor}, {new: ((0, 0, 0), (4, 4, 4))})
+        self.assertEqual(S.lost_entries(base, merged, {fnv(new)}), [])
+        self.assertIn(fnv(new), S.lod_entries(merged))
+
+
+LOCAL = ("PD2R_MXL", "PD2R_S14", "PD2R_D2R_EXTRACT")
+
+
+@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
+class DeterministicBuildTests(unittest.TestCase):
+    """PD2R_S14: pd2-data/s14-alliance with extract/pd2maps (MXL mpq_extract.py); PD2R_D2R_EXTRACT: D2R 93847 extract."""
+
+    def test_two_clean_builds_match(self):
+        s14, d2r = Path(os.environ["PD2R_S14"]), Path(os.environ["PD2R_D2R_EXTRACT"])
+        tiles = d2r / "data/global/tiles"
+        dt1 = [f"act4/{p}.dt1" for p in ("fort/plaza", "fort/interior", "fort/exterior", "fort/foregate", "mesa/floor",
+                                          "mesa/inv_wall", "mesa/stairs")]
+        repo = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = []
+            for n in (1, 2):
+                out = Path(tmp) / f"out{n}"
+                argv = ["build", "--mxl", os.environ["PD2R_MXL"],
+                        "--ds1", str(s14 / "extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1"),
+                        *[x for r in dt1 for x in ("--dt1", f"{r}={tiles / r}")],
+                        "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
+                        "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
+                        "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"),
+                        "--out", str(out)]
+                self.assertEqual(S.main(argv), 0)
+                files = {p.relative_to(out).as_posix(): S.sha(p) for p in sorted(out.rglob("*")) if p.is_file()}
+                runs.append(((out / "manifest.json").read_bytes(), files))
+            self.assertEqual(runs[0][0], runs[1][0])
+            self.assertEqual(runs[0][1], runs[1][1])
+            manifest = json.loads(runs[0][0])
+            self.assertEqual({k: v for k, v in runs[0][1].items() if k != "manifest.json"}, manifest["outputs"])
+            self.assertEqual(manifest["audit"]["base_entries_kept"] + manifest["audit"]["models"],
+                             manifest["audit"]["lod_entries"])
+
+
+class InputTests(unittest.TestCase):
+    def args(self, root, **kw):
+        a = dict(mxl=root / "mxl", ds1=root / "m.ds1", dt1=["act4/fort/plaza.dt1=" + str(root / "p.dt1")],
+                 palette=root / "pal.dat", act=4, excel=root / "excel", d2r=root / "d2r", lod_base=root / "lod.bin",
+                 name="pd2r25d/x.ds1")
+        a.update(kw)
+        return argparse.Namespace(**a)
+
+    def layout(self, root):
+        files = ["mxl/tools/sprite_scene.py", "mxl/tools/ds1_remap.py", "m.ds1", "p.dt1", "pal.dat", "lod.bin",
+                 "d2r/filelist.txt", "d2r/data/hd/model_lod_desc.bin", "d2r/data/global/excel/objpreset.txt",
+                 *[f"excel/{t}" for t in ("Levels.txt", "LvlPrest.txt", "LvlTypes.txt", "MonStats.txt", "MonPreset.txt",
+                                          "objects.txt", "LvlMaze.txt")],
+                 *[f"d2r/{S.DONOR}_lod{n}.model" for n in range(5)]]
+        for f in files:
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
+            (root / f).write_bytes(b"x")
+        (root / "d2r/data/global/palette/act4").mkdir(parents=True)
+        (root / "d2r/data/global/palette/act4/pal.dat").write_bytes(b"x")
+
+    def test_complete_inputs_pass_and_are_hashed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.layout(root)
+            roles = S.check_inputs(self.args(root))
+            self.assertIn("dt1:act4/fort/plaza.dt1", roles)
+            self.assertEqual(roles["ds1"], S.sha(root / "m.ds1"))
+
+    def test_each_missing_input_is_named(self):
+        cases = [("d2r/filelist.txt", "filelist.txt"), (f"d2r/{S.DONOR}_lod3.model", "_lod3"), ("p.dt1", "--dt1"),
+                 ("lod.bin", "--lod-base"), ("excel/LvlPrest.txt", "lvlprest.txt"), ("mxl/tools/sprite_scene.py", "--mxl")]
+        for rel, word in cases:
+            with self.subTest(rel), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.layout(root)
+                (root / rel).unlink()
+                with self.assertRaisesRegex(SystemExit, word.replace(".", r"\.")):
+                    S.check_inputs(self.args(root))
+
+    def test_a_wrong_palette_or_a_casc_name_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.layout(root)
+            (root / "pal.dat").write_bytes(b"y")
+            with self.assertRaisesRegex(SystemExit, "palette"):
+                S.check_inputs(self.args(root))
+            (root / "pal.dat").write_bytes(b"x")
+            (root / "d2r/filelist.txt").write_text("data:data/global/tiles/pd2r25d/x.ds1\n")
+            with self.assertRaisesRegex(SystemExit, "CASC"):
+                S.check_inputs(self.args(root))
+            with self.assertRaisesRegex(SystemExit, "REL=FILE"):
+                S.check_inputs(self.args(root, name="other.ds1", dt1=["nofile"]))
+
+
+class HiddenTileTests(unittest.TestCase):
+    def test_hidden_cells_are_not_drawn(self):
+        cells = [0x00a00001, 0x80a00001, 0x80000005, 0x00000005, 0x80000000 | 0x01207001, 0x00107001, 0x80000000, 0]
+
+        class Ds1:  # stands in for MXL ds1_remap.Ds1: 2x1 cells, 1 wall layer (+ orientation), 1 floor, shadow, 8 header bytes
+            width, height, walls, floors, layers_at = 2, 1, 1, 1, 8
+
+            def __init__(self, data):
+                self.data = data
+
+            def cells(self, i):
+                return struct.unpack_from("<2I", self.data, 8 + i * 8)
+
+        data, n = S.drawn_only(b"HEADER!!" + struct.pack("<8I", *cells) + b"tail", Ds1)
+        self.assertEqual(n, 2)  # the wall and the floor; the orientation and shadow layers keep their high bit
+        self.assertEqual(data, b"HEADER!!" + struct.pack("<8I", 0x00a00001, 0, 0x80000005, 5, 0, 0x00107001,
+                                                         0x80000000, 0) + b"tail")
+
+
+class KeySpecularTests(unittest.TestCase):
+    """#2342: the black ground and dark art reflected the stock key light (specularContribution 1.0) as a grey sheet."""
+
+    def test_the_biome_gets_a_day_light_without_key_specular(self):
+        def light(name, spec):
+            return {"type": "Entity", "name": name, "components": [
+                {"type": "DirectionalLightDefinitionComponent", "power": 25.0, "specularContribution": spec}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            out, d2r = Path(tmp) / "out/data", Path(tmp) / "d2r"
+            stock = [f"data/hd/env/vis/act4_fort_{t}.json" for t in ("day", "night")]
+            vis = {"name": "act4_fort_day", "entities": [light("global_key_light", 1.0), light("player_key_light", 1.0)]}
+            (d2r / "data/hd/env/vis").mkdir(parents=True)
+            (d2r / stock[0]).write_text(json.dumps(vis), encoding="utf-8")
+            biome = {"name": "pd2r25d_x", "dependencies": {"json": [{"path": p} for p in stock]},
+                     "visualDataFilenames": [{"visualDataFilename": p} for p in stock]}
+            (out / "hd/env/biome").mkdir(parents=True)
+            (out / "hd/env/biome/pd2r25d_x.json").write_text(json.dumps(biome), encoding="utf-8")
+            scene = Path(tmp) / "scene.json"
+            scene.write_text(json.dumps({"biomeFilename": "data/hd/env/biome/pd2r25d_x.json"}), encoding="utf-8")
+            rel = S.no_key_specular(out, d2r, scene)
+            self.assertEqual(rel, "data/hd/env/vis/pd2r25d_x.json")
+            got = json.loads((out / "hd/env/vis/pd2r25d_x.json").read_text("utf-8"))
+            spec = {e["name"]: e["components"][0]["specularContribution"] for e in got["entities"]}
+            self.assertEqual(spec, {"global_key_light": 0.0, "player_key_light": 1.0})
+            b = json.loads((out / "hd/env/biome/pd2r25d_x.json").read_text("utf-8"))
+            self.assertEqual({v["visualDataFilename"] for v in b["visualDataFilenames"]}, {rel})
+            self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
+
+
+class StackFlatTests(unittest.TestCase):
+    """#2364: two wall layers' lower walls in one cell z-fight; the later one is lifted, so verify's zfight finds none."""
+
+    @staticmethod
+    def piece(name, model, x, z, y=0.0):
+        return {"name": name, "components": [{"type": "TransformDefinitionComponent", "position": {"x": x, "y": y, "z": z}},
+                                             {"type": "ModelDefinitionComponent", "filename": model}]}
+
+    def test_a_zfight_pair_is_stacked_and_a_clean_scene_is_left_alone(self):
+        import pd2_25d_light as L
+        lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/lower_%d_0_1.model"
+        wall = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/wall_1_0_1.model"
+        doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
+                            self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
+                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0)]}
+        def classes(d):
+            return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
+                    for c in e["components"] if c.get("filename")}
+        self.assertEqual(L.zfight(doc["entities"], classes(doc)), [("mxt_17_9_0", "mxt_17_9_1")])
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / "scene.json"
+            scene.write_text(json.dumps(doc), encoding="utf-8")
+            self.assertEqual(S.stack_flat(scene), 1)
+            got = json.loads(scene.read_text("utf-8"))
+            self.assertEqual(L.zfight(got["entities"], classes(got)), [])
+            ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
+            self.assertEqual(ys, [0.0, S.LAYER_GAP, 0.0, 0.0, 0.0])   # only the later lower wall moves
+            clean = json.dumps({"entities": doc["entities"][2:]})
+            scene.write_text(clean, encoding="utf-8")
+            self.assertEqual(S.stack_flat(scene), 0)
+            self.assertEqual(scene.read_text("utf-8"), clean)   # untouched, byte for byte
+
+
+class ShipDt1Tests(unittest.TestCase):
+    def test_only_mod_prefixed_tile_files_are_shipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.dt1"
+            src.write_bytes(b"dt1")
+            out = Path(tmp) / "data"
+            got = S.ship_dt1([f"act2/palace/palace.dt1={src}", f"PD2R25D/PD2assets/DjinnFloor.dt1={src}"], out)
+            self.assertEqual(got, ["pd2r25d/pd2assets/djinnfloor.dt1"])
+            self.assertEqual((out / "global/tiles/pd2r25d/pd2assets/djinnfloor.dt1").read_bytes(), b"dt1")
+            self.assertFalse((out / "global/tiles/act2").exists())
+
+
+class TextureLimitTests(unittest.TestCase):
+    """#2438: no .texture over D2R's TEX_MAX_SIDE; a floor atlas over it is cut into bands without changing a pixel."""
+
+    def test_a_texture_over_the_limit_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, w, h in (("ok", 8192, 8192), ("big", 8192, 16384)):
+                (Path(tmp) / f"{name}.texture").write_bytes(b"<DE(" + struct.pack("<3I", S.FMT_BC3, w, h))
+            got = S.oversized(Path(tmp))
+            self.assertEqual(len(got), 1)
+            self.assertIn("big.texture is 8192 x 16384", got[0])
+
+    def test_each_picture_lies_whole_in_one_band(self):
+        pad, band, height = 4, 100, 260
+        places = {k: (8, 4 + 40 * k) for k in range(6)}   # 32 rows tall + 2 pad: rows 0-40, 40-80, ... 200-240
+        rects = {k: (0, 0, 16, 32) for k in places}
+        starts, of = S.floor_bands(places, rects, height, band, pad)
+        self.assertEqual(starts, [0, 80, 160])            # the picture at rows 80-120 would straddle row 100
+        for k, (x, y) in places.items():
+            y0 = starts[of[k]]
+            self.assertTrue(y0 <= y - pad and y + 32 + pad <= y0 + band <= height)
+
+    def test_a_split_wall_atlas_stays_under_the_limit_with_its_uvs(self):
+        import types
+        import numpy as np
+        from PIL import Image
+        scale, W, H = 4, 8, 4096   # #2482: 1x wall atlas 8 x 4096, picture 32 x 16384: two bands of 2048 rows
+        keys = [(1, 0, k) for k in range(H // 40 - 1)]
+        places = {"wall_%d_%d_%d" % k: (2, 4 + 40 * i) for i, k in enumerate(keys)}
+        rects = {n: (0, 0, 4, 32) for n in places}
+        px = np.random.default_rng(0).integers(0, 255, (H * scale, W * scale, 4), dtype=np.uint8)
+        wrote, meshes, passed = {}, [], []
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        handle = types.SimpleNamespace(by_file={"w.dt1": {k: [types.SimpleNamespace(pixels=[(0, 0, 1)])] for k in keys}},
+                                       group=lambda p: "g-a5", palette=None, name="m")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=4, FLAT_NRM="n", FLAT_ORM="o"), ATLAS="data/t/%s_alb.texture", MODEL="%s/%s/%d_%d_%d",
+            CLASS_OF={1: "wall"}, WALL="wall", existing_tiles=lambda out, g: set(), tile_name=lambda key, n: "wall_%d_%d_%d" % key,
+            albedo_file=lambda albedo, name: Path(albedo) if name == "g-a5" else None,
+            make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects), fill_pinholes=lambda rgba: rgba,
+            texture_pixels=lambda rgba, name, opts: (px, scale), write_texture=write_texture,
+            mesh_of=lambda v, r, uv, light, skirt: (uv, [0]))
+        models = types.SimpleNamespace(write=lambda path, verts, tris, tex: meshes.append((path, verts, tex)))
+        with tempfile.TemporaryDirectory() as tmp:
+            art = Path(tmp) / "g-a5_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            opts = types.SimpleNamespace(albedo=str(art), export=None, black_fill="keep")
+            needed = {"g-a5": {(k, 0) for k in keys}, "small-a5": set()}
+            stats = S.split_write_groups(ss, lambda out, hs, nd, m, o: passed.append(sorted(nd)) or {})(
+                Path(tmp), [handle], needed, models, opts)
+        self.assertEqual(passed, [["small-a5"]])           # a group under the limit goes to MXL's own write_groups
+        self.assertEqual(sorted(wrote), ["g-a5-b0_alb.texture", "g-a5-b1_alb.texture"])
+        self.assertTrue(all(max(a.shape[:2]) <= S.TEX_MAX_SIDE for a in wrote.values()))
+        self.assertEqual((stats["g-a5"]["tiles"], len(meshes)), (len(keys), len(keys)))
+        for path, (u0, v0, u1, v1), tex in meshes:
+            band = wrote[tex["alb"].rsplit("/", 1)[-1]]
+            bh, bw = band.shape[:2]
+            x, y = places["wall_" + path.rsplit("/", 1)[-1]]
+            got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
+            self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+
+    def test_a_wall_tile_without_a_pixel_is_not_drawn(self):
+        import types
+        full, empty = types.SimpleNamespace(pixels=[(0, 0, 5)]), types.SimpleNamespace(pixels=[])
+        walls = S.drawn_walls(lambda self, orients: [(0, 0, 0, full), (1, 0, 0, empty), (2, 0, 1, full)])
+        self.assertEqual([w[0] for w in walls(None, "o")], [0, 2])
+
+    def test_a_split_floor_keeps_every_pixel_and_its_uvs(self):
+        import types
+        import numpy as np
+        from PIL import Image
+        scale, W, H = 4, 8, 4096   # 1x atlas 8 x 4096, picture 32 x 16384: two bands of 2048 rows
+        places = {k: (2, 4 + 40 * k) for k in range(H // 40 - 1)}
+        rects = {k: (0, 0, 4, 32) for k in places}
+        px = np.random.default_rng(0).integers(0, 255, (H * scale, W * scale, 4), dtype=np.uint8)
+        wrote, meshes = {}, []
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=4, FLAT_NRM="n", FLAT_ORM="o"), CHUNK=16,
+            FLOOR_ATLAS="data/m/%s_floor_alb.texture", CHUNK_MODEL="data/m/%s/rock_%d_%d.model",
+            albedo_file=lambda albedo, name: Path(albedo), make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects),
+            solid_edges=lambda rgba, steps: rgba, texture_pixels=lambda rgba, name, opts: (px, scale),
+            write_texture=write_texture, chunk_mesh=lambda quads, r, uvs: (quads, uvs),
+            chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
+        models = types.SimpleNamespace(write=lambda path, quads, uvs, tex: meshes.append((quads, uvs, tex)))
+        floors = [(k % 16, k // 16 * 16, 0, types.SimpleNamespace(key=k, pixels=None)) for k in places]
+        with tempfile.TemporaryDirectory() as tmp:
+            art = Path(tmp) / "m_floor_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            opts = types.SimpleNamespace(albedo=str(art), export=None)
+            ents, _size = S.split_write_floor(ss, None)(Path(tmp), types.SimpleNamespace(stem="m", palette=None), floors,
+                                                        models, opts, iter(range(10 ** 6)))
+        self.assertEqual(sorted(wrote), ["m_floor0_alb.texture", "m_floor1_alb.texture"])
+        self.assertTrue(all(a.shape[:2] == (S.TEX_MAX_SIDE, W * scale) for a in wrote.values()))
+        self.assertEqual(len({e["name"] for e in ents}), len(ents))
+        for quads, uvs, tex in meshes:
+            band = wrote[tex["alb"].rsplit("/", 1)[-1]]
+            bh, bw = band.shape[:2]
+            for _dx, _dy, _n, k in quads:
+                u0, v0, u1, v1 = uvs[k]
+                x, y = places[k]
+                got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
+                self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+
+
+class LevelColumnsTests(unittest.TestCase):
+    def test_an_act_v_test_row_draws_no_edges(self):
+        """PD2 194 Imperial Boss Map (Act V, DrawEdges 1) crashed the warp at D2R+0x21D111 (#2350)."""
+        imperial = {"Id": "194", "Act": "4", "DrawEdges": "1", "Pal": "4"}
+        self.assertEqual(S.level_columns(imperial, ["Pal", "DrawEdges"]), {"Pal": "4", "DrawEdges": "0"})
+        desert = {"Id": "194", "Act": "1", "DrawEdges": "1"}   # acts 1-3 have an edge tile: kept
+        self.assertEqual(S.level_columns(desert, ["DrawEdges"]), {"DrawEdges": "1"})
+
+
+if __name__ == "__main__":
+    unittest.main()

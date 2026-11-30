@@ -170,6 +170,7 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/corruption_marks.cpp
 	core-ui/menu_names.cpp
 	core-ui/descdam_lines.cpp
+	core-ui/level_automap.cpp
 	core-ui/plugin.rc
 )
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
@@ -182,17 +183,10 @@ modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 )
 target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 
-# Host self-check of common/event_link.h (#944): not shipped, not in `all`. With CARTOGRAPHER_SRC (a d2r-tools
-# plugins/cartographer/src checkout, read-only) it also checks Cartographer's own stat code.
-set(CARTOGRAPHER_SRC "" CACHE PATH "Cartographer src/ folder for event_link_check (optional)")
+# Host self-check of common/event_link.h (#944): not shipped, not in `all`.
 add_executable(event_link_check EXCLUDE_FROM_ALL tests/event_link_check.cpp)
 target_include_directories(event_link_check PRIVATE common)
 target_compile_features(event_link_check PRIVATE cxx_std_20)
-if(CARTOGRAPHER_SRC)
-	target_sources(event_link_check PRIVATE "${CARTOGRAPHER_SRC}/statplan/statplan.cpp")
-	target_include_directories(event_link_check PRIVATE "${CARTOGRAPHER_SRC}/statplan")
-	target_compile_definitions(event_link_check PRIVATE CARTOGRAPHER_CHECK)
-endif()
 core_options(event_link_check)
 add_executable(event_roll_check EXCLUDE_FROM_ALL tests/event_roll_check.cpp)
 target_include_directories(event_roll_check PRIVATE common)
@@ -214,17 +208,29 @@ target_include_directories(rathma_split_check PRIVATE common)
 target_compile_features(rathma_split_check PRIVATE cxx_std_20)
 core_options(rathma_split_check)
 
+# Native maps' spell 16 open (#2360): core-events/maps/native_open.h has no engine types.
+add_executable(native_open_check EXCLUDE_FROM_ALL tests/native_open_check.cpp)
+target_include_directories(native_open_check PRIVATE core-events)
+target_compile_features(native_open_check PRIVATE cxx_std_20)
+core_options(native_open_check)
+
+# Native maps' stat route table (#2361): core-events/maps/native_stats.h's table has no engine types.
+add_executable(native_stats_check EXCLUDE_FROM_ALL tests/native_stats_check.cpp)
+target_include_directories(native_stats_check PRIVATE core-events)
+target_compile_features(native_stats_check PRIVATE cxx_std_20)
+core_options(native_stats_check)
+
+# Native maps' area tables (#2363): core-events/maps/native_area.h's tables have no engine types.
+add_executable(native_area_check EXCLUDE_FROM_ALL tests/native_area_check.cpp)
+target_include_directories(native_area_check PRIVATE core-events)
+target_compile_features(native_area_check PRIVATE cxx_std_20)
+core_options(native_area_check)
+
 # Map stacking's stat compare (#1326): plugin/common/map_stack.h has no engine types.
 add_executable(map_stack_check EXCLUDE_FROM_ALL tests/map_stack_check.cpp)
 target_include_directories(map_stack_check PRIVATE common)
 target_compile_features(map_stack_check PRIVATE cxx_std_20)
 core_options(map_stack_check)
-
-# Map boss loot by map tier (#1423): plugin/common/map_boss_tier.h has no engine types.
-add_executable(map_boss_tier_check EXCLUDE_FROM_ALL tests/map_boss_tier_check.cpp)
-target_include_directories(map_boss_tier_check PRIVATE common)
-target_compile_features(map_boss_tier_check PRIVATE cxx_std_20)
-core_options(map_boss_tier_check)
 
 # Invaders' legacy art path redirect (#1215): plugin/common/invader_art_path.h has no engine types.
 add_executable(invader_art_check EXCLUDE_FROM_ALL tests/invader_art_check.cpp)

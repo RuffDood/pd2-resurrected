@@ -16,9 +16,12 @@
 #include "nihlathak_ai.h"
 #include "log.h"
 #include "placements.h"
+#include "rathma.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <cstdio>
 #include <iterator>
 
@@ -35,10 +38,11 @@ constexpr int32_t StatCooldown1 = 499, StatPhase = 500;  // mon_cooldown1/2 (PD2
 constexpr int32_t StatColdMastery = 331, StatColdPierce = 305;
 constexpr int32_t StateResistAll = 8;  // PD2 0x10380770 sets it with the resists
 constexpr int32_t ImmuneStats[] = {39, 43, 41, 45, 37, 36};  // fire, cold, lightning, poison, magic, damage resist
-// The arena centre: the `centre` spot of Diablo Clone's Cartographer arena (arenaspots.txt, #958); {0, 0} when none
-auto Centre() noexcept -> placements::Spot {
+// The arena centre: the `centre` spot of the Dclone level he is in (Cartographer's arenaspots.txt on 145, #958;
+// placements/dclone.cpp on 170, #2328); {0, 0} when none
+auto Centre(int32_t level) noexcept -> placements::Spot {
 	placements::Spot c{0, 0};
-	ArenaSpotOf("dclone", "centre", &c);
+	ArenaSpotAt(level, "centre", &c);
 	return c;
 }
 constexpr int32_t FarPlayer = 0x17c;                         // squared distance
@@ -119,7 +123,7 @@ auto ScanMonsters(Game* game, Unit* self, int32_t level, Unit** onSpot, int max,
 			}
 			const int32_t classId = At<int32_t>(u, UnitClassId);
 			adds |= classId >= FirstAdd && classId <= LastAdd;
-			if (onSpot != nullptr && u != self && *spotCount < max && Dist2(u, Centre().x, Centre().y) <= 10) {
+			if (onSpot != nullptr && u != self && *spotCount < max && Dist2(u, Centre(level).x, Centre(level).y) <= 10) {
 				onSpot[(*spotCount)++] = u;
 			}
 		}
@@ -208,8 +212,8 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	// PD2 aims the path at the centre (0x103331e0) before the run: UberDiabRun's start (srvst 71) keeps that point
 	const auto runToCentre = [&]() {
 		d2r::Engine<void (*)(void*, int32_t, int32_t) noexcept>(d2r::rva::PathSetTargetXY)(
-			At<void*>(unit, d2r::rva::UnitPath), Centre().x, Centre().y);
-		Cast(game, unit, m.Skill(7), m.Mode(7), nullptr, Centre().x, Centre().y, 50);
+			At<void*>(unit, d2r::rva::UnitPath), Centre(level).x, Centre(level).y);
+		Cast(game, unit, m.Skill(7), m.Mode(7), nullptr, Centre(level).x, Centre(level).y, 50);
 		SetImmune(game, unit, true);
 	};
 	if (novas == m.Aip(5)) {
@@ -218,7 +222,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 		return;
 	}
 	if (novas > 0) {
-		const int32_t d = Dist2(unit, Centre().x, Centre().y);
+		const int32_t d = Dist2(unit, Centre(level).x, Centre(level).y);
 		if (d > 30) {
 			runToCentre();
 			return;
@@ -231,7 +235,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 			for (int i = 0; i < count; ++i) {
 				KillQuietly(game, onSpot[i]);
 			}
-			Cast(game, unit, m.Skill(8), m.Mode(8), nullptr, Centre().x, Centre().y, 50);
+			Cast(game, unit, m.Skill(8), m.Mode(8), nullptr, Centre(level).x, Centre(level).y, 50);
 			return;
 		}
 		const int32_t cold = (m.Aip(5) - novas + 1) * m.Aip(6);
@@ -373,7 +377,7 @@ auto ThinkSoul(Game* game, Unit* unit, uint8_t* tick) noexcept -> void {
 	int32_t x = 0, y = 0, tx = 0, ty = 0, spread = -1;
 	if (m.Aip(8) != 2 && m.Aip(8) != 3) {
 		// A random spot in the 50x50 square around the arena centre
-		const placements::Spot c = Centre();
+		const placements::Spot c = Centre(level);
 		x = c.x - 25 + static_cast<int32_t>(d2r::RandomBelow(seed, 50));
 		y = c.y - 25 + static_cast<int32_t>(d2r::RandomBelow(seed, 50));
 	} else {

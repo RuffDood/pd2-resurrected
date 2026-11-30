@@ -14,8 +14,8 @@
 param(
     [Parameter(Mandatory)] [string]$Game,
     [string]$Data = "",
-    [string]$Cartographer = "",  # optional cartographer.dll to test a branch build; copied after the companions, which carry the pinned release
     [string]$Toolkit = "",  # d2rAI-toolkit checkout (default: the toolkit's finder: D2R_TOOLKIT, else a walk up, so worktrees find it)
+    [switch]$NoCartographer,  # no-op since Cartographer's retirement (#2367); kept so older lane briefs still run
     [switch]$NoValidate,
     [switch]$KeepExtras  # keep third-party plugins in <Game>\d2rloader\plugins (a slot set up on purpose)
 )
@@ -102,6 +102,15 @@ if ($Data) {
                 if ($LASTEXITCODE -ne 0) { throw "companions fetch failed ($LASTEXITCODE)" }
             } finally { Pop-Location }
         }
+        # The 2.5D maps' models and textures are built from this D2R's own files, not kept in git (#2418), once per
+        # build key into the shared cache; the mod's image folders are junctions to it (#2489). Modkit's sync walks into
+        # a junction and would delete the shared images through it, so they go first and come back after the install.
+        $maps25d = Join-Path $Data "tools\pd2_25d_install.py"
+        $modData = Join-Path $root "$mod.mpq\data"
+        if (Test-Path $maps25d) {
+            py -3 $maps25d --unlink $modData --data $Data
+            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install --unlink failed ($LASTEXITCODE)" }
+        }
         if ($NoValidate) { py -3 -m modkit build $Data --no-validate } else { py -3 -m modkit build $Data }
         if ($LASTEXITCODE -ne 0) { throw "modkit build failed ($LASTEXITCODE)" }
         # Classic and LoD read excel/base/: give them our tables too (#1853)
@@ -124,7 +133,7 @@ if ($Data) {
         } else {
             py -3 -m modkit --game $Game install $Data
             if ($LASTEXITCODE -ne 0) { throw "modkit install failed ($LASTEXITCODE)" }
-            # The companion plugins (Cartographer included) are mandatory to play (#1188).
+            # The companion plugins are mandatory to play (#1188).
             if ($companions) {
                 Push-Location $Data
                 try {
@@ -133,6 +142,10 @@ if ($Data) {
                     $companionsInstalled = $true
                 } finally { Pop-Location }
             }
+        }
+        if (Test-Path $maps25d) {
+            py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
+            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install failed ($LASTEXITCODE)" }
         }
     } finally { Pop-Location }
     foreach ($f in $saved.Keys) {
@@ -149,10 +162,13 @@ if ($companionsInstalled -and -not $KeepExtras) {
     Move-UnlistedCompanions -Plugins $plugins -Manifest (Join-Path $Data "companions\manifest.json") `
         -Backup (Join-Path "C:\D2RTestSlots\backups\stray-plugins-$(Get-Date -Format yyyy-MM-dd)" (Split-Path $Game -Leaf))
 }
-if (-not $companionsInstalled) { Write-Warning "companions (Cartographer included) were not installed or updated: pass -Data <project with companions/manifest.json>" }
-if ($Cartographer) {
-    if (-not (Test-Path $Cartographer)) { throw "$Cartographer missing" }
-    New-Item -ItemType Directory -Force $plugins | Out-Null
-    Copy-Item $Cartographer $plugins -Force
-    Write-Output "installed cartographer.dll (override) -> $plugins"
+if (-not $companionsInstalled) { Write-Warning "companions were not installed or updated: pass -Data <project with companions/manifest.json>" }
+# Cartographer is retired (#2367): an old cartographer.dll in the mod folder would hook the native maps' sites, so it
+# always goes, even on a plugins-only install (no -Data, so no companion prune). Move, never delete.
+$carto = Join-Path $plugins "cartographer.dll"
+if (Test-Path $carto) {
+    $backup = Join-Path "C:\D2RTestSlots\backups\stray-plugins-$(Get-Date -Format yyyy-MM-dd)" (Split-Path $Game -Leaf)
+    New-Item -ItemType Directory -Force $backup | Out-Null
+    Move-Item -LiteralPath $carto (Join-Path $backup "cartographer-$(Get-Date -Format HHmmss).dll")
+    Write-Output "moved cartographer.dll -> $backup (retired, #2367)"
 }

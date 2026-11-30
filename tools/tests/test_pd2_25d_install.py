@@ -1,0 +1,453 @@
+"""pd2_25d_install (#2418): only images leave the build unchecked, and laying them keeps files/data in step."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_25d_install as I  # noqa: E402
+
+
+def put(root: Path, files: dict):
+    for rel, data in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+
+
+class CheckTests(unittest.TestCase):
+    def test_images_pass_and_every_other_file_must_equal_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            built, data, keep = Path(tmp) / "built", Path(tmp) / "data", Path(tmp) / "keep"
+            put(built, {"hd/env/model/pd2r25d/a.model": b"m", "hd/env/preset/pd2r25d/x.json": b"{}"})
+            put(data, {"hd/env/preset/pd2r25d/x.json": b"{}"})
+            self.assertEqual(I.check_against_git(built, data, keep), ["hd/env/model/pd2r25d/a.model"])
+            put(built, {"hd/env/preset/pd2r25d/x.json": b"{1}", "hd/env/vis/new.json": b"{}"})
+            with self.assertRaises(SystemExit) as e:
+                I.check_against_git(built, data, keep)
+            self.assertIn("x.json: differs", str(e.exception))
+            self.assertIn("new.json: built, but not in files/data", str(e.exception))
+            self.assertEqual((keep / "hd/env/preset/pd2r25d/x.json").read_bytes(), b"{1}")
+
+
+class LayTests(unittest.TestCase):
+    def test_copies_changed_keeps_equal_and_removes_stale_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, data = Path(tmp) / "out", Path(tmp) / "data"
+            put(out, {"hd/env/model/pd2r25d/a.model": b"new", "hd/env/texture/pd2r25d/t.texture": b"same", ".done": b"k"})
+            put(data, {"hd/env/model/pd2r25d/a.model": b"old", "hd/env/texture/pd2r25d/t.texture": b"same",
+                       "hd/env/model/pd2r25d/stale.model": b"x", "hd/env/preset/keep.json": b"{}"})
+            self.assertEqual(I.lay(out, data), (1, 1, 1))
+            self.assertEqual((data / "hd/env/model/pd2r25d/a.model").read_bytes(), b"new")
+            self.assertFalse((data / "hd/env/model/pd2r25d/stale.model").exists())
+            self.assertTrue((data / "hd/env/preset/keep.json").exists())   # outside IMAGES: never touched
+            self.assertFalse((data / ".done").exists())
+
+
+class NamesTests(unittest.TestCase):
+    def test_mxl_copy_writes_our_names_and_the_maps_come_from_the_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mxl, view = Path(tmp) / "mxl", Path(tmp) / "view"
+            put(mxl, {"tools/a.py": b'M = "data/hd/env/model/mxl/wallsprite/%s"; P = "mxl2012_classic_"; X = "mxl2012-art"',
+                      "tools/maps_upscale.py": b"keep"})
+            got = I.pd2r_names(mxl, view)
+            self.assertEqual((got / "tools/a.py").read_bytes(),
+                             b'M = "data/hd/env/model/pd2r25d/wallsprite/%s"; P = "pd2r25d_"; X = "mxl2012-art"')
+            self.assertEqual((got / "tools/maps_upscale.py").read_bytes(), b"keep")
+        found = I.maps(I.ROOT / "files" / "data")
+        self.assertTrue(found and all(m["biome"] and m["stock_level"] for m in found))
+        self.assertTrue(all((I.ROOT / "files/data/global/tiles" / m["name"]).is_file() for m in found))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class MapsTests(unittest.TestCase):
+    def test_pd2_only_type_takes_its_biome_and_the_stock_level_of_its_like_type(self):
+        def table(*rows):
+            return ("\r\n".join("\t".join(r) for r in rows) + "\r\n").encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            put(data, {
+                "global/tiles/pd2r25d/d.ds1": b"x",
+                "global/excel/levels.txt": table(("Id", "Pal", "LevelType"), ("14", "1", "14"), ("15", "1", "28"), ("16", "1", "30"), ("17", "1", "34"), ("18", "1", "31"), ("19", "1", "25"), ("20", "1", "29"), ("21", "1", "27"), ("300", "1", "42")),
+                "global/excel/lvlprest.txt": table(("LevelId", "Files", "File1", "Dt1Mask"), ("300", "1", "pd2r25d/d.ds1", "1")),
+                "global/excel/lvltypes.txt": table(("Id", "File 1"), ("42", "ACT2/Palace/harem.dt1")),
+            })
+            old = I.FIRST_MOD_LEVEL
+            I.FIRST_MOD_LEVEL = 170
+            try:
+                (m,) = I.maps(data)
+            finally:
+                I.FIRST_MOD_LEVEL = old
+            self.assertEqual((m["biome"], m["stock_level"]), ("act2_palace", 14))
+
+
+class MapKeyTests(unittest.TestCase):
+    def test_a_map_input_rekeys_that_map_only_and_other_rows_do_not(self):
+        def table(*rows):
+            return ("\r\n".join("\t".join(r) for r in rows) + "\r\n").encode()
+        lv = ("Id", "Pal", "LevelType")
+        pr = ("LevelId", "Files", "File1", "Dt1Mask")
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/tiles/pd2r25d/b.ds1": b"b",
+                       "global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28")),
+                       "global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "1"),
+                                                          ("301", "1", "pd2r25d/b.ds1", "1")),
+                       "global/excel/lvltypes.txt": table(("Id", "File 1"), ("28", "ACT4/Lava/lavay.dt1")),
+                       "global/excel/objects.txt": table(("Id",), ("0",)), "global/excel/lvlmaze.txt": table(("Name", "Level"))})
+            A = dict(name="pd2r25d/a.ds1", dt1=["ACT4/Lava/lavay.dt1"], act=4, biome="act4_lava", level=300, stock_level=104)
+            B = dict(A, name="pd2r25d/b.ds1", level=301)
+            d2r = {"data/global/excel/levels.txt": "1", "data/global/tiles/ACT4/Lava/lavay.dt1": "2", "filelist.txt": "3"}
+            key = lambda m, d=d2r: I.map_key(m, data, d, {})   # noqa: E731
+            a, b = key(A), key(B)
+            # another map's rows and D2R files (a batch adding level 302) leave both keys alone
+            put(data, {"global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28"), ("302", "1", "29")),
+                       "global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "1"),
+                                                          ("301", "1", "pd2r25d/b.ds1", "1"),
+                                                          ("302", "1", "pd2r25d/c.ds1", "1"))})
+            self.assertEqual((key(A), key(B, d=dict(d2r, **{"data/global/tiles/ACT5/x.dt1": "4"}))), (a, b))
+            # A's own row re-keys A only
+            put(data, {"global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "3"),
+                                                          ("301", "1", "pd2r25d/b.ds1", "1"))})
+            self.assertNotEqual(key(A), a)
+            self.assertEqual(key(B), b)
+            put(data, {"global/tiles/pd2r25d/b.ds1": b"b2"})
+            self.assertNotEqual(key(B), b)
+            # a table read whole re-keys every map; so do the D2R tables
+            b = key(B)
+            self.assertNotEqual(key(B, d=dict(d2r, **{"data/global/excel/levels.txt": "9"})), b)
+            put(data, {"global/excel/objects.txt": table(("Id",), ("1",))})
+            self.assertNotEqual(key(B), b)
+            # (a) the mod's model_lod_desc.bin, which every build rewrites, keys no map (D2R's own table does, in d2r)
+            a, b = key(A), key(B)
+            put(data, {"hd/model_lod_desc.bin": b"a build's merged table"})
+            self.assertEqual((key(A), key(B)), (a, b))
+            self.assertNotEqual(key(A, d=dict(d2r, **{"data/hd/model_lod_desc.bin": "5"})), a)
+            # (b) rows in tables the stage never reads (automap, lvlwarp, lvlsub) key no map; another level's lvlmaze row neither
+            put(data, {"global/excel/automap.txt": table(("LevelName",), ("x",)), "global/excel/lvlwarp.txt": table(("Id",), ("9",)),
+                       "global/excel/lvlsub.txt": table(("Type",), ("1",)),
+                       "global/excel/lvlmaze.txt": table(("Name", "Level"), ("c", "302"))})
+            self.assertEqual((key(A), key(B)), (a, b))
+            put(data, {"global/excel/lvlmaze.txt": table(("Name", "Level"), ("c", "302"), ("a", "300"))})
+            self.assertEqual(key(B), b)
+            self.assertNotEqual(key(A), a)
+
+
+class StepKeyTests(unittest.TestCase):
+    def test_a_tool_file_rekeys_only_its_own_step_and_install_rekeys_none(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tools, data = Path(tmp) / "tools", Path(tmp) / "data"
+            code = {"pd2_25d_stage.py": b"from pd2_25d_helper import x", "pd2_25d_light.py": b"l", "pd2_25d_upscale.py": b"u",
+                    "pd2_25d_install.py": b"i", "pd2_25d_helper.py": b"import pd2_25d_deep", "pd2_25d_deep.py": b"d"}
+            put(tools, code)
+            put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/excel/levels.txt": b"Id\tLevelType\r\n300\t28\r\n"})
+            A = dict(name="pd2r25d/a.ds1", dt1=[], act=4, biome="act4_lava", level=300, stock_level=104)
+
+            def keys():
+                return I.map_key(A, data, {}, {}), I.light_key(A, data, {}, "stage output", {})
+            with mock.patch.object(I, "TOOLS", tools):
+                stage1, lit = keys()
+                put(tools, {"pd2_25d_install.py": b"i2", "pd2_25d_upscale.py": b"u2"})
+                self.assertEqual(keys(), (stage1, lit))
+                put(tools, {"pd2_25d_light.py": b"l2"})
+                self.assertEqual(keys()[0], stage1)
+                self.assertNotEqual(keys()[1], lit)
+                lit = keys()[1]
+                put(tools, {"pd2_25d_stage.py": b"from pd2_25d_helper import y"})   # light goes by the stage's output, not its code
+                self.assertEqual(keys()[1], lit)
+                self.assertNotEqual(keys()[0], stage1)
+                stage1 = keys()[0]
+                put(tools, {"pd2_25d_deep.py": b"d2"})   # a module the stage imports, through another, re-keys it
+                self.assertNotEqual(keys()[0], stage1)
+                self.assertEqual(keys()[1], lit)
+                self.assertNotEqual(I.light_key(A, data, {}, "other output", {}), lit)
+
+    def test_every_step_key_holds_the_pd2_25d_modules_its_tool_imports(self):
+        self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
+
+
+class DevicesTests(unittest.TestCase):
+    def test_a_cached_step_starts_no_probe_and_a_miss_probes_once(self):
+        """#2492: the stored probe keys the steps; Real-ESRGAN starts only on a miss, and a stale store re-keys."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            I.Devices(cache, cache / "x.exe")   # writes nothing
+            with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
+                self.assertEqual(I.Devices(cache, cache / "x.exe").stored(), ["0 GPU"])   # no store yet: probed
+                self.assertEqual(probe.call_count, 1)
+                dev = I.Devices(cache, cache / "x.exe")   # the next build
+                env = {"devices": dev.stored()}
+                (cache / "hit" / "out").mkdir(parents=True)
+                (cache / "hit" / ".done").write_text("hit")
+                made, hits = [], []
+                got = I.cached_step(cache, "hit", cache / "w" / "s1", made.append, hits, lambda: dev.check(env))
+                self.assertEqual((got, made, hits, probe.call_count), (cache / "hit" / "out", [], ["s1"], 1))
+                I.cached_step(cache, "miss", cache / "w" / "4x", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
+                I.cached_step(cache, "miss2", cache / "w" / "lit", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
+                self.assertEqual(probe.call_count, 2)   # one live probe per build, on its first miss
+                probe.return_value = ["1 Other GPU"]
+                dev = I.Devices(cache, cache / "x.exe")
+                with self.assertRaises(I.DevicesChanged):
+                    I.cached_step(cache, "miss3", cache / "w" / "x", made.append, hits, lambda: dev.check({"devices": ["0 GPU"]}))
+                self.assertEqual((made, dev.stored(), I.Devices(cache, cache / "x.exe").stored()),
+                                 ([], ["1 Other GPU"], ["1 Other GPU"]))   # the miss never built; the store took the live answer
+
+
+class MergeTests(unittest.TestCase):
+    def test_lod_merge_replays_each_maps_add_in_map_order_onto_the_one_before(self):
+        calls = []
+
+        def add(table, new_to_donor, bounds, own):
+            calls.append((table, new_to_donor, bounds, own))
+            return table + b"+" + ",".join(new_to_donor).encode()
+        A = [[["a1", "donor", [[0, 0, 0], [1, 1, 1]]], ["a2", "donor", [[0, 0, 0], [2, 2, 2]]]], {"a1": [[[[0, 0, 0], [1, 1, 1]]]]}]
+        B = [[["b1", "donor", [[0, 0, 0], [3, 3, 3]]]], None]
+        self.assertEqual(I.merge_lod(b"base", [A, B], add), b"base+a1,a2+b1")
+        self.assertEqual(calls[0], (b"base", {"a1": "donor", "a2": "donor"},
+                                    {"a1": [[0, 0, 0], [1, 1, 1]], "a2": [[0, 0, 0], [2, 2, 2]]}, A[1]))
+        self.assertEqual(calls[1][0], b"base+a1,a2")   # B goes onto A's table, as in a serial chain
+        self.assertEqual(I.merge_lod(b"base", [B, A], add), b"base+b1+a1,a2")
+        self.assertEqual(I.merge_lod(b"base", [], add), b"base")
+
+    def test_two_maps_of_one_wall_group_lay_their_own_atlases_and_names(self):
+        T = "hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4"
+        P = "data/hd/env/model/pd2r25d/wallsprite/t/act4-fort-a4/wall_1_3_0.model"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp, maps = Path(tmp), {}
+            for stem in ("hole", "dclone"):
+                src = tmp / stem
+                for rel, body in ((f"{T}_alb.texture", stem), (f"{T}-b0_alb.texture", stem),
+                                  ("hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture", "same"), (P[len("data/"):], stem),
+                                  (f"hd/env/preset/pd2r25d/{stem}.json", json.dumps({"model": P}))):
+                    (src / "data" / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (src / "data" / rel).write_text(body, "utf-8")
+                (src / I.S.LOD_ADD).write_text(json.dumps([[[P, "donor", []]], None]), "utf-8")
+                maps[stem] = src
+            laid, dest, models = {}, tmp / "all", []
+            adds = {s: I.lay_map(src, dest, s, models, laid) for s, src in maps.items()}
+            self.assertEqual([(o.relative_to(dest).as_posix(), s) for _f, o, s in models],   # own_model's, in workers
+                             [(P[len("data/"):].replace("a4/", f"a4-{s}/"), s) for s in maps])
+            for s in maps:
+                self.assertEqual((dest / f"{T}-{s}_alb.texture").read_text("utf-8"), s)
+                self.assertEqual((dest / f"{T}-b0-{s}_alb.texture").read_text("utf-8"), s)
+                want = P.replace("act4-fort-a4/", f"act4-fort-a4-{s}/")
+                self.assertEqual(json.loads((dest / f"hd/env/preset/pd2r25d/{s}.json").read_text("utf-8")), {"model": want})
+                self.assertEqual(adds[s][0][0][0], want)
+            self.assertFalse((dest / f"{T}_alb.texture").exists())
+            textures = [r for r in laid if r.endswith(".texture")]
+            self.assertEqual(len(textures), len(set(textures)))
+            pit = tmp / "pit"
+            (pit / "data/hd/env/texture/pd2r25d/wallsprite").mkdir(parents=True)
+            (pit / "data/hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture").write_text("other", "utf-8")
+            (pit / I.S.LOD_ADD).write_text("[[], null]", "utf-8")
+            with self.assertRaises(I.InstallError):   # two maps, two files, one path
+                I.lay_map(pit, dest, "pit", [], laid)
+
+    def test_two_maps_of_one_stem_laying_one_wall_model_fail(self):
+        rel = "hd/env/model/pd2r25d/wallsprite/t/act4-fort-a4/wall_1_3_0.model"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp, laid, models = Path(tmp), {}, []
+            for d in ("one", "two"):
+                put(tmp / d, {f"data/{rel}": d.encode(), I.S.LOD_ADD: b"[[], null]"})
+            I.lay_map(tmp / "one", tmp / "all", "pit", models, laid)
+            with self.assertRaisesRegex(I.InstallError, "pit and pit built different files"):
+                I.lay_map(tmp / "two", tmp / "all", "pit", models, laid)
+            self.assertEqual(len(models), 1)
+
+    def test_own_model_writes_what_the_serial_retexture_wrote(self):
+        import sys
+        fake = (b"import json, types\n"
+                b"Gr2File = types.SimpleNamespace(read=lambda b: b)\n"
+                b"parse_tree = json.loads\n"
+                b"Writer = lambda g: types.SimpleNamespace(build=lambda t: types.SimpleNamespace(write=lambda: json.dumps(t).encode()))\n")
+        alb = "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4_alb.texture"
+        blob = json.dumps({"Textures": [{"FromFileName": alb}], "Materials": [{"Texture": {"FromFileName": alb}}]}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp, {"mxl/tools/d2r_model.py": fake, "src.model": blob, "out.model": b"stale"})
+            sys.modules.pop("d2r_model", None)
+            try:
+                I.own_model(tmp / "src.model", tmp / "out.model", "dclone", tmp / "mxl")
+                import d2r_model
+                want = I.retexture(blob, "dclone", d2r_model)   # the serial path before #2500
+            finally:
+                sys.modules.pop("d2r_model", None)
+                sys.path.remove(str(tmp / "mxl/tools"))
+            self.assertEqual((tmp / "out.model").read_bytes(), want)
+            self.assertIn(b"act4-fort-a4-dclone_alb.texture", want)
+
+    def test_a_wall_model_names_its_own_maps_atlas_and_a_stale_name_fails(self):
+        import types
+        alb = "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4_alb.texture"
+        nrm = "data/hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture"
+
+        def fake(write):   # d2r_model's read / parse / write, the tree as plain dicts
+            return types.SimpleNamespace(Gr2File=types.SimpleNamespace(read=lambda b: b), parse_tree=lambda g: json.loads(g),
+                                         Writer=lambda g: types.SimpleNamespace(build=lambda t: types.SimpleNamespace(
+                                             write=lambda: write(t))))
+        shared = {"FromFileName": alb}
+        blob = json.dumps({"Textures": [{"FromFileName": nrm}, shared], "Materials": [{"Texture": shared}, {}]}).encode()
+        dm = fake(lambda t: json.dumps(t).encode())
+        out = json.loads(I.retexture(blob, "dclone", dm))
+        self.assertEqual([t["FromFileName"] for t in out["Textures"]],
+                         [nrm, "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4-dclone_alb.texture"])
+        with self.assertRaises(I.InstallError):   # a writer that kept the shared name
+            I.retexture(blob, "dclone", fake(lambda t: blob))
+
+    def test_jobs_default_every_core_but_two_and_the_env_overrides(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"PD2R_25D_JOBS": "3"}):
+            self.assertEqual(I.jobs(), 3)
+        with mock.patch.dict(os.environ, {"PD2R_25D_JOBS": ""}), mock.patch("os.cpu_count", return_value=16):
+            self.assertEqual(I.jobs(), 14)
+
+
+class ReferenceTests(unittest.TestCase):
+    def test_a_populated_base_may_hold_every_rebuilt_maps_older_entries(self):
+        import struct
+        from unittest import mock
+
+        def table(*entries):   # model_lod_desc.bin with entries of no LODs: {key: bounds byte}
+            return struct.pack("<6i", len(entries), 20, 0, 0, 0, 0) + b"".join(
+                struct.pack("<I", k) + bytes([b]) * 28 + struct.pack("<3I", 0, 0, 32) for k, b in entries)
+        base = table((1, 0), (2, 0), (9, 0))      # stock 9; maps A (model 1) and B (model 2) from an older build
+        merged = table((1, 1), (2, 1), (9, 0))
+        self.assertEqual(I.S.lost_entries(base, merged, {1}), ["00000002"])   # A's own keys alone: B's flags
+        self.assertEqual(I.S.lost_entries(base, merged, {1, 2}), [])
+        self.assertEqual(I.S.lost_entries(base, table((1, 1), (2, 1), (9, 1)), {1, 2}), ["00000009"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out, mxl = Path(tmp) / "out", Path(tmp) / "mxl"
+            put(mxl, {"tools/model_lod_desc.py": b"def fnv(p):\n    return len(p)\n"})
+            for n, model in (("a", "data/x.model"), ("b", "data/yy.model")):
+                put(out, {f"hd/env/preset/pd2r25d/{n}.json": b'{"entities": [{"components": [{"filename": "%s"}]}]}' % model.encode()})
+            maps = [{"name": "pd2r25d/a.ds1"}, {"name": "pd2r25d/b.ds1"}]
+            got = {"models": 1, "textures": 0, "problems": []}
+            put(Path(tmp), {"base.bin": table((12, 0), (13, 0), (9, 0))})   # fnv is len: both maps' older entries, stock 9
+            put(out, {I.S.LOD_DESC: table((12, 1), (13, 1), (9, 0))})
+            with mock.patch.object(I.S, "audit", return_value=got) as audit,                     mock.patch.object(I, "ProcessPoolExecutor", I.ThreadPoolExecutor):   # a mock does not pickle
+                I.check_references(out, Path(tmp), Path(tmp) / "base.bin", mxl, maps)
+                self.assertEqual([c.args[5] for c in audit.call_args_list], [{12, 13}, {12, 13}])   # both maps' keys, each audit
+                put(out, {I.S.LOD_DESC: table((12, 1), (13, 1), (9, 1))})
+                with self.assertRaisesRegex(I.InstallError, "00000009"):   # the base check runs once, in install (#2500)
+                    I.check_references(out, Path(tmp), Path(tmp) / "base.bin", mxl, maps)
+
+
+class KeptShaTests(unittest.TestCase):
+    def test_a_finished_entry_keeps_its_tree_sha_and_a_work_folder_is_hashed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entry, work = Path(tmp) / "key", Path(tmp) / "work"
+            for root in (entry / "out", work / "s1"):
+                put(root, {"1x/a.bin": b"a", "export/b.bin": b"b"})
+            (entry / ".done").write_text("key", "utf-8")
+            want = I.tree_sha(entry / "out" / "1x")
+            self.assertEqual(I.kept_sha(entry / "out", "1x"), want)
+            self.assertEqual((entry / ".sha-1x").read_text("utf-8"), want)
+            (entry / "out/1x/a.bin").write_bytes(b"changed")   # never happens to an entry: shows the kept sha is read
+            self.assertEqual(I.kept_sha(entry / "out", "1x"), want)
+            self.assertEqual(I.kept_sha(work / "s1", "1x"), want)   # a miss's work folder: hashed, nothing kept
+            self.assertFalse(list(work.glob(".sha*")))
+            self.assertEqual(I.kept_sha(entry / "out"), I.tree_sha(entry / "out"))
+            self.assertTrue((entry / ".sha").exists())
+
+
+class PruneTests(unittest.TestCase):
+    def test_keeps_every_finished_entry_drops_old_tmp_and_del(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            for i, n in enumerate(("old", "mid", "new", "used", "k.1.tmp", "k.2.tmp", "x.del")):
+                (store / n).mkdir()
+                os.utime(store / n, (1000 + i, 1000 + i))
+            os.utime(store / "k.2.tmp")   # a copy in progress now
+            I.prune_maps(store)   # (c) a 1-map build keeps the other maps' entries, however old
+            self.assertEqual(sorted(o.name for o in store.iterdir()), ["k.2.tmp", "mid", "new", "old", "used"])
+
+
+class SharedTests(unittest.TestCase):
+    """#2489: one read-only tree per build key, junctioned into each mod; nothing writes through a link."""
+
+    def test_publish_is_a_read_only_copy_and_the_first_of_a_key_stays(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            built, shared = Path(tmp) / "built", Path(tmp) / "installed" / "k"
+            put(built, {"hd/env/model/pd2r25d/a.model": b"m", "hd/env/texture/pd2r25d/t.texture": b"t"})
+            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared)
+            f = shared / "hd/env/model/pd2r25d/a.model"
+            self.assertNotEqual(f.stat().st_ino, (built / "hd/env/model/pd2r25d/a.model").stat().st_ino)
+            with self.assertRaises(PermissionError):   # what an older install's sync through a junction would do
+                f.write_bytes(b"through the link")
+            self.assertTrue((shared / "hd/env/texture/pd2r25d").is_dir())   # every junction has its target
+            put(built, {"hd/env/model/pd2r25d/a.model": b"other"})
+            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared)   # another lane's publish of the same key
+            self.assertEqual(f.read_bytes(), b"m")
+            self.assertEqual([p.name for p in shared.parent.iterdir()], ["k"])
+            os.chmod(f, 0o666)
+
+    def test_a_linked_file_is_unlinked_before_it_is_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache, merged = Path(tmp) / "cache", Path(tmp) / "merged"
+            put(cache, {"a": b"map a", "b": b"map b"})
+            merged.mkdir()
+            I.link_or_copy(cache / "a", merged / "x")
+            I.link_or_copy(cache / "b", merged / "x")   # a later map's file of the same path
+            self.assertEqual(((cache / "a").read_bytes(), (merged / "x").read_bytes()), (b"map a", b"map b"))
+
+    def test_prune_keeps_the_newest_and_the_current_tree(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i, n in enumerate(["cur", "a", "b", "c", "d", "e"]):
+                put(root / n, {"f": n.encode()})
+                os.chmod(root / n / "f", 0o444)
+                os.utime(root / n, (1000 + i, 1000 + (0 if n == "cur" else i)))
+            (root / "x.del").mkdir()
+            put(root / f"k.{os.getpid()}.tmp", {"f": b"a publish in progress"})
+            put(root / "k.999999999.tmp", {"f": b"its process died"})
+            os.chmod(root / "k.999999999.tmp" / "f", 0o444)
+            I.prune_installed(root, "cur")
+            self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e", f"k.{os.getpid()}.tmp"])
+
+    def test_main_builds_and_checks_a_key_once_then_only_points_the_junctions(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp / "game", {".build.info": b"v1"})
+            put(tmp / "built", {top + "/f": b"img" for top in I.IMAGES})
+            key, made = ["k1"], []
+            args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache"),
+                    "--link", str(tmp / "mod")]
+            with mock.patch.dict(os.environ, {"PD2R_MXL": str(tmp), "PD2R_ESRGAN": str(tmp / "x.exe")}),                     mock.patch.object(I, "maps", return_value=[]),                     mock.patch.object(I, "cache_key", side_effect=lambda *a: key[0]),                     mock.patch.object(I, "pd2r_names", side_effect=lambda m, d: m),                     mock.patch.object(I, "d2r_extract", return_value={}) as extract,                     mock.patch.object(I, "build", return_value=tmp / "built") as build,                     mock.patch.object(I, "check_against_git", return_value=[t + "/f" for t in I.IMAGES]) as git,                     mock.patch.object(I, "point", side_effect=lambda *a, f=I.point: made.append(f(*a)) or made[-1]):
+                I.main(args)
+                I.main(args)   # the same key: no build, no check, no CASC read, the junctions current
+                self.assertEqual((build.call_count, git.call_count, extract.call_count), (1, 1, 1))
+                self.assertEqual(made, [2, 0])
+                key[0] = "k2"
+                I.main(args)
+                self.assertEqual((build.call_count, git.call_count, made[-1]), (2, 2, 2))   # re-pointed
+            self.assertEqual(os.path.realpath(tmp / "mod" / I.IMAGES[0]), os.path.realpath(tmp / "cache/installed/k2" / I.IMAGES[0]))
+            for top in I.IMAGES:
+                I.unlink(tmp / "mod" / top)
+
+    def test_point_junctions_each_image_folder_and_unlink_keeps_the_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, mod = Path(tmp) / "a", Path(tmp) / "b", Path(tmp) / "mod"
+            for s in (a, b):
+                put(s, {top + "/f": s.name.encode() for top in I.IMAGES})
+            put(mod, {"hd/env/model/pd2r25d/old_copy": b"x"})   # an older install's real folder
+            self.assertEqual(I.point(a, mod), 2)
+            self.assertEqual(I.point(a, mod), 0)   # current: nothing to do
+            self.assertTrue((mod / I.IMAGES[0]).is_junction())
+            self.assertEqual((mod / I.IMAGES[0] / "f").read_bytes(), b"a")
+            self.assertEqual(I.point(b, mod), 2)
+            self.assertEqual((mod / I.IMAGES[1] / "f").read_bytes(), b"b")
+            for top in I.IMAGES:
+                I.unlink(mod / top)
+                self.assertFalse((mod / top).exists())
+                self.assertEqual((b / top / "f").read_bytes(), b"b")

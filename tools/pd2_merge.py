@@ -29,7 +29,6 @@ from pathlib import Path
 from typing import Callable
 
 import pd2_animdata
-import pd2_cutmaps
 import pd2_extract  # noqa: F401  (the rule cache's key follows its imports)
 import pd2_items
 import pd2_levels
@@ -67,7 +66,6 @@ RULES: dict[str, Callable[[Path, Path, Path, Path], None]] = {
     "tables.json": pd2_tables.rule,
     "tree-backgrounds.json": pd2_skilltrees.apply,  # after tables.json (skilldesc)
     "vfx-overlays.tsv": pd2_overlays_hd.apply,  # after tables.json (overlay)
-    "z-maps-cut.txt": pd2_cutmaps.apply,  # named to run last: reads the merged monstats and superuniques (#964)
 }
 
 
@@ -77,8 +75,10 @@ MIN_TABLES = 70
 
 
 # What the retired PD2 DT1/DS1 converter wrote (#965): PD2's DS1 and DT1 under global/tiles, and the HD presets it
-# generated. The mod ships none of them: its levels are D2R's own and Cartographer's.
+# generated. The mod ships none of them: its levels are native PD2 maps (Cartographer is retired), and those live in
+# the NATIVE_MAP_DIRS folders under the same parents, which are not legacy.
 LEGACY_OUTPUT = ("global/tiles", "hd/env/preset")
+NATIVE_MAP_DIRS = ("pd2r25d", "pd2assets")
 
 
 MergeError = mg.MergeError
@@ -86,7 +86,8 @@ MergeError = mg.MergeError
 
 def legacy_output(data: Path) -> list[str]:
     """The retired converter's output folders data (generated/data or out/data) still holds, empty when it is clean."""
-    return [d for d in LEGACY_OUTPUT if (data / d).exists()]
+    return [d for d in LEGACY_OUTPUT if (data / d).is_dir()
+            and any(e.name.lower() not in NATIVE_MAP_DIRS for e in (data / d).iterdir())]
 
 
 def merge(root: Path, d2r: Path = D2R_DATA, rule_cache: Path | None = None, slots_home: Path | None = None,
