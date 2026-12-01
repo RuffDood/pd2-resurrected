@@ -1,5 +1,6 @@
 """PD2's map level types (#2370): lvltypes 36-47 hold PD2's 12 map types, levels name only those, and core-ui's automap
-table answers each of them with cels D2R's atlas holds (a higher cel hangs the next save, #212)."""
+table answers each of them with cels D2R's atlas holds (a higher cel hangs the next save, #212). automap.txt keeps each
+level type's rows in one block (#2561)."""
 import csv
 import re
 import unittest
@@ -30,6 +31,12 @@ class LevelTypes(unittest.TestCase):
             n = int(r["CelCount"])
             self.assertIn(n, range(5), r)
             self.assertTrue(all(0 <= int(r[f"Cel{i}"]) <= CEL_MAX for i in range(1, n + 1)), r)
+
+    def test_automap_rows_of_a_level_type_are_contiguous(self):
+        # D2R's loader keeps only a type's last run of rows (#2561): a second block cuts the first off.
+        names = [r["LevelName"] for r in rows(EXCEL / "automap.txt")]
+        runs = [n for i, n in enumerate(names) if i == 0 or names[i - 1] != n]
+        self.assertEqual(len(runs), len(set(runs)), [n for n in set(runs) if runs.count(n) > 1])
 
     def test_core_events_gates_exactly_the_map_type_levels(self):
         # native_open.h's MapTypeLevels stay closed without core-ui's automap hook: it must list every map level on 36+.
