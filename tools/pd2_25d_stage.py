@@ -455,12 +455,19 @@ def split_write_groups(ss, original):
     return write_groups
 
 
+SPECIAL = frozenset((10, 11))   # special wall tiles: MXL draws them only on its DOOR_MAPS
+
+
 def drawn_walls(walls):
-    """MXL MapHandle.walls without the cells whose tile has no pixel (#2452). MXL keeps a tile whose blocks hold bytes
-    (_has_pixels) even when they decode to index 0 only (Caldeum's town walls), and its atlas has no rect for it
-    (walls_sprite.rect_of: min() of nothing); classic draws nothing there."""
-    def wrapped(self, *args, **kwargs):
-        return [w for w in walls(self, *args, **kwargs) if w[3].pixels]
+    """MXL MapHandle.walls without the cells whose tile has no pixel (#2452), and with the special tiles classic
+    draws (#2569). MXL keeps a tile whose blocks hold bytes (_has_pixels) even when they decode to index 0 only
+    (Caldeum's town walls), and its atlas has no rect for it (walls_sprite.rect_of: min() of nothing); classic draws
+    nothing there. Classic draws a special of style < 8 as a wall (207 Kanemith's warp corridor: an ice cliff;
+    without it the void behind shows black)."""
+    def wrapped(self, orientations, *args, **kwargs):
+        # 1.13c D2Common FUN_6fdb9820 (rva 0x69820): a special of style >= 8 is never added to the room
+        return [w for w in walls(self, frozenset(orientations) | SPECIAL, *args, **kwargs)
+                if w[3].pixels and (w[3].key[0] not in SPECIAL or w[3].key[1] < 8)]
     return wrapped
 
 
