@@ -13,7 +13,7 @@ Security problems: do not open a public issue; see [SECURITY.md](SECURITY.md).
 | Change data tables (items, skills, monsters, strings) | git, Python 3.13 (`py`), the [d2rAI-toolkit](#setup) | [Data tables](#data-tables) |
 | Contribute art (icons, HD assets) | Same as data tables, plus [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases) only if you upscale PD2 frames | [Art](#art) |
 | Test in game, report bugs | D2R and the released mod ([README](README.md)) | [QA](#qa-and-game-testing) |
-| Change native plugins (C++) | Data-table setup, CMake, Visual Studio, D2R | [Plugins](#native-plugins) |
+| Change native plugins (C++) | git, Python, the [d2rAI-toolkit](#setup), CMake, Visual Studio; D2R only for in-game checks | [Plugins](#native-plugins) |
 
 None of this needs the owner's drives, test slots, CI runners or any AI tool.
 
@@ -26,11 +26,27 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 
 ## Setup
 
-Reproducible setup and a diagnostics command are planned ([#2522](https://github.com/synpoox/pd2-resurrected/issues/2522)). Until then, setup is manual:
-
 1. Fork and clone this repository; branch from `main`.
-2. Check out the d2rAI-toolkit at the commit in `toolkit.version`. The tools find it through `D2R_TOOLKIT`, else the nearest `d2rAI-toolkit` folder up the tree, and warn when its HEAD differs from the pin.
-3. Install D2R (needed for build, install and in-game checks, not for docs).
+2. Clone the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) beside it (or anywhere, and set `D2R_TOOLKIT` to it).
+3. From the mod root, run the toolkit's doctor for the work you will do. `--install` fetches the pin and initialises the submodules that work needs; it never moves your toolkit checkout or touches a game install:
+
+```bash
+py -3 ..\d2rAI-toolkit\tools\doctor.py --capability <docs|data|plugin|game|re> [--install]
+```
+
+When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/931c80737554126348529f3b3635b18e58a39cc5/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
+
+| Capability | Work | Also needs |
+|---|---|---|
+| `docs` | docs, issues, reviews | nothing |
+| `data` | table builds (`modkit build`) | the toolkit's CascLib submodule and a built CascLib (or `MODKIT_CASCLIB`), and a vanilla data cache (`MODKIT_CACHE`) or a D2R install to fill it |
+| `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools). No game install |
+| `game` | in-game checks | D2R and a testing config (see [QA](#qa-and-game-testing)) |
+| `re` | reverse engineering | Ghidra (`MODKIT_GHIDRA`), an analysed D2R project, CascLib |
+
+The tool tests and plugin builds need no game install and no PD2 data. `plugin\build.ps1` stops at once when the toolkit it finds is off the pin and prints the same worktree commands.
+
+Building and installing the mod into a game needs D2R:
 
 ```bash
 py -3 <toolkit>/release/companions.py fetch
@@ -69,7 +85,7 @@ Put HD assets where the existing ones live (`art/`, `merge/art/`, `files/`); ask
 Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Never install into your own game: test in a copy of D2R.
 
 - **Manual development install:** `tools\install.ps1 -Game <your D2R copy> -Data .` into any D2R folder that is not a test slot. It keeps the copy's savepath and leaves unrelated plugins in its game-wide `d2rloader\plugins`; only our old copies move out.
-- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/1b8680805a4d1cff7843ac78faeceada9428d932/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
+- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/931c80737554126348529f3b3635b18e58a39cc5/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
 - With no testing config found, only a `D2RLoader-s<N>.exe` in the folder (a slot's loader copy) keeps `install.ps1` off a slot. `-DryRun` on a slot still needs its lock.
 - `-DryRun` prints what would be copied and moved and writes nothing. Moved plugins go to `-BackupDir`, else `MODKIT_BACKUPS`, else `backups\` beside the testing config, else `~\.d2r-modkit\backups` (never inside the game folder).
 
