@@ -78,9 +78,36 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 `CHANGELOG.md` for mod.json's version: rename `### Unreleased` on release day.
 
 ```bash
-python tools/release_precheck.py   # refuses an out/data with the retired converter's output
-python <toolkit>/release/stage.py --game DIR   # ships the pinned companions (companions/manifest.json)
+python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
+python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
+python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
+python tools/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
 ```
+
+**Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
+toolkit `docs/release.md` "Content-addressed packs"): `core` (tables, strings, plugins, loader config: everything no
+group matches), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` (PD2 DT1s), `shared-art`
+(`model_lod_desc.bin` and the textures every 2.5D map uses), one `art-<act>-<tileset>` group per D2R tileset,
+`art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet) and `hd-ui`. A group over 1 GiB
+unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose files changed; the others stay on the
+release that first published them, so **never delete a published release**. Packs are content-addressed: a pack's URL
+may be on any earlier release, and the launcher fetches only the packs that hold files it is missing or that changed,
+so a player who skipped versions still downloads only what differs. `--dry-run` prints each pack, its size and
+whether it is new or reused. Packs need launcher 0.2.0 (`min_launcher_version`, never below 0.2.0 in the precheck);
+until it is released the precheck refuses pack mode: run the workflow with `packs` off (`prepare_release.py --no-packs`
+drops `[packs]`), which makes the old single 7z (schema 3, launcher 0.1.9) exactly as before #2427. A packs-off
+release leaves `changelog.d/2427-content-packs.md` out of its notes and in the folder for the first pack release.
+`complete_archive = true` in `[packs]` (owner choice) makes every pack release also ship the complete
+`PD2Resurrected-<version>.7z` that the README's manual install unpacks: one more ~1.3 GB upload per release, which the
+launcher never downloads. A manifest over 8 MiB is allowed (launcher 0.2.0 reads up to 64 MiB); the toolkit's packaging
+only warns, since launchers 0.1.9 and older then show a refresh error for every product until they self-update.
+
+**Before the first pack release (owner):** set the repository variable `RESURRECTED_VALIDATE_RELEASE` to the
+launcher's validator. Build it from launcher tag `launcher-v0.2.0` or later (an older build refuses schema-4
+manifests), in that checkout's `src-tauri` with `cargo build --locked --release --example validate-release`, and point
+the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
+exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (`release_validate.py`) and the publish job
+(`github_release.py --assets`) both run it; packs-off runs do not use it.
 
 The `release` workflow (Actions > release > Run workflow) runs the whole build and this script, then publishes a GitHub
 release `v<version>` with the 7z, the notes and `SHA256SUMS`, marked Latest (a pre-release would not show on the
