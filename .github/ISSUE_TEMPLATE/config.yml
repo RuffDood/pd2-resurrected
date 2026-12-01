@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/synpoox/pd2-resurrected/blob/main/CONTRIBUTING.md
+    about: How to set up, validate and submit changes.
