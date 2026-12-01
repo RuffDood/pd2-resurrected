@@ -6,6 +6,7 @@ PD2 Resurrected is a Diablo II: Resurrected mod; players: see the [README](READM
 
 | You want to | You need | Start at |
 |---|---|---|
+| Not sure where to start | Nothing | [Contribution pathways](docs/contributions/pathways.md): a first task, check and credit for each type |
 | Fix or write docs | A text editor and git | [Docs](#docs) |
 | Change data tables (items, skills, monsters, strings) | git, Python 3.13 (`py`), the [d2rAI-toolkit](#setup) | [Data tables](#data-tables) |
 | Contribute art (icons, HD assets) | Same as data tables, plus [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases) only if you upscale PD2 frames | [Art](#art) |
@@ -45,7 +46,7 @@ py -3 -m unittest discover -s tools/tests
 
 ## Docs
 
-Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not `docs/deviations.md`) start no CI run; a maintainer merges them.
+Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not `docs/deviations.md`) skip `table-diff`, but `unit` still runs on every PR and shows red on a fork PR by design; a maintainer merges them.
 
 ## Data tables
 
