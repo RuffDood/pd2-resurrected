@@ -1,0 +1,1 @@
+- Stash deposits and socketing from a stack no longer lose items when a move cannot finish (#2616).
