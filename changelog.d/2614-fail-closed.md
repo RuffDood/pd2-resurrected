@@ -1,0 +1,1 @@
+- Keeps PD2R safely off on an unsupported game or loader version instead of crashing (#2614).
