@@ -410,10 +410,8 @@ auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*h
 	return service != nullptr;
 }
 
-auto CubeExecute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) noexcept -> uint64_t {
-	if (game != nullptr && player != nullptr && record != nullptr && record[d2r::rva::CubeOp] == OpReroll) {
-		return Reroll(game, player);
-	}
+// The executor hook's body past the reroll; cube_stacks' job runs it too (RunCubeRecipe)
+auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) noexcept -> uint64_t {
 	if (!KeepCubeLeftovers(game, player, record)) {
 		return 0;
 	}
@@ -445,7 +443,31 @@ auto CubeExecute(Game* game, Unit* player, const uint8_t* record, MatchOut* out)
 	return made;
 }
 
+auto CubeExecute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) noexcept -> uint64_t {
+	if (game != nullptr && player != nullptr && record != nullptr && record[d2r::rva::CubeOp] == OpReroll) {
+		return Reroll(game, player);
+	}
+	return Transmute(game, player, record, out);
+}
+
 }  // namespace
+
+auto RunCubeRecipe(Game* game, Unit* player, const uint8_t* record) noexcept -> bool {
+	if (g_executorOriginal == nullptr) {
+		return false;
+	}
+	// Through core-events' hook, as D2R's own press runs it
+	SearchResult result {};
+	MatchOut out {};
+	d2r::Engine<SearchFn>(d2r::rva::CubeRecipeSearch)(&result, game, player, &out);
+	if (result.found == 0 ||
+	    d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result.row) != record) {
+		return false;
+	}
+	Transmute(game, player, record, &out);
+	MakeCubeLeftovers();  // after the second corruption step: a wss leftover made sooner breaks its outcome row's match
+	return true;
+}
 
 auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
