@@ -4,7 +4,7 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 [Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
 
-**Status: alpha 0.3.1** · Single-player and TCP/IP co-op (beta) playable
+**Status: alpha 0.3.2** · Single-player and TCP/IP co-op (beta) playable
 
 [Install](#install) · [Roadmap](#roadmap) · [Upcoming content](#upcoming-content) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
 
@@ -117,11 +117,7 @@ These PD2 features are left out on purpose. Every deviation from PD2, cut or not
 
 ## Bug reports
 
-Found a bug? [Open an issue](https://github.com/synpoox/pd2-resurrected/issues/new) and say:
-
-- what happened, and what you expected;
-- how to make it happen again (class, level, difficulty, area, skill or item);
-- the mod version (in the release's file name, e.g. `0.1.0-alpha`).
+Found a bug, or something missing from PD2? [Open an issue](https://github.com/synpoox/pd2-resurrected/issues/new/choose), pick a form and say what happened. Only the first box is required.
 
 First check the [deviation list](docs/deviations.md): what is on it is known and not a bug yet.
 

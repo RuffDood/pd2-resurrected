@@ -15,6 +15,10 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
+## Player issue forms
+
+The five `.github/ISSUE_TEMPLATE` forms (bug, feature, PD2 parity, test report, visual) ask one required question and label the issue `needs-triage` plus its kind (test reports: `needs-triage` only). Every other field is optional and may be missing or read `_No response_`. Triage, not the player, adds the "Done when", version or repro details before `ready-for-agent`; ask with `needs-info` only when the issue cannot be acted on. `tools/tests/test_issue_forms.py` keeps the forms short.
+
 ## Pull requests link their issue
 
 Every PR body opens with the issue it solves: `Closes #<n>` when merging it finishes the issue (GitHub then closes it), `Part of #<n>` when it does not. A PR with no issue gets one opened first, so the why lives in the tracker.

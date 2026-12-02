@@ -45,7 +45,7 @@ target_include_directories(core_common INTERFACE common)
 target_link_libraries(core_common INTERFACE plugin_common)
 
 # Bump with every release: Shared plugins must match between host and client.
-set(CORE_RULES_VERSION "0.3.1")
+set(CORE_RULES_VERSION "0.3.2")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/plugin.cpp
 	core-rules/skill_functions.cpp
@@ -101,7 +101,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
 target_link_libraries(plugin_core_rules PRIVATE core_common)
 
-set(CORE_EVENTS_VERSION "0.3.1")
+set(CORE_EVENTS_VERSION "0.3.2")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.cpp
 	core-events/cube_ops.cpp
@@ -150,7 +150,7 @@ target_include_directories(plugin_core_events PRIVATE core-events)
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
-set(CORE_UI_VERSION "0.3.1")
+set(CORE_UI_VERSION "0.3.2")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.cpp
 	core-ui/item_pictures.cpp
@@ -176,7 +176,7 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
-set(SETTINGS_HOST_VERSION "0.3.1")
+set(SETTINGS_HOST_VERSION "0.3.2")
 modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 	settings-host/plugin.cpp
 	settings-host/plugin.rc
@@ -243,6 +243,11 @@ target_include_directories(test_cmd_check PRIVATE common)
 target_compile_features(test_cmd_check PRIVATE cxx_std_20)
 core_options(test_cmd_check)
 
+# The inventory hotkeys' stash rule (#2619): plugin/common/hotkey_gate.h has no engine types.
+add_executable(hotkey_gate_check EXCLUDE_FROM_ALL tests/hotkey_gate_check.cpp)
+target_include_directories(hotkey_gate_check PRIVATE common)
+target_compile_features(hotkey_gate_check PRIVATE cxx_std_20)
+core_options(hotkey_gate_check)
 # Controller QoL modifier setting (#1442): plugin/common/pad_modifier.h has no engine types.
 add_executable(pad_modifier_check EXCLUDE_FROM_ALL tests/pad_modifier_check.cpp)
 target_include_directories(pad_modifier_check PRIVATE common)
@@ -254,6 +259,11 @@ add_executable(stash_stack_check EXCLUDE_FROM_ALL tests/stash_stack_check.cpp)
 target_include_directories(stash_stack_check PRIVATE common)
 target_compile_features(stash_stack_check PRIVATE cxx_std_20)
 core_options(stash_stack_check)
+
+add_executable(socket_stack_check EXCLUDE_FROM_ALL tests/socket_stack_check.cpp)
+target_include_directories(socket_stack_check PRIVATE common)
+target_compile_features(socket_stack_check PRIVATE cxx_std_20)
+core_options(socket_stack_check)
 
 # Log-once guard (#2094): plugin/common/log_once.h has no engine types.
 add_executable(log_once_check EXCLUDE_FROM_ALL tests/log_once_check.cpp)
@@ -316,6 +326,11 @@ target_include_directories(taunt_check PRIVATE "${D2R_TOOLKIT_DIR}/plugin-templa
 target_link_libraries(taunt_check PRIVATE core_common)
 core_options(taunt_check)
 
+# Mandatory mercenary inventory setup with an SDK service double (#2615).
+add_executable(merc_gear_check EXCLUDE_FROM_ALL tests/merc_gear_check.cpp)
+target_link_libraries(merc_gear_check PRIVATE core_common)
+core_options(merc_gear_check)
+
 add_executable(power_strike_check EXCLUDE_FROM_ALL tests/power_strike_check.cpp)
 target_include_directories(power_strike_check PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
 target_link_libraries(power_strike_check PRIVATE core_common)
@@ -338,13 +353,35 @@ add_executable(install_report_check EXCLUDE_FROM_ALL tests/install_report_check.
 target_include_directories(install_report_check PRIVATE core-rules)
 target_compile_features(install_report_check PRIVATE cxx_std_20)
 core_options(install_report_check)
-# Under build.ps1 -Tests (MODKIT_BUILD_TESTS=ON) every *_check program is built and run by ctest; otherwise they stay out of `all` (#1949).
+
+# Stash affinity's watch and the stash tabs' open state, with SDK service doubles (#2620).
+add_executable(stash_affinity_check EXCLUDE_FROM_ALL tests/stash_affinity_check.cpp)
+target_include_directories(stash_affinity_check PRIVATE core-ui)
+target_link_libraries(stash_affinity_check PRIVATE core_common)
+core_options(stash_affinity_check)
+# Stash affinity's retry lines stay bounded (#2631): routing.cpp with SDK service doubles.
+add_executable(affinity_log_check EXCLUDE_FROM_ALL tests/affinity_log_check.cpp)
+target_include_directories(affinity_log_check PRIVATE core-ui)
+target_link_libraries(affinity_log_check PRIVATE core_common)
+core_options(affinity_log_check)
+# Cube leftovers in a hosted game (#2129): plugin/common/cube_leftover.h has no engine types.
+add_executable(cube_leftover_check EXCLUDE_FROM_ALL tests/cube_leftover_check.cpp)
+target_include_directories(cube_leftover_check PRIVATE common)
+target_compile_features(cube_leftover_check PRIVATE cxx_std_20)
+core_options(cube_leftover_check)
+# Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()
-	get_property(_all DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
-	list(FILTER _all INCLUDE REGEX "_check$")
-	foreach(_t ${_all})
-		set_property(TARGET ${_t} PROPERTY EXCLUDE_FROM_ALL OFF)
-		add_test(NAME ${_t} COMMAND ${_t})
+	file(GLOB _check_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*_check.cpp")
+	if(NOT _check_sources)
+		message(FATAL_ERROR "No native check sources found in plugin/tests")
+	endif()
+	foreach(_source IN LISTS _check_sources)
+		get_filename_component(_check "${_source}" NAME_WLE)
+		if(NOT TARGET "${_check}")
+			message(FATAL_ERROR "Missing CMake target ${_check} for plugin/tests/${_check}.cpp")
+		endif()
+		set_property(TARGET "${_check}" PROPERTY EXCLUDE_FROM_ALL OFF)
+		add_test(NAME "${_check}" COMMAND "${_check}")
 	endforeach()
 endif()

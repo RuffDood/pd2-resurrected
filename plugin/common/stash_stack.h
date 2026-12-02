@@ -3,12 +3,14 @@
 // item put in; a PD2 stack is `quantity` items (stat 70; a single may have none), so it raises the count by that many.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace pd2::stashstack {
 
-// 255 is the ceiling of the saved 8-bit count. The limit in force is D2RCore's `set_materials_limit` (default 99), read from
-// d2rloader.toml by stash_stacks.cpp: past it D2RCore's own add stops and loses the rest, so the plugin must refuse there (#1767).
+// 255 is the ceiling of the saved 8-bit count. The limit in force is D2RCore's `set_materials_limit` (default 99): past it D2RCore's
+// own add stops and loses the rest, so the plugin must refuse there (#1767). stash_stacks.cpp reads it from D2RCore (CoreLimit);
+// LimitOf is core-ui's reading of the toml for the tooltip and the settings repair.
 inline constexpr int32_t TabMax = 255;
 inline constexpr int32_t DefaultLimit = 99;
 
@@ -35,11 +37,59 @@ constexpr auto TopUpOf(uint8_t count, int32_t quantity, int32_t limit) noexcept 
 	return {added, units - added};
 }
 
-// Whether a deposit is taken at all: the local player's tops up (anything that fits), another player's only when the whole stack fits,
-// since the rest of a top-up is made again for the local player only (#1816)
-constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit, bool local) noexcept -> bool {
+// Whether a deposit is taken: only a stack that fits whole. D2R detaches the source before its add, and a short add cannot
+// put it back (game check, #2616), so a stack that does not fit is refused before the source moves and split to what fits
+// (socket_stack.h SplitOff) for the next click.
+constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit) noexcept -> bool {
 	const TopUp t = TopUpOf(count, quantity, limit);
-	return t.added > 0 && (local || t.left == 0);
+	return t.added > 0 && t.left == 0;
+}
+
+// D2RCore's own limit (#2656). Its count getter and its add, the two calls behind the deposit's thunk slots, compare the
+// slot's count with one dword of D2RCore's data, its set_materials_limit as D2RCore resolved it (D2RCore 0x6ab37824, 0x3a0f20:
+// `mov ecx,[rip+X] / xor edx,edx / cmp [rax+0x9c],ecx`; 0x8262db: `mov edx,[rip+X] / mov ecx,[rax+0x9c] / cmp ecx,edx / jae`).
+// The plugin reads that dword, so its fit check and D2RCore's add use one limit. -1 in a pattern is any byte.
+inline constexpr int16_t CoreCountLimit[] = {0x8b, 0x0d, -1, -1, -1, -1, 0x31, 0xd2, 0x39, 0x88, 0x9c, 0x00, 0x00, 0x00};
+inline constexpr int16_t CoreAddLimit[] = {0x8b, 0x15, -1, -1, -1, -1, 0x8b, 0x88, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xd1, 0x73};
+
+// The address of the rip-relative dword that `pattern` loads (its bytes 2-5), in `code` loaded at `at`; 0 when it is absent
+template <size_t N>
+constexpr auto RipTarget(const uint8_t* code, size_t size, uint64_t at, const int16_t (&pattern)[N]) noexcept -> uint64_t {
+	for (size_t i = 0; i + N <= size; ++i) {
+		size_t k = 0;
+		while (k < N && (pattern[k] < 0 || code[i + k] == pattern[k])) {
+			++k;
+		}
+		if (k == N) {
+			const uint32_t rel = code[i + 2] | code[i + 3] << 8 | code[i + 4] << 16 | static_cast<uint32_t>(code[i + 5]) << 24;
+			return at + i + 6 + static_cast<int32_t>(rel);
+		}
+	}
+	return 0;
+}
+
+// The limit in force for D2RCore's dword: what its add stops at, at most the saved byte's 255
+constexpr auto CoreLimit(uint32_t raw) noexcept -> int32_t {
+	return raw > TabMax ? TabMax : static_cast<int32_t>(raw);
+}
+
+// The first native add has already succeeded. The caller publishes the last increment when we return success.
+template <typename AddOne, typename Publish, typename KeepSource>
+auto FinishTopUp(int32_t wanted, int32_t planned, AddOne addOne, Publish publish, KeepSource keepSource) noexcept -> bool {
+	int32_t added = 1;
+	for (; added < planned; ++added) {
+		publish();
+		if (!addOne()) {
+			keepSource(wanted - added);
+			return false;
+		}
+	}
+	if (added == wanted) {
+		return true;
+	}
+	publish();
+	keepSource(wanted - added);
+	return false;
 }
 
 }  // namespace pd2::stashstack

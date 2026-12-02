@@ -1,7 +1,8 @@
 # pd2-resurrected: agent rules
 
 Stable rules only. Details live in the linked files: open one only when the task needs it.
-Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_path.py` prints it).
+Toolkit paths below are relative to the toolkit checkout: `D2R_TOOLKIT`, else the first `d2rAI-toolkit` folder up the tree.
+From the mod root or any worktree, `py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it.
 
 ## Issues and PRs
 
@@ -15,6 +16,7 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 - File side findings as issues (state + bug/enhancement labels, real sub-issue/blocked_by links). Restate owner reports neutrally.
 - Controller PRs update `docs/controller.md`; binds mirror PD2 or D2R native binds, never invented.
 - Claims: skip any issue assigned to anyone other than the owner (`synpoox`) or labelled `good first issue`/`help wanted` unless the owner hands it out. See `docs/agents/triage-labels.md`.
+- Fork PRs: no import, `trusted/pr-<n>` push or dispatch until `py -3 tools/fork_owner_approval.py <n> --sha <reviewed sha>` exits 0 (owner's `owner-approved` label). Agents never add, remove or re-add `owner-approved`. See `docs/agents/fork-validation.md`.
 - Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
 ## Merge gate

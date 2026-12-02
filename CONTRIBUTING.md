@@ -34,12 +34,12 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 py -3 ..\d2rAI-toolkit\tools\doctor.py --capability <docs|data|plugin|game|re> [--install]
 ```
 
-When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/1500919bc592b1b18368fb2bb70418ca92000bde/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
+When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/1c5ae85f2547f9f88a24647035f8637079870951/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
 
 | Capability | Work | Also needs |
 |---|---|---|
 | `docs` | docs, issues, reviews | nothing |
-| `data` | table builds (`modkit build`) | the toolkit's CascLib submodule and a built CascLib (or `MODKIT_CASCLIB`), and a vanilla data cache (`MODKIT_CACHE`) or a D2R install to fill it |
+| `data` | table builds (`modkit build`) | the toolkit's CascLib submodule, CMake, and a vanilla data cache (`MODKIT_CACHE`). With no cache yet: a built CascLib (or `MODKIT_CASCLIB`) and a D2R install to fill it |
 | `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools). No game install |
 | `game` | in-game checks | D2R and a testing config (see [QA](#qa-and-game-testing)) |
 | `re` | reverse engineering | Ghidra (`MODKIT_GHIDRA`), an analysed D2R project, CascLib |
@@ -56,9 +56,10 @@ py -3 <toolkit>/release/companions.py install --game DIR
 
 `<toolkit>` is the toolkit checkout. Run `modkit` and the last command with it on `PYTHONPATH`. `companions.py fetch` downloads the pinned companion plugins in `companions/manifest.json` (SHA-256 checked, never committed); `install` is `modkit install` plus the companions, plugin settings (`companions/config/`) and the vanilla tables the loot filter needs. The data is already committed, so no extract or merge runs per build. Only maintainers bump the toolkit pin.
 
-Run the tool tests before you push (no PD2 data needed):
+Run the tool tests before you push (no PD2 data needed). The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
 
 ```bash
+py -3 -m pip install numpy==2.5.4 Pillow==13.0.0
 py -3 -m unittest discover -s tools/tests
 ```
 
@@ -85,7 +86,7 @@ Put HD assets where the existing ones live (`art/`, `merge/art/`, `files/`); ask
 Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Never install into your own game: test in a copy of D2R.
 
 - **Manual development install:** `tools\install.ps1 -Game <your D2R copy> -Data .` into any D2R folder that is not a test slot. It keeps the copy's savepath and leaves unrelated plugins in its game-wide `d2rloader\plugins`; only our old copies move out.
-- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/1500919bc592b1b18368fb2bb70418ca92000bde/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
+- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/1c5ae85f2547f9f88a24647035f8637079870951/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
 - With no testing config found, only a `D2RLoader-s<N>.exe` in the folder (a slot's loader copy) keeps `install.ps1` off a slot. `-DryRun` on a slot still needs its lock.
 - `-DryRun` prints what would be copied and moved and writes nothing. Moved plugins go to `-BackupDir`, else `MODKIT_BACKUPS`, else `backups\` beside the testing config, else `~\.d2r-modkit\backups` (never inside the game folder).
 
@@ -111,7 +112,8 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 ### Pull requests from forks
 
 - The hosted checks (`hosted / *`, `hosted-portability`) run on your PR on GitHub-hosted runners once a maintainer approves the run; every new push needs a new approval. Do not edit `.github/` or anything a workflow runs (`tools/ci_*`) unless the issue asks for it: such a PR is read in full before any run is approved.
-- `table-diff` and `unit` need the owner's self-hosted runner, which never runs fork code. On your PR they show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)). If your PR changes only `files/data/`, `docs/` or `changelog.d/`, a maintainer runs them after review on your exact head commit from a branch in this repository, and they turn green ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)). A PR that changes code (tools, plugin, tests, scripts) is not run on the shared runner: it waits for an isolated runner, or a maintainer rewrites the change in their own PR; the fork's commits are never pushed to this repo. Any later push makes them red again until the new commit is reviewed and validated.
+- `table-diff` and `unit` need the owner's self-hosted runner, which never runs fork code. On your PR they show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)). If your PR changes only `files/data/`, `docs/` or `changelog.d/`, a maintainer runs them after review on your exact head commit from a branch in this repository, and they turn green ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)). A PR that changes code (tools, plugin, tests, scripts) is not run on the shared runner. Any later push makes them red again until the new commit is reviewed and validated.
+- PRs from forks are never closed automatically. A maintainer reviews yours; after the owner approves it, a maintainer validates it (data and docs) or imports it into a branch of this repository with your commits and credit kept (code), and the import goes through the normal checks. A new push needs a new review and approval ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)).
 - In your own fork's Actions, `table-diff` and `unit` stop at once with the same message ([#2579](https://github.com/synpoox/pd2-resurrected/issues/2579)); dispatch the `hosted` workflow there to check a branch before you open the PR.
 
 ## Finding a task and getting credit

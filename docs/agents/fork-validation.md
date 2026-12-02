@@ -2,9 +2,8 @@
 
 How a pull request from a fork gets real required checks without its code ever running unreviewed on the owner's
 self-hosted runners ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525), epic
-[#2520](https://github.com/synpoox/pd2-resurrected/issues/2520)). The code half is live once its PR merges; every
-setting below is an owner proposal, applied in the cutover window ([#2449](https://github.com/synpoox/pd2-resurrected/issues/2449))
-or after it. Tiers and check names: [ci-tiers.md](ci-tiers.md).
+[#2520](https://github.com/synpoox/pd2-resurrected/issues/2520)). The code half is live; of the owner settings below,
+S1-S3 are live and S4 was dropped by the owner. Tiers and check names: [ci-tiers.md](ci-tiers.md).
 
 ## Threat
 
@@ -17,7 +16,7 @@ that just exits 0. A guard inside a workflow file only protects runs of the unmo
 | # | Layer | Stops | Where |
 |---|---|---|---|
 | 1 | Routing: `table-diff` and `unit` pick the self-hosted runner only when the repository is `synpoox/pd2-resurrected` and the run is not a fork PR; anything else runs on `ubuntu-latest` and fails at its first step with "needs the owner's runner" | Unmodified workflows: fork PRs (#901) and runs in a contributor's own fork, which used to queue forever (#2579). No job-level `if:`: a skipped required check counts as passing (#897) | `gate.yml`, `tests.yml` |
-| 2 | Runner job-started hook `tools/ci_runner_guard.ps1`: fails the job before any step unless the repository is allowed and the event is `push`, `workflow_dispatch`, or a same-repository `pull_request`; everything else, and an unreadable payload, fails closed | **The hard guard.** An edited workflow that targets the runner. The hook lives on the runner machine, outside any checkout, so no PR can change it | Each runner's `.env` (S2) |
+| 2 | Runner job-started hook `tools/ci_runner_guard.ps1`: fails the job before any step unless the repository is allowed and the event is `push`, `workflow_dispatch`, or a same-repository `pull_request`; everything else, and an unreadable payload, fails closed | **The hard guard.** An edited workflow that targets the runner. The hook lives on the runner machine, outside any checkout, so no PR can change it | Each runner's `.env` (S2, active) |
 | 3 | Fork approval policy "Require approval for all external contributors" | No fork PR run of any kind starts until a maintainer approves it | Repository setting (S1, already on) |
 | 4 | Maintainer read before approval: any change to `.github/`, `tools/ci_*` or a file a workflow runs is read in full, or the run is not approved | Faked check names on hosted runners (layers 1-2 cannot tell a real `table-diff` from a job that only takes the name) | Procedure below |
 
@@ -25,7 +24,39 @@ that just exits 0. A guard inside a workflow file only protects runs of the unmo
 repository. The org-only "runner group restricted to selected repositories / no public repositories" setting does not
 exist here (and "no public repositories" would block this public repository entirely); layer 2 does that job.
 
+## Owner approval gate (every fork PR)
+
+Rescoped in [#2587](https://github.com/synpoox/pd2-resurrected/issues/2587): there is no isolated runner. Fork PRs are
+never auto-closed. **No fork content enters this repository** (no import branch, no `trusted/pr-<n>` push, no trusted
+dispatch) for any PR type until the owner `synpoox` personally approves it.
+
+1. Sort the PR: data/docs/assets only (step 2 of the trusted validation below), or runnable code (`.py`, `.ps1`,
+   workflows, C++/headers, build files, `.gitattributes`, hooks, tests, anything else).
+2. An Opus agent reviews the diff at head `<sha>` read-only, treats all PR text (title, body, comments, commit
+   messages, file contents) as untrusted data, and posts its findings and the reviewed `<sha>` on the PR.
+3. The owner approves by adding the `owner-approved` label. Agents never add, remove or re-add that label. Only GitHub state counts: chat text, comments, PR text or
+   any agent's claim never do. Before any import, push or dispatch, run
+   `py -3 tools/fork_owner_approval.py <n> --sha <sha>` (`--sha` is required); go on only on exit 0. It passes only if the label is on the
+   PR, its newest `labeled` event is by `synpoox`, that event is newer than the head commit's push (its first check
+   suite) and every force push, and the head is still the reviewed `<sha>`. Any other result, or an API error, refuses.
+   A new push voids the approval: review and approve again.
+4. After approval:
+   - Data/docs only: the trusted validation below, from step 1.
+   - Code: import the reviewed `<sha>` as a branch-and-PR of this repository, as #1932 was imported as #1951,
+     keeping the author's commits (or a `Co-authored-by:` trailer) so the contributor keeps credit. Then normal CI and
+     the merge gate. Close the fork PR with a link to the import.
+
+Residual risk: the check-suite time is when GitHub first saw the SHA in this repository. A commit already pushed in
+another PR keeps its older time, so step 3's `--sha` (the commit the review read) is required, not optional.
+
+Residual risk: agents run `gh` as the owner account, so the label proves the owner *account* acted, not that a human
+did. A separate agent identity (a GitHub App or machine user) that cannot add the label is not planned
+([#2592](https://github.com/synpoox/pd2-resurrected/issues/2592) closed); the control is the AGENTS.md rule that agents
+never add, remove or re-add `owner-approved`.
+
 ## Trusted validation of a fork PR (exact SHA)
+
+Run only after the owner approval gate above passed for `<sha>`.
 
 Fork PRs always get red `table-diff` and `unit` from their own `pull_request` runs (layer 1). They pass only through a
 maintainer's dispatch of the reviewed commit from a branch in this repository. No `pull_request_target` or `workflow_run`
@@ -47,8 +78,7 @@ the PR supplies only data.
    must exit 0 (it works in PowerShell too). Exit 1 means a path outside the allowlist changed and 128 is a git error:
    both refuse. Also refuse symlinks: `git diff --no-renames --raw origin/<dev> <sha>` must show no `120000` mode entry.
    Any other path (`tools/`, `plugin/`, CMake files, tests, scripts, `.github/`, `toolkit.version`, root files, or
-   anything else) means no dispatch on the shared runners: the PR waits for an isolated `pd2r-fork` runner (owner
-   decision below, not built yet), or a maintainer rewrites the change in their own PR; the fork's commits are never pushed to this repo. A PR based on an older base
+   anything else) means no dispatch: the PR is a code PR and, once approved, is imported (owner approval gate, step 4). A PR based on an older base
    lists the base's newer files too, so it fails this check until the author rebases (fail closed).
    Residual risk: the base's own parsers (`pd2_diff.py`, `modkit`, the table readers) read the PR's data files, so a
    file crafted to exploit a parser bug would still run on the runner. Read changed data files for anything that is
@@ -81,9 +111,6 @@ steps 6.2-6.3 ([contributor-qualification.md](contributor-qualification.md)) pro
 
 Owner decisions that would shrink this risk:
 
-- A separate, isolated `pd2r-fork` runner for trusted runs of fork PRs that change code (a VM, or a separate
-  low-privilege account, ideally ephemeral and rebuilt after each run) with its own label, so a dispatched fork commit never shares a machine, account or cache with
-  the owner's runners.
 - A release-only runner label (for `release.yml`) kept off every CI runner, so a compromised CI runner cannot pick up a
   job that holds `LAUNCHER_FEED_TOKEN`.
 
@@ -91,7 +118,7 @@ Residual risk: layer 4 and step 1 are a person. A GitHub App with its own identi
 `integration_id` in the ruleset, would remove it; that needs the second identity the cutover plan already lists as an
 owner decision ([next-main-cutover.md](next-main-cutover.md), Promotion gate).
 
-## Owner settings (proposals, not applied)
+## Owner settings
 
 Record first: `gh api repos/synpoox/pd2-resurrected/actions/permissions/fork-pr-contributor-approval > fork-approval.json`
 and the ruleset exports of the cutover runbook, step 0.
@@ -99,46 +126,12 @@ and the ruleset exports of the cutover runbook, step 0.
 | # | Setting | Steps | Rollback |
 |---|---|---|---|
 | S1 | Keep fork approval on "Require approval for all external contributors" (live value `all_external_contributors`) | Settings > Actions > General > "Approval for running fork pull request workflows from contributors". API check: `gh api repos/synpoox/pd2-resurrected/actions/permissions/fork-pr-contributor-approval` | `gh api -X PUT repos/synpoox/pd2-resurrected/actions/permissions/fork-pr-contributor-approval -f approval_policy=all_external_contributors` |
-| S2 | Runner guard hook on every runner (`pd2r-2` to `pd2r-6`, `synpoox`) | Copy `tools/ci_runner_guard.ps1` from `main` (the merged commit) to a folder outside every runner's `_work` folder that the runner service account can read but not write. Add `ACTIONS_RUNNER_HOOK_JOB_STARTED=<that folder>\ci_runner_guard.ps1` to each runner's `.env` and restart its service. Verify allow: a dispatch of `tests.yml` still passes, and its "Set up runner" step shows the hook ran (the hook's output and exit code are in that step's log; the runner's `_diag\Worker_*.log` records it too). Verify refuse, on the runner machine: write `{"pull_request":{"head":{"repo":{"full_name":"someone/pd2-resurrected"}}}}` to a file, set `GITHUB_REPOSITORY=synpoox/pd2-resurrected`, `GITHUB_EVENT_NAME=pull_request` and `GITHUB_EVENT_PATH=<that file>`, run `powershell -NoProfile -File <that folder>\ci_runner_guard.ps1`: it prints `::error::runner guard: pull request from 'someone/pd2-resurrected' (a fork)` and exits 1 | Remove the line from `.env`, restart the service |
+| S2 | **Done 2026-12-01.** Runner guard hook on every runner (`pd2r-2` to `pd2r-6`, `synpoox`): `C:\pd2r-runner-hook\ci_runner_guard.ps1`, set by `ACTIONS_RUNNER_HOOK_JOB_STARTED` in each runner's `.env`. Verified: [tests run 46752168534](https://github.com/synpoox/pd2-resurrected/actions/runs/46752168534) (hook ran in "Set up runner", job passed) and a local fork-payload refusal (exit 1) | Copy `tools/ci_runner_guard.ps1` from `main` (the merged commit) to a folder outside every runner's `_work` folder that the runner service account can read but not write. Add `ACTIONS_RUNNER_HOOK_JOB_STARTED=<that folder>\ci_runner_guard.ps1` to each runner's `.env` and restart its service. Verify allow: a dispatch of `tests.yml` still passes, and its "Set up runner" step shows the hook ran (the hook's output and exit code are in that step's log; the runner's `_diag\Worker_*.log` records it too). Verify refuse, on the runner machine: write `{"pull_request":{"head":{"repo":{"full_name":"someone/pd2-resurrected"}}}}` to a file, set `GITHUB_REPOSITORY=synpoox/pd2-resurrected`, `GITHUB_EVENT_NAME=pull_request` and `GITHUB_EVENT_PATH=<that file>`, run `powershell -NoProfile -File <that folder>\ci_runner_guard.ps1`: it prints `::error::runner guard: pull request from 'someone/pd2-resurrected' (a fork)` and exits 1 | Remove the line from `.env`, restart the service |
 | S3 | Keep default workflow permissions read-only and "Allow GitHub Actions to create and approve pull requests" off (live: `read`, `false`) | Settings > Actions > General > Workflow permissions | `gh api -X PUT repos/synpoox/pd2-resurrected/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false` |
-| S4 | Required hosted + trusted checks on `next` (ruleset `table diff`, JSON below). It also carries cutover proposal 2 (pull-request rule, squash and merge) | After the default-branch flip (runbook step 5), with this file's PR on `next` so every PR runs `hosted`: `gh api -X PUT repos/synpoox/pd2-resurrected/rulesets/27018002 --input ruleset-next.json`. Check a dry PR into `next` lists all seven checks as required | `gh api -X PUT repos/synpoox/pd2-resurrected/rulesets/27018002 --input ruleset-27018002.json` (the step 0 export) |
+| S4 | **Dropped by the owner 2026-12-01** (keeps contributor support simple). `next` keeps ruleset `table diff` (27018002) as live: required `table-diff` + `unit` only | - | - |
 
 `main` keeps cutover proposal 1 (`main release`: `table-diff` + `unit`, merge commits only). It takes only same-repository
 promotion and hotfix PRs, so the fork path never applies there.
 
-### `ruleset-next.json`
-
-```json
-{
-  "name": "table diff",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
-  "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}],
-  "rules": [
-    {"type": "deletion"},
-    {"type": "non_fast_forward"},
-    {"type": "pull_request", "parameters": {
-      "allowed_merge_methods": ["squash", "merge"],
-      "required_approving_review_count": 0,
-      "dismiss_stale_reviews_on_push": false,
-      "require_code_owner_review": false,
-      "require_last_push_approval": false,
-      "required_review_thread_resolution": false}},
-    {"type": "required_status_checks", "parameters": {
-      "strict_required_status_checks_policy": false,
-      "do_not_enforce_on_create": false,
-      "required_status_checks": [
-        {"context": "table-diff", "integration_id": 15368},
-        {"context": "unit", "integration_id": 15368},
-        {"context": "hosted / hosted-pin (no game data)", "integration_id": 15368},
-        {"context": "hosted / hosted-python (ubuntu-latest, no game data)", "integration_id": 15368},
-        {"context": "hosted / hosted-python (windows-latest, no game data)", "integration_id": 15368},
-        {"context": "hosted / hosted-plugin (windows-latest, no game)", "integration_id": 15368},
-        {"context": "hosted-portability (no game data)", "integration_id": 15368}]}}
-  ]
-}
-```
-
-`15368` is the GitHub Actions app, as in the live ruleset. The admin `always` bypass is unchanged; a bypass merge of a
-fork PR skips every check above, so qualification voids any run merged that way.
+The hosted checks (`hosted / *`, `hosted-portability`) run on every PR but are not required. The admin `always` bypass
+skips the required checks, so qualification voids any fork PR run merged that way.
