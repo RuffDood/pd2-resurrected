@@ -4,6 +4,8 @@
 // item_rules.cpp.
 #pragma once
 
+#include "loader_slots.h"
+
 #include <D2RLPlugin/api.h>
 
 #include <cstddef>
@@ -21,6 +23,7 @@ auto HandStatSum(d2r::Unit* unit, uint32_t stat) noexcept -> int32_t;
 namespace sigscan {
 struct Entry;
 }
+
 // The RVA of the D2RLoader .maho thunk slot (`jmp [slot]`) behind the E8 call at `entry` + `callOffset`; 0 when it is not one.
 auto ThunkSlotRva(const sigscan::Entry& entry, uint32_t callOffset) noexcept -> uint64_t;
 // Swaps that slot for `wrapper`; the slot's old target goes to `original` first, so the wrapper never runs without it.
