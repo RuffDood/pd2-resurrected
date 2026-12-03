@@ -25,6 +25,7 @@
 #include "descdam_lines.h"
 #include "inventory_lock.h"
 #include "pd2_engine.h"
+#include "require_entries.h"
 #include "item_pictures.h"
 #include "item_quantity.h"
 #include "level_automap.h"

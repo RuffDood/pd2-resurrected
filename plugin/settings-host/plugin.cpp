@@ -150,6 +150,9 @@ sigscan::Entry LootConfig {"LootFilterConfig", "settings", sigscan::Kind::Rip, 1
 sigscan::Entry LootClear {"LootFilterClear", "settings", sigscan::Kind::Rip, 21, 25,
                           "80 7d 37 00 49 8b cf 74 0b 48 8d 55 0f e8 ?? ?? ?? ?? eb 05 e8 ?? ?? ?? ?? 80 7d 37 00"};
 sigscan::Entry* const YieldSigs[] = {&LootConfig, &LootClear};
+// The host part's gate is the image alone: the service must come up even when a dropdown or loot signature misses (those
+// rows alone drop, see InstallHost), so only the gate's RecordOffsets is listed, not the six native entries.
+sigscan::Entry* const HostUses[] = {&d2r::sig::RecordOffsets};
 constexpr size_t ActiveNameSize = 0x28;
 bool g_yield = false;  // both found: Pyre's rows replace D2R's filter screen
 
@@ -667,7 +670,7 @@ void InstallHost(const D2RL::PluginContext* context, char* report, size_t size) 
 }
 
 parts::Part g_parts[] = {
-	{"host", true, InstallHost},
+	{"host", true, InstallHost, nullptr, HostUses},
 };
 
 constexpr D2RL::PluginInfo Info {

@@ -14,6 +14,7 @@
 #include "shrine_rules.h"
 #include "crash_guard.h"
 #include "property_ids.h"
+#include "require_entries.h"
 #include "cube_rules.h"
 #include "cube_stacks.h"
 #include "item_prices.h"
