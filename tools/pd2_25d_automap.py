@@ -207,17 +207,29 @@ def stock_changes(base: list, built: list, stock_keys) -> list:
 
 
 def append_rows(text: str, rows: list) -> str:
-    """automap.txt text with these (level, code, style, seq, [cels]) rows added at the end (its own line ends)."""
+    """automap.txt text with these (level, code, style, seq, [cels]) rows added at the end of their LevelName's block
+    (D2R keeps only a type's last contiguous run, #2561), a new type's as one block at the end; its own line ends."""
     nl = "\r\n" if "\r\n" in text else "\n"
     head = text.splitlines()[0].split("\t")
-    lines = text.rstrip("\r\n").split(nl)
+    lines = text.rstrip("\r\n").splitlines()
+    col = head.index("LevelName")
+    names = [(r.split("\t") + [""] * col)[col] for r in lines]
+    typed = [n for n in names[1:] if n]  # blank rows end no block
+    runs = [n for i, n in enumerate(typed) if not i or n != typed[i - 1]]
+    split = sorted({n for n in runs if runs.count(n) > 1})
+    if split:  # D2R would already drop a block of these types: adding rows cannot fix that
+        raise AutomapError("the base automap.txt splits %s into more than one block (#2561)" % ", ".join(split))
+    last = {n: i for i, n in enumerate(names) if i}
+    after, tail = {}, {}  # line index -> rows to add after it; new type -> its rows at the end (both in given order)
     for lt, code, st, sq, cels in rows:
         v = {"LevelName": lt, "TileName": code, "Style": str(st), "StartSequence": str(sq), "EndSequence": str(sq),
              "*Type1": "pd2r25d %s" % code}
         for i in range(4):
             v["Cel%d" % (i + 1)] = str(cels[i]) if i < len(cels) else "-1"
-        lines.append("\t".join(v.get(h, "") for h in head))
-    return nl.join(lines) + nl
+        line = "\t".join(v.get(h, "") for h in head)
+        (after.setdefault(last[lt], []) if lt in last else tail.setdefault(lt, [])).append(line)
+    out = [x for i, line in enumerate(lines) for x in [line] + after.get(i, [])]
+    return nl.join(out + [x for block in tail.values() for x in block]) + nl
 
 
 # ---- the build (reads the MXL checkout and the extracts) -----------------------------------------------------------------
@@ -305,6 +317,7 @@ def build(a) -> dict:
     need(mxl / "tools" / "automap_rows.py", "--mxl (an MXL2012-D2R checkout)")
     d2r = Path(a.d2r).resolve()
     base = need(Path(a.base) if a.base else d2r / "data/global/excel/automap.txt", "the base automap.txt")
+    append_rows(base.read_bytes().decode("utf-8"), [])  # refuse a split base before MXL writes to --out
     need(d2r / "data/global/ui/automap/maximap.dc6", "D2R's automap art in --d2r (global/ui/automap, hd/global/ui/automap)")
     ds1, src_ds1, excel = need(a.ds1, "--ds1"), need(a.source_ds1, "--source-ds1"), need(a.excel, "--excel")
     out = Path(a.out)
