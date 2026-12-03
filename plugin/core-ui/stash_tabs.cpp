@@ -68,6 +68,7 @@ constexpr uint32_t PerFrame = 10;    // queued page arrows sent each frame
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::WidgetService* g_widgets = nullptr;
 const D2RL::OverlayService* g_overlay = nullptr;
+bool g_hasWidgetState = false;  // the loader's widget service has getWidgetState (1.3.1's ends before it)
 
 // UI thread only
 View g_view = View::None;
@@ -565,6 +566,44 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 	}
 }
 
+bool g_shownSeen = false;   // UI thread: getWidgetState read the stash visible since its last OpenPanel
+bool g_syncClosed = false;  // UI thread: SyncStashOpen closed it, not a ClosePanel: a show without OpenPanel reopens it
+
+// UI thread: the stash shows or hides; our state follows it
+void SetOpen(bool open) noexcept {
+	g_stashOpen = open;
+	g_shownSeen = false;
+	g_syncClosed = false;
+	g_cycleHeld = open && g_cycleHeld;  // a close with LB down sends no release
+	stash_affinity::SetStashOpen(open);  // a closed stash defers our tab's work until it shows again (#2620)
+}
+
+// UI thread: a death or close-all may hide the stash with no ClosePanel (#1676). With getWidgetState (not in loader
+// 1.3.1) a stash seen visible since its OpenPanel and now hidden is closed. A hidden read never closes one not yet seen
+// (it may show a frame after OpenPanel), and a show reopens only a stash this closed (a panel briefly over it). No field
+// or a failed read: the Open/ClosePanel messages' flag stands.
+void SyncStashOpen() noexcept {
+	D2RL::Widgets::State state {};
+	if (!(g_stashOpen || g_syncClosed) || !g_hasWidgetState || g_panel == D2RL::Widgets::InvalidHandle ||
+	    g_widgets->getWidgetState(g_context, g_panel, &state) != Result::Success) {
+		return;
+	}
+	if (!g_stashOpen) {
+		if (state.visible) {
+			SetOpen(true);
+			g_shownSeen = true;
+		}
+		return;
+	}
+	if (state.visible || !g_shownSeen) {
+		g_shownSeen = g_shownSeen || state.visible;
+		return;
+	}
+	plog::Info("stash tabs: the stash hid without ClosePanel: its pad input is released");
+	SetOpen(false);
+	g_syncClosed = true;
+}
+
 void StashOnMessage(void* panel, const uint64_t* message) noexcept {
 	if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionEndHash) {
 		const auto* action = reinterpret_cast<const uint8_t*>(message[0x22]);
@@ -576,6 +615,7 @@ void StashOnMessage(void* panel, const uint64_t* message) noexcept {
 		if (action != nullptr && action[0x18] == 0 && !reinterpret_cast<bool (*)() noexcept>(MessageHandled.address)()) {
 			const int32_t id = *reinterpret_cast<const int32_t*>(action + 0x10);
 			g_cycleHeld = id == CycleLeft ? true : g_cycleHeld;
+			SyncStashOpen();
 			if (g_stashOpen && OnPadAction(id)) {
 				reinterpret_cast<void (*)() noexcept>(MarkHandled.address)();
 				return;
@@ -658,12 +698,9 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	if (std::strcmp(event->target, "PanelManager") != 0) {
 		return Action::Continue;
 	}
-	// Every close sends ClosePanel:BankExpansionLayout (seen for Esc, its X, I, pad B and pad Start). getWidgetState
-	// would read the panel's visibility, but D2RLoader 1.3.1's widget service ends before that field.
+	// Esc, its X, I, pad B and pad Start send ClosePanel:BankExpansionLayout; SyncStashOpen catches a close that sends none.
 	if (std::strcmp(text, Panel) == 0) {
-		g_stashOpen = std::strcmp(event->command, "OpenPanel") == 0 || (g_stashOpen && std::strcmp(event->command, "ClosePanel") != 0);
-		g_cycleHeld = g_stashOpen && g_cycleHeld;  // a close with LB down sends no release
-		stash_affinity::SetStashOpen(g_stashOpen);  // a closed stash defers our tab's work until it shows again (#2620)
+		SetOpen(std::strcmp(event->command, "OpenPanel") == 0 || (g_stashOpen && std::strcmp(event->command, "ClosePanel") != 0));
 		return Action::Continue;
 	}
 	if (std::strcmp(event->command, "OpenPanel") != 0 || std::strncmp(text, Prefix, sizeof Prefix - 1) != 0) {
@@ -764,6 +801,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		}
 		stash_affinity::TakeGlow();  // drops a glow routed as the last game ended
 		g_stashOpen = false;
+		g_syncClosed = false;
 		g_cycleHeld = false;
 		stash_affinity::SetStashOpen(false);
 		stash_affinity::ShowBase(0);
@@ -775,6 +813,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		g_panel = D2RL::Widgets::InvalidHandle;
 		return;
 	}
+	SyncStashOpen();
 	RunRequest();
 	if (g_select && g_stashOpen) {
 		WrapOnMessage();
@@ -905,6 +944,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a widget, lifecycle, event or overlay service is missing)");
 		return;
 	}
+	g_hasWidgetState = D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetWidgetStateFieldEnd);
 	const D2RL::Lifecycle::GameplayEventListener ready {.structSize = D2RL::Lifecycle::GameplayEventListenerSize,
 	                                                    .kind = D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady,
 	                                                    .callback = OnPlayerReady};
@@ -927,8 +967,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a listener was refused)");
 		return;
 	}
-	std::snprintf(report, size, "Maps and Bossing stash tabs on a row above the stock tabs; Shared tab select %s",
-	              g_select ? "by signature" : "off (signature not found: the tabs work from the Shared tab only)");
+	std::snprintf(report, size, "Maps and Bossing stash tabs on a row above the stock tabs; Shared tab select %s; stash shown by %s",
+	              g_select ? "by signature" : "off (signature not found: the tabs work from the Shared tab only)",
+	              g_hasWidgetState ? "getWidgetState" : "panel messages");
 }
 
 auto Console(const char* args, char* reply, size_t size) noexcept -> bool {
