@@ -1,0 +1,1 @@
+- Demonic Cube rerolls of uniques with built-in sockets no longer fail at random (#2769).
