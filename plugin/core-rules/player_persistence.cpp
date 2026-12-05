@@ -39,6 +39,8 @@ HomeWrite g_writes[MaxWrites];
 size_t g_start = 0;
 size_t g_count = 0;
 LanWrite g_progress[MaxProgress];
+// Group length at its first ring slot. A kill and its category counters commit together.
+size_t g_groupSize[MaxProgress];
 size_t g_progressStart = 0;
 size_t g_progressCount = 0;
 bool g_progressOverflow = false;
@@ -114,10 +116,13 @@ void RunWriter() noexcept {
 				g_start = (g_start + 1) % MaxWrites;
 				--g_count;
 			} else if (g_progressCount) {
-				while (batchCount < batch.size() && g_progressCount) {
-					batch[batchCount++] = g_progress[g_progressStart];
-					g_progressStart = (g_progressStart + 1) % MaxProgress;
-					--g_progressCount;
+				while (g_progressCount && g_groupSize[g_progressStart] <= batch.size() - batchCount) {
+					const size_t group = g_groupSize[g_progressStart];
+					for (size_t i = 0; i < group; ++i) {
+						batch[batchCount++] = g_progress[g_progressStart];
+						g_progressStart = (g_progressStart + 1) % MaxProgress;
+					}
+					g_progressCount -= group;
 				}
 			} else {
 				stopping = g_stopping;
@@ -143,21 +148,10 @@ void RunWriter() noexcept {
 				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest, entry.createdUnixSeconds};
 			}
 			const auto work = std::span(events.data(), batchCount);
-			const bool includesTime = std::any_of(work.begin(), work.end(), [](const LanEvent& event) {
-				return event.counter == LanCounter::PlaytimeSeconds;
-			});
-			auto result = g_writer->WriteLanEvents(work);
-			unsigned retries = 0;
-			while (result == LanWriteResult::Retry) {
-				{
-					std::lock_guard lock(g_lock);
-					if ((g_stopping || !includesTime) && retries >= 3) break;
-				}
-				// Keep the accepted batch in order. Time intervals and creation use the same IDs on retry.
-				std::this_thread::sleep_for(std::chrono::milliseconds(50));
-				result = g_writer->WriteLanEvents(work);
-				if (retries < 3) ++retries;
-			}
+			const auto result = CommitProgressBatch(*g_writer, work, [] {
+				std::lock_guard lock(g_lock);
+				return g_stopping;
+			}, [] { std::this_thread::sleep_for(std::chrono::milliseconds(50)); });
 			if (result == LanWriteResult::Committed) {
 				changed = true;
 			} else if (!warned) {
@@ -281,19 +275,38 @@ auto ReadHome(const HomeIdentity& identity) noexcept -> int {
 }
 
 auto QueueLanWrite(const LanWrite& write, bool finalTime) noexcept -> bool {
+	return QueueLanWrites({&write, 1}, finalTime);
+}
+
+auto QueueLanWrites(std::span<const LanWrite> writes, bool finalTime) noexcept -> bool {
+	if (writes.empty() || writes.size() > ProgressBatch) return false;
 	{
 		std::lock_guard lock(g_lock);
 		if (g_stopping || !g_worker) return false;
 		constexpr size_t FinalTimeSlots = 16;
-		if (g_progressCount >= (finalTime ? MaxProgress : MaxProgress - FinalTimeSlots)) {
+		const size_t limit = finalTime ? MaxProgress : MaxProgress - FinalTimeSlots;
+		if (g_progressCount + writes.size() > limit) {
 			g_progressOverflow = true;
 			return false;
 		}
-		g_progress[(g_progressStart + g_progressCount) % MaxProgress] = write;
-		++g_progressCount;
+		g_groupSize[(g_progressStart + g_progressCount) % MaxProgress] = writes.size();
+		for (const auto& write : writes) {
+			g_progress[(g_progressStart + g_progressCount) % MaxProgress] = write;
+			++g_progressCount;
+		}
 	}
 	g_ready.notify_one();
 	return true;
+}
+
+auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadCombatTotals(key) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
 }
 
 auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> {

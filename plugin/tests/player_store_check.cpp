@@ -1,14 +1,22 @@
 #include "player_store.h"
 #include "character_time_reply.h"
+#include "combat_stats.h"
 
 #include <sqlite3.h>
 
 #include <chrono>
 #include <cstdio>
 #include <fstream>
+#include <vector>
 
 namespace fs = std::filesystem;
 using namespace pd2::persistence;
+
+static_assert(pd2::combat::TierOrDungeon(878) == LanCounter::MapBosses);        // IceBoss
+static_assert(pd2::combat::TierOrDungeon(764) == LanCounter::DungeonBosses);   // fingermageboss
+static_assert(pd2::combat::TierOrDungeon(1079) == LanCounter{});               // Zhar's miniboss
+static_assert(pd2::combat::FortifyBoss(1079) && pd2::combat::FortifyBoss(878));
+static_assert(!pd2::combat::FortifyBoss(0));                                    // ordinary skeleton
 
 int main() {
 	const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
@@ -127,7 +135,11 @@ int main() {
 	      reserved && writer->WriteLanEvents(delayed) == LanWriteResult::Retry &&
 	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Retry &&
 	      writer->ReadLanTotal(firstGuest, counter) == 3 && writer->ReadTimes(host)->createdUnixSeconds == 0);
-	if (reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
+	unsigned attempts = 0;
+	const auto recovered = CommitProgressBatch(*writer, delayed, [] { return false; }, [&] {
+		if (++attempts == 5 && reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
+	});
+	check("accepted combat-only batch survives more than three busy retries", recovered == LanWriteResult::Committed && attempts == 5);
 	sqlite3_close(lock);
 	check("the same batch commits once after contention clears",
 	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
@@ -155,6 +167,62 @@ int main() {
 	check("the active session subtotal is distinct from the lifetime total",
 	      firstClock && nextClock && firstClock->playedSeconds == 20 && firstClock->sessionSeconds == 12 &&
 	      nextClock->playedSeconds == 20 && nextClock->sessionSeconds == 8);
+	const uint64_t killId = (uint64_t{20} << 32) | 101;
+	const LanEvent boss[] = {{local, nextSession, counter, killId, 1, false},
+	                         {local, nextSession, LanCounter::DiabloClone, killId, 1, false},
+	                         {local, nextSession, LanCounter::DiabloCloneTier2, killId, 1, false}};
+	const LanEvent revived {local, nextSession, counter, killId + (uint64_t{1} << 32), 2, false};
+	check("a replayed tier 2 kill commits once and a resurrected unit can earn a new kill",
+	      writer->WriteLanEvents(boss) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(boss) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents({&revived, 1}) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal({local.account, {}}, counter) == 3);
+	const auto totals = writer->ReadCombatTotals(local);
+	char report[180] {};
+	check("the character report reads and formats the displayed tier subset",
+	      totals && (*totals)[static_cast<size_t>(counter)] == 3 &&
+	      pd2::combat::FormatKills("dclone", *totals, report, sizeof(report)) &&
+	      std::string_view(report) == "Solo Diablo Clone Kills: 1, Tier 2: 1" &&
+	      !pd2::combat::FormatKills("missing", *totals, report, sizeof(report)));
+	pd2::combat::Display display;
+	display.view = pd2::combat::View::AllStats;
+	const auto rejects = [&](auto change) {
+		auto invalid = display;
+		change(invalid);
+		return !pd2::combat::ValidDisplay(invalid);
+	};
+	check("guest display requires a known version, view, nonnegative values and valid boss subsets",
+	      pd2::combat::ValidDisplay(display) &&
+	      rejects([](auto& d) { ++d.version; }) &&
+	      rejects([](auto& d) { d.view = static_cast<pd2::combat::View>(99); }) &&
+	      rejects([](auto& d) { d.played = -1; }) &&
+	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::Deaths)] = -1; }) &&
+	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::DiabloCloneTier2)] = 1; }) &&
+	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::PlayerKills)] = 1; }) &&
+	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::UberAncients)] = 1; }));
+	display.played = 25;
+	display.totals.fill(10);
+	display.view = pd2::combat::View::Deaths;
+	const auto deathsReport = pd2::combat::ReportForGuest(display);
+	display.view = static_cast<pd2::combat::View>(6); // /kills maps
+	const auto mapReport = pd2::combat::ReportForGuest(display);
+	display.view = pd2::combat::View::KillUsage;
+	const auto usageReport = pd2::combat::ReportForGuest(display);
+	check("narrow guest replies disclose only requested character history",
+	      deathsReport.played == 0 && std::ranges::count(deathsReport.totals, 10) == 1 &&
+	      deathsReport.totals[static_cast<size_t>(LanCounter::Deaths)] == 10 &&
+	      mapReport.played == 0 && std::ranges::count(mapReport.totals, 10) == 1 &&
+	      mapReport.totals[static_cast<size_t>(LanCounter::MapBosses)] == 10 &&
+	      usageReport.played == 0 && usageReport.totals == CombatTotals{});
+	std::vector<std::string> lines;
+	if (totals) {
+		pd2::combat::FormatAllStats(*totals, "Test", "Time Played: 20s",
+		                            [&](const char* line) { lines.emplace_back(line); });
+	}
+	check("allstats delivers all thirteen lines in PD2 order including zero counters",
+	      lines.size() == 13 && lines.front() == "All character stats for Test" && lines[1] == "Time Played: 20s" &&
+	      lines[2] == "Deaths: 0" && lines[3] == "Monster Kills: 3" && lines[4] == "Solo Diablo Clone Kills: 1, Tier 2: 1" &&
+	      lines[8] == "Uber Ancients Kills: 0" && lines[12] == "Player Kills: 0");
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
 	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5 &&
