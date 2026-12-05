@@ -90,3 +90,53 @@ inline constexpr int DrlgRoomNext = 0x48;    // a drlg room's next room in its l
 namespace d2r::rva {
 inline constexpr int ClientName = 0x2c, ClientAct = 0x2b8, ClientPrevAct = 0x2b9;
 }
+
+namespace d2r {
+// --- Hidden item event nodes (#2849) ---
+// Crushing blow and Thorns hide a node (event field 0xffff) around one D2RCore dispatch and then put the event back. A
+// handler inside that dispatch can unlink and free a node (D2R's dispatcher defers the free only for the node it is
+// running), and a write through the saved pointer then lands in freed heap: the allocator crash of #2849. So the event
+// goes back only into a node still on the unit's list, still hidden (0xffff, which no registration starts with; a nested
+// call that hides a node shows it again before the outer call ends) and still of the stat, layer and handler it had.
+// Slow never re-shows a saved node: it sets every slow node of the unit by walking the live list (slow_prime_evil.cpp).
+struct EventNodeRef {
+	uint8_t* node = nullptr;
+	int32_t stat = 0;
+	uint16_t layer = 0;
+	uint64_t handler = 0;
+};
+inline constexpr int EventNodeLayer = 0x10, EventNodeHandler = 0x28;  // the stat layer; D2RCore's trampoline (stats.h)
+inline auto RefEventNode(uint8_t* node) noexcept -> EventNodeRef {
+	return {node, At<int32_t>(node, rva::EventNodeStat), At<uint16_t>(node, EventNodeLayer), At<uint64_t>(node, EventNodeHandler)};
+}
+// Calls fn(node) for every node on the unit's list, whole and cycle-safe: `lag` steps once every two links, and a corrupt
+// chain that loops ends the walk. fn returns false to stop.
+template <typename Fn>
+inline auto ForEachEventNode(Unit* unit, Fn fn) noexcept -> void {
+	uint8_t* lag = At<uint8_t*>(unit, rva::UnitEventNodes);
+	int steps = 0;
+	for (auto* n = lag; n != nullptr; n = At<uint8_t*>(n, rva::EventNodeNext)) {
+		if (!fn(n)) {
+			return;
+		}
+		if (++steps % 2 == 0) {
+			lag = At<uint8_t*>(lag, rva::EventNodeNext);
+			if (lag == At<uint8_t*>(n, rva::EventNodeNext)) {
+				return;
+			}
+		}
+	}
+}
+inline auto RestoreEventNode(Unit* unit, const EventNodeRef& ref, uint16_t set, uint16_t restore) noexcept -> void {
+	ForEachEventNode(unit, [&](uint8_t* n) noexcept {
+		if (n != ref.node) {
+			return true;
+		}
+		if (At<uint16_t>(n, rva::EventNodeEvent) == set && At<int32_t>(n, rva::EventNodeStat) == ref.stat &&
+		    At<uint16_t>(n, EventNodeLayer) == ref.layer && At<uint64_t>(n, EventNodeHandler) == ref.handler) {
+			*reinterpret_cast<uint16_t*>(n + rva::EventNodeEvent) = restore;
+		}
+		return false;
+	});
+}
+}  // namespace d2r

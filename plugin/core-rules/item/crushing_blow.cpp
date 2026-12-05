@@ -151,7 +151,7 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 	    target == nullptr || damage == nullptr) {
 		return g_hitEventOriginal(game, event, unit, target, damage);
 	}
-	uint8_t* hidden[MaxHiddenNodes];
+	d2r::EventNodeRef hidden[MaxHiddenNodes];
 	uint32_t woundStats[MaxHiddenNodes];
 	int count = 0, wounds = 0;
 	for (auto* node = At<uint8_t*>(unit, UnitEventNodes);
@@ -170,7 +170,7 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 		}
 		if (stat == StatCrushingBlow || wound) {
 			*reinterpret_cast<uint16_t*>(node + EventNodeEvent) = NoEvent;
-			hidden[count++] = node;
+			hidden[count++] = d2r::RefEventNode(node);
 			if (stat != StatCrushingBlow) {
 				woundStats[wounds++] = stat;
 			}
@@ -190,7 +190,7 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 	SlowPrimeEvilEnd(slow);
 	t_hiddenEvent = outerHidden;
 	for (int i = 0; i < count; ++i) {
-		*reinterpret_cast<uint16_t*>(hidden[i] + EventNodeEvent) = static_cast<uint16_t>(event);
+		d2r::RestoreEventNode(unit, hidden[i], NoEvent, static_cast<uint16_t>(event));
 	}
 	for (int i = 0; i < wounds; ++i) {
 		if (d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(target) == 0) {
