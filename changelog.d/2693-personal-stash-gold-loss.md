@@ -1,0 +1,1 @@
+- Personal stash gold above 2,500,000 is lost on load: the loader has no personal stash limit (#2693).

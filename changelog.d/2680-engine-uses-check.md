@@ -1,1 +1,0 @@
-- Plugins on loader 1.4.0 check every engine address by signature; unported parts stay off (#2680).
