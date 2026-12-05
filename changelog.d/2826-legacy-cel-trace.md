@@ -1,0 +1,1 @@
+- Fix invalid Legacy stash tab sprite frames when switching graphics.

@@ -1,0 +1,1 @@
+- The 2.5D map cache keys each build step by only the code it runs, so unrelated tool edits rebuild nothing (#2505).

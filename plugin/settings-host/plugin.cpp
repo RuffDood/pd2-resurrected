@@ -150,6 +150,9 @@ sigscan::Entry LootConfig {"LootFilterConfig", "settings", sigscan::Kind::Rip, 1
 sigscan::Entry LootClear {"LootFilterClear", "settings", sigscan::Kind::Rip, 21, 25,
                           "80 7d 37 00 49 8b cf 74 0b 48 8d 55 0f e8 ?? ?? ?? ?? eb 05 e8 ?? ?? ?? ?? 80 7d 37 00"};
 sigscan::Entry* const YieldSigs[] = {&LootConfig, &LootClear};
+// The host part's gate is the image alone: the service must come up even when a dropdown or loot signature misses (those
+// rows alone drop, see InstallHost), so only the gate's RecordOffsets is listed, not the six native entries.
+sigscan::Entry* const HostUses[] = {&d2r::sig::RecordOffsets};
 constexpr size_t ActiveNameSize = 0x28;
 bool g_yield = false;  // both found: Pyre's rows replace D2R's filter screen
 
@@ -432,7 +435,7 @@ void RefreshAll() noexcept {
 
 // UI thread: each registered row shows the button that matches its value
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
-	// Clients that loaded first (the loader sorts file names case-sensitively: "Item Roll Ranges.dll" comes before
+	// Clients that loaded first (the loader sorts file names case-sensitively: "Controller QOL Updates.dll" comes before
 	// us) subscribed to "ready" and acquire the service when it fires. An acquire fails while our load call runs, so
 	// it fires on the first frame.
 	if (const D2RL::PluginCommunicationService* comms = g_comms.exchange(nullptr)) {
@@ -667,7 +670,7 @@ void InstallHost(const D2RL::PluginContext* context, char* report, size_t size) 
 }
 
 parts::Part g_parts[] = {
-	{"host", true, InstallHost},
+	{"host", true, InstallHost, nullptr, HostUses},
 };
 
 constexpr D2RL::PluginInfo Info {
@@ -715,7 +718,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	crash_guard::Install(PluginVersion, context->exeBase);
 	char image[200];
 	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)),
-	                      D2RL::GetBuildVersion(context));
+	                      D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?", image);
 	off_switch::Read(context->pluginConfigPath);
 	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, image_gate::Bind(context->exeBase));

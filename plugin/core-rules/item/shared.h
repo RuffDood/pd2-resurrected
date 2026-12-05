@@ -17,6 +17,7 @@
 #include "rathma_split.h"
 #include "log.h"
 
+#include <D2RLPlugin/combat.h>
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/mutations.h>
 #include <D2RLPlugin/threads.h>
@@ -72,6 +73,7 @@ auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -
 auto CappedAddLife(Unit* unit, int32_t amount) noexcept -> int32_t;
 auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> void;
 auto CrushingBlow(Game* game, Unit* unit, Unit* target, d2r::CrushingBlowArgs* args) noexcept -> int32_t;
+auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool;
 auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t;
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void;
 auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t;
@@ -132,12 +134,12 @@ constexpr uint8_t ClientPierceRollStock[] = {0x48, 0x89, 0x6c, 0x24, 0x18, 0x48,
                                              0x24, 0x20, 0x57, 0x41, 0x56, 0x41, 0x57};  // whole instructions
 void ClientPierceRoll(Unit* missile, Unit* owner) noexcept;
 void __cdecl HookMagicMaker(const D2RL::PluginContext* context, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept;
-auto InstallCharmRows(const D2RL::PluginContext* context) noexcept -> bool;
+auto InstallCharmRows(const D2RL::PluginContext* context, char* why, size_t whySize) noexcept -> bool;
 auto InstallDyeTint(const D2RL::PluginContext* context) noexcept -> const char*;
-auto InstallGemLists(const D2RL::PluginContext* context) noexcept -> bool;
 auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t;
 auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t;
 auto PatchChillRates(const D2RL::PluginContext* context) noexcept -> bool;
+auto PatchCraftedLevelReq(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchCurseLength(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchDualWieldRate(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchHalfFreeze(const D2RL::PluginContext* context) noexcept -> bool;
@@ -148,9 +150,10 @@ auto PatchUnlimitedBooks(const D2RL::PluginContext* context) noexcept -> bool;
 void PierceRoll(Game* game, Unit* missile, Unit* owner) noexcept;
 auto PatchBytes(const D2RL::PluginContext* context, uint64_t rva, const uint8_t* expected, const uint8_t* bytes,
                        uint32_t size) noexcept -> bool;
+auto PatchBytesTogether(const D2RL::PluginContext* context, const D2RL::Mutations::BytePatchRequest* patches, size_t count) noexcept
+    -> bool;
 extern ClientPierceRollFn g_clientPierceRollOriginal;
 extern ItemMakerFn g_itemMakerOriginal;
-extern std::atomic<uint32_t> g_gemListsFreed;
 extern std::atomic<uint32_t> g_mapMagicRefused;
 extern std::atomic<uint32_t> g_mapStackRefused;
 extern PierceRollFn g_pierceRollOriginal;

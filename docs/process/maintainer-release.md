@@ -76,12 +76,13 @@ toolkit `docs/release.md` "Content-addressed packs"): `core` (tables, strings, c
 group matches), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` (PD2 DT1s), `shared-art`
 (`model_lod_desc.bin` and the textures every 2.5D map uses), one `art-<act>-<tileset>` group per D2R tileset,
 `art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet), `hd-ui`, `release-meta` (`d2rloader/metadata.json`, which carries the
-version) and `plugins` (the four DLLs this repo builds, not byte-reproducible). A group over 1 GiB
+version) and `plugins` (the four DLLs this repo builds, byte-reproducible: `tools/check_plugin_repro.py`, #2537). A group over 1 GiB
 unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose files changed; the others stay on the
 release that first published them, so **never delete a published release**. Packs are content-addressed: a pack's URL
 may be on any earlier release, and the launcher fetches only the packs that hold files it is missing or that changed,
 so a player who skipped versions still downloads only what differs. `--dry-run` prints each pack, its size and
-whether it is new or reused. Packs need launcher 0.2.0 (`min_launcher_version`, never below 0.2.0 in the precheck);
+whether it is new or reused. `catalog.loader_series` (#2688) needs launcher 0.2.1 in either mode: the precheck refuses
+a release before it is out, and `--no-packs` keeps `min_launcher_version` at 0.2.1. Packs need launcher 0.2.0 (`min_launcher_version`, never below 0.2.0 in the precheck);
 until it is released the precheck refuses pack mode: run the workflow with `packs` off (`prepare_release.py --no-packs`
 drops `[packs]`), which makes the old single 7z (schema 3, launcher 0.1.9) exactly as before #2427. A packs-off
 release leaves `changelog.d/2427-content-packs.md` out of its notes and in the folder for the first pack release.
@@ -91,7 +92,7 @@ launcher never downloads. A manifest over 8 MiB is allowed (launcher 0.2.0 reads
 only warns, since launchers 0.1.9 and older then show a refresh error for every product until they self-update.
 
 **Before the first pack release (owner):** set the repository variable `RESURRECTED_VALIDATE_RELEASE` to the
-launcher's validator. Build it from launcher tag `launcher-v0.2.0` or later (an older build refuses schema-4
+launcher's validator. Build it from launcher tag `launcher-v0.2.1` or later (an older build refuses schema-4 and `loader_series`
 manifests), in that checkout's `src-tauri` with `cargo build --locked --release --example validate-release`, and point
 the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
 exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (`release_validate.py`) and the publish job

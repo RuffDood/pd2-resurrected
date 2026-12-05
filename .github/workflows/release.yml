@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       packs:
-        description: "Content-addressed packs (schema 4, needs launcher 0.2.0 released); off = one 7z, schema 3"
+        description: "Content-addressed packs (schema 4); off = one 7z, schema 3. loader_series needs launcher 0.2.1 released either way"
         type: boolean
         default: true
       dry_run:
@@ -67,7 +67,7 @@ jobs:
         # the commit toolkit.version names, in its own worktree (tools/ci_toolkit.ps1): the runner's shared checkout is never moved
         run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
       - name: Python packages
-        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow
+        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML
       - name: Tool tests
         run: py -3 -m unittest discover -s tools/tests
       - name: Plugins
@@ -82,11 +82,9 @@ jobs:
           $game34 = foreach ($g in @($env:MODKIT_GAME, (Split-Path $env:EXTRA_GAME_EXE))) { $bi = Join-Path $g ".build.info"; if (Test-Path $bi) { $l = Get-Content $bi; $c = ($l[0] -split "\|") | ForEach-Object { $_ -replace "!.*" }; if ((($l[1] -split "\|")[[array]::IndexOf($c, "Version")]) -like "3.4.*") { $g; break } } }
           if (-not $game34) { throw "neither D2R_GAME nor D2R_GAME_EXTRA_EXE is a 3.4 build (#2503)" }
           py -3 tools/pd2_25d_install.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "2.5D images failed" }
-          py -3 -m modkit build . --no-validate; if ($LASTEXITCODE) { throw "modkit build failed" }
+          # validates (#171): a validation error or a validator crash exits non-zero and stops the release here
+          py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed" }
           py -3 tools/mirror_base_bank.py; if ($LASTEXITCODE) { throw "mirror_base_bank failed" }
-      - name: Validation (known errors, #171; does not block the release)
-        continue-on-error: true
-        run: py -3 -m modkit validate .
       - name: Package
         env:
           # a second D2R.exe (another build): with two exes each manifest entry is labelled from its own .build.info, not release.toml (#1796)
@@ -99,12 +97,13 @@ jobs:
           if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
           if ($env:PACKS -ne 'true') {
             # packs off: the release as before #2427 (one 7z, schema 3); --no-packs drops release.toml's [packs] table
-            py -3 tools/release_precheck.py; if ($LASTEXITCODE) { throw "out/data holds retired converter output" }
             py -3 tools/prepare_release.py --no-packs; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
+            # with --config: catalog.loader_series waits for launcher 0.2.1 in this mode too (#2688)
+            py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or loader_series before launcher 0.2.1)" }
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
             if ($LASTEXITCODE) { throw "stage.py failed" }
           } else {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.0 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.1 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
             py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
             py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
             # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none

@@ -1,0 +1,1 @@
+- Update D2RLoader before the mod and back up your characters first: saves are one-way (#2678).

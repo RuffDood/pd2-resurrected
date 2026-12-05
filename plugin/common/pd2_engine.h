@@ -32,7 +32,7 @@ inline constexpr int32_t ItemTypeMap = 245;   // itemtypes row cmap
 inline constexpr int32_t ItemTypeMercGear = 246;  // itemtypes row merc: what a hireling wears outside its weapon slots (#1627)
 inline constexpr int32_t StatMapForceEvent = 553, StatMapLevel = 564;
 inline constexpr int32_t StatItemQuantity = 652;  // itemstatcost item_quantity (#1596)
-inline constexpr int32_t ItemStatCostRows = 654;  // itemstatcost.txt rows in files/data (ids 0..653)
+inline constexpr int32_t ItemStatCostRows = 655;  // itemstatcost.txt rows in files/data (ids 0..654)
 
 // Tyrael's menu record (monster 367, tyrael2), as NpcMenuOpen picks it; the toolkit has no per-NPC records.
 inline constexpr int NpcMenuTyrael = 0x15;
@@ -41,23 +41,6 @@ inline constexpr uint16_t MonTyrael2 = 0x16f;
 
 // The cube number-of-inputs jump's nop (the toolkit holds D2R's bytes, CubeNumInputsJumpOrig, not our patch).
 inline constexpr uint8_t CubeNumInputsJumpOff[] = {0x66, 0x0f, 0x1f, 0x44, 0x00, 0x00};  // 6-byte nop
-
-// --- core-ui: HD pictures of 4-character item codes (#310, #298): our patch bytes over the toolkit's ItemsJsonKeyD2R ---
-// jmp 0x663a07 / mov [rsp+25],al / movzx eax,word [rsi+2] / test al,al / jne 0x663a10 / mov word [rsp+26],0x2020 /
-// jmp 0x663a19 / or ah,0x20 / mov [rsp+26],ax / nop
-inline constexpr uint8_t ItemsJsonKeyFull[] = {0xeb, 0x0c, 0x88, 0x44, 0x24, 0x25, 0x0f, 0xb7, 0x46, 0x02, 0x84,
-                                               0xc0, 0x75, 0x09, 0x66, 0xc7, 0x44, 0x24, 0x26, 0x20, 0x20, 0xeb,
-                                               0x09, 0x80, 0xcc, 0x20, 0x66, 0x89, 0x44, 0x24, 0x26, 0x90};
-static_assert(sizeof(ItemsJsonKeyD2R) == sizeof(ItemsJsonKeyFull));
-
-// mov eax,[r8] / mov ecx,0x20202020 / test ah,ah / je one / test eax,0xff0000 / je two / or eax,0x20000000 / jmp store /
-// one: mov cl,al / mov eax,ecx / jmp store / two: mov cx,ax / mov eax,ecx / store: mov [rsp+50],eax / 12 nops
-inline constexpr uint8_t SpawnCheatKeyFull[] = {0x41, 0x8b, 0x00, 0xb9, 0x20, 0x20, 0x20, 0x20, 0x84, 0xe4, 0x74, 0x0e,
-                                               0xa9, 0x00, 0x00, 0xff, 0x00, 0x74, 0x0d, 0x0d, 0x00, 0x00, 0x00, 0x20,
-                                               0xeb, 0x0b, 0x88, 0xc1, 0x89, 0xc8, 0xeb, 0x05, 0x66, 0x89, 0xc1, 0x89,
-                                               0xc8, 0x89, 0x44, 0x24, 0x50, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
-                                               0x90, 0x90, 0x90, 0x90, 0x90};
-static_assert(sizeof(SpawnCheatKeyD2R) == sizeof(SpawnCheatKeyFull));
 
 // --- core-events: the unlimited books' item spells (IR5, #240): entry numbers of our own misc rows -----------------
 // The Navigator's entry 17 runs D2R's Town Portal; the Almanac's entry 18 is {0, 0, keep 1}, and core-events' item spell
@@ -101,3 +84,9 @@ inline constexpr int DrlgRoomLevel = 0x90;   // a drlg room's drlg level
 inline constexpr int DrlgRoomNext = 0x48;    // a drlg room's next room in its level's list
 
 }  // namespace d2r::rva
+
+// /set-home (#1144), read in 93847's save read 0x41df40 and its join (0x409305 state 1): the client's character name
+// (strncpy in 0x531e70) and its act, which SetAct 0x4860c0 writes (+0x2b9 = old act) and 0x485350 places the player by.
+namespace d2r::rva {
+inline constexpr int ClientName = 0x2c, ClientAct = 0x2b8, ClientPrevAct = 0x2b9;
+}

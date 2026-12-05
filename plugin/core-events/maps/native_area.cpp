@@ -14,6 +14,7 @@
 // - Bosses: map_open.cpp's OnPresetSpawn calls MapBossPreset and ExtraBossPreset (one owner per hook site).
 // - Death drops: key_drops.cpp's death listener calls MapDeathDrops.
 // No PluginSDK service changes a level's monster region, its monster level or a drop request.
+#include "require_entries.h"
 #include "native_area.h"
 
 #include "native_map.h"

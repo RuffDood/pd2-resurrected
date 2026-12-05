@@ -1,0 +1,1 @@
+- Mercenary Drop On Hire and Item Roll Ranges are no longer bundled; the loader's own options replace them.

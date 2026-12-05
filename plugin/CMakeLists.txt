@@ -4,7 +4,7 @@
 # Build:  powershell -ExecutionPolicy Bypass -File build.ps1   (the toolkit's plugin-template build.ps1, see there)
 # Output: build/Release/core-rules.dll, core-events.dll and core-ui.dll -> tools/install.ps1 copies them to <game>/d2rloader/plugins/.
 cmake_minimum_required(VERSION 3.29)
-project(pd2_resurrected_plugins LANGUAGES CXX RC)
+project(pd2_resurrected_plugins LANGUAGES C CXX RC)
 
 function(core_options target)
 	if(MSVC)
@@ -44,10 +44,37 @@ add_library(core_common INTERFACE)
 target_include_directories(core_common INTERFACE common)
 target_link_libraries(core_common INTERFACE plugin_common)
 
+# SQLite is part of core-rules.dll. Only a build needs the pinned source archive.
+include(FetchContent)
+FetchContent_Declare(sqlite
+    URL https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
+    URL_HASH SHA256=0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9)
+FetchContent_MakeAvailable(sqlite)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS common/player_identity.sql common/lan_progress.sql common/character_time.sql)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/player_identity.sql" PLAYER_IDENTITY_SQL)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/lan_progress.sql" LAN_PROGRESS_SQL)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/character_time.sql" CHARACTER_TIME_SQL)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/account_stats.sql" ACCOUNT_STATS_SQL)
+configure_file(common/player_identity_sql.h.in player_identity_sql.h @ONLY)
+add_library(player_store STATIC common/player_store.cpp "${sqlite_SOURCE_DIR}/sqlite3.c")
+target_include_directories(player_store PUBLIC common PRIVATE "${sqlite_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_features(player_store PUBLIC cxx_std_20)
+target_compile_definitions(player_store PRIVATE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0)
+core_options(player_store)
+if(MSVC)
+    # Match the toolkit's reproducible object flags for both the C amalgamation and its C++ wrapper.
+    target_compile_options(player_store PRIVATE /Brepro)
+    foreach(_root "${CMAKE_CURRENT_SOURCE_DIR}" "${sqlite_SOURCE_DIR}")
+        file(TO_NATIVE_PATH "${_root}" _root)
+        target_compile_options(player_store PRIVATE "/d1trimfile:${_root}")
+    endforeach()
+endif()
+
 # Bump with every release: Shared plugins must match between host and client.
 set(CORE_RULES_VERSION "0.3.2")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/plugin.cpp
+	core-rules/lod_records.cpp
 	core-rules/skill_functions.cpp
 	core-rules/missile_functions.cpp
 	core-rules/missile/amazon.cpp
@@ -73,10 +100,15 @@ modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/item/thunk_hooks.cpp
 	core-rules/item/dye_tint.cpp
 	core-rules/item/map_items.cpp
-	core-rules/item/gem_lists.cpp
-	core-rules/gold_pickup.cpp
+	core-rules/item/crafted_level_req.cpp
 	core-rules/merc_rules.cpp
 	core-rules/socket_rules.cpp
+	core-rules/chat_commands.cpp
+	core-rules/character_time.cpp
+	core-rules/set_home.cpp
+	core-rules/player_persistence.cpp
+	core-rules/lan_identity.cpp
+	core-rules/lan_progress.cpp
 	core-rules/cube_rules.cpp
 	core-rules/cube_stacks.cpp
 	core-rules/stash_stacks.cpp
@@ -99,7 +131,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
-target_link_libraries(plugin_core_rules PRIVATE core_common)
+target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
 set(CORE_EVENTS_VERSION "0.3.2")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
@@ -107,7 +139,6 @@ modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/cube_ops.cpp
 	core-events/map_open.cpp
 	core-events/map_events.cpp
-	core-events/entity_pool.cpp
 	core-events/key_drops.cpp
 	core-events/max_level_aura.cpp
 	core-events/lucion.cpp
@@ -154,7 +185,6 @@ target_link_libraries(plugin_core_events PRIVATE core_common)
 set(CORE_UI_VERSION "0.3.2")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.cpp
-	core-ui/item_pictures.cpp
 	core-ui/item_quantity.cpp
 	core-ui/stack_split.cpp
 	core-ui/controller_split.cpp
@@ -172,6 +202,8 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/menu_names.cpp
 	core-ui/descdam_lines.cpp
 	core-ui/level_automap.cpp
+	core-ui/legacy_cel_cache.cpp
+	core-ui/legacy_point_buttons.cpp
 	core-ui/plugin.rc
 )
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
@@ -203,6 +235,11 @@ add_executable(stash_toml_check EXCLUDE_FROM_ALL tests/stash_toml_check.cpp)
 target_include_directories(stash_toml_check PRIVATE common)
 target_compile_features(stash_toml_check PRIVATE cxx_std_20)
 core_options(stash_toml_check)
+# The model records merge (#2732): plugin/common/lod_records.h has no engine types.
+add_executable(lod_records_check EXCLUDE_FROM_ALL tests/lod_records_check.cpp)
+target_include_directories(lod_records_check PRIVATE common)
+target_compile_features(lod_records_check PRIVATE cxx_std_20)
+core_options(lod_records_check)
 # Rathma's clone split (#645): plugin/common/rathma_split.h has no engine types.
 add_executable(rathma_split_check EXCLUDE_FROM_ALL tests/rathma_split_check.cpp)
 target_include_directories(rathma_split_check PRIVATE common)
@@ -261,6 +298,12 @@ target_include_directories(stash_stack_check PRIVATE common)
 target_compile_features(stash_stack_check PRIVATE cxx_std_20)
 core_options(stash_stack_check)
 
+# Charm-row relay stubs for loader 1.4 (#2694): plugin/common/charm_relay.h has no engine types.
+add_executable(charm_relay_check EXCLUDE_FROM_ALL tests/charm_relay_check.cpp)
+target_include_directories(charm_relay_check PRIVATE common)
+target_compile_features(charm_relay_check PRIVATE cxx_std_20)
+core_options(charm_relay_check)
+
 add_executable(socket_stack_check EXCLUDE_FROM_ALL tests/socket_stack_check.cpp)
 target_include_directories(socket_stack_check PRIVATE common)
 target_compile_features(socket_stack_check PRIVATE cxx_std_20)
@@ -271,6 +314,14 @@ add_executable(log_once_check EXCLUDE_FROM_ALL tests/log_once_check.cpp)
 target_include_directories(log_once_check PRIVATE common)
 target_compile_features(log_once_check PRIVATE cxx_std_20)
 core_options(log_once_check)
+add_executable(set_home_check EXCLUDE_FROM_ALL tests/set_home_check.cpp)
+target_include_directories(set_home_check PRIVATE common)
+target_compile_features(set_home_check PRIVATE cxx_std_20)
+core_options(set_home_check)
+add_executable(player_store_check EXCLUDE_FROM_ALL tests/player_store_check.cpp)
+target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
+target_link_libraries(player_store_check PRIVATE player_store)
+core_options(player_store_check)
 
 # Corruption markers (#2070): plugin/common/corruption_lines.h has no engine types.
 add_executable(corruption_lines_check EXCLUDE_FROM_ALL tests/corruption_lines_check.cpp)
@@ -380,6 +431,16 @@ add_executable(altar_page_check EXCLUDE_FROM_ALL tests/altar_page_check.cpp core
 target_include_directories(altar_page_check PRIVATE core-events)
 target_link_libraries(altar_page_check PRIVATE core_common)
 core_options(altar_page_check)
+# Warlord of Blood think decisions (#2295): plugin/common/warlord_rules.h has no engine types.
+add_executable(warlord_rules_check EXCLUDE_FROM_ALL tests/warlord_rules_check.cpp)
+target_include_directories(warlord_rules_check PRIVATE common)
+target_compile_features(warlord_rules_check PRIVATE cxx_std_20)
+core_options(warlord_rules_check)
+add_executable(legacy_cel_cache_check EXCLUDE_FROM_ALL tests/legacy_cel_cache_check.cpp)
+target_include_directories(legacy_cel_cache_check PRIVATE core-ui)
+target_compile_features(legacy_cel_cache_check PRIVATE cxx_std_20)
+core_options(legacy_cel_cache_check)
+
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()
@@ -395,4 +456,9 @@ if(MODKIT_BUILD_TESTS)
 		set_property(TARGET "${_check}" PROPERTY EXCLUDE_FROM_ALL OFF)
 		add_test(NAME "${_check}" COMMAND "${_check}")
 	endforeach()
+	# The shipped DLLs rebuild byte for byte (#2537): linked /Brepro, no checkout or toolkit path inside.
+	find_package(Python3 REQUIRED COMPONENTS Interpreter)
+	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
+		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
+		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host>)
 endif()

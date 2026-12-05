@@ -1,0 +1,1 @@
+- Fixed the inventory padlock for TCP/IP hosts and guests (#2710).

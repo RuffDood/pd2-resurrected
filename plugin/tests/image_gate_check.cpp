@@ -8,6 +8,7 @@
 #include "build_guard.h"
 #include "d2r.h"
 #include "image_gate.h"
+#include "require_entries.h"
 #include "off_switch.h"
 #include "part_registry.h"
 
@@ -33,12 +34,16 @@ void InstallProbe(const D2RL::PluginContext*, char* report, size_t size) noexcep
 void Log(const D2RL::PluginContext*, const char*) noexcept {}
 
 sigscan::Entry g_resolved {"ProbeResolved", "test", sigscan::Kind::Code, 0, 0, ""};
+sigscan::Entry g_unresolved {"ProbeUnresolved", "test", sigscan::Kind::Code, 0, 0, ""};
 sigscan::Entry* const ResolvedUses[] = {&g_resolved};
 
 // One of each kind that installs on a refused image without the gate, plus a plain engine part.
 PartReg g_uses(1, "usesprobe", InstallProbe, ResolvedUses);
 PartReg g_engine(2, "engineprobe", InstallProbe);
 PartReg g_listed(3, "offprobe", InstallProbe, ResolvedUses);
+// The settings-host form: the gate's RecordOffsets alone, so a missing native signature cannot turn the part off.
+sigscan::Entry* const GateUses[] = {&d2r::sig::RecordOffsets};
+PartReg g_gate(5, "gateprobe", InstallProbe, GateUses);
 parts::Part g_ui[] = {{"uiprobe", false, InstallProbe}};
 
 struct WrongImage {
@@ -67,7 +72,7 @@ void RefusedImage(const D2RL::PluginContext& context, uint64_t base, const char*
 	Check(!known && d2r::imageBase == 0, "Bind refuses the image");
 	Check(d2r::Engine<void (*)()>(uint64_t {0x1000}) == nullptr, "a fixed RVA gives no address");
 	Check(g_installs == 0, "no part is called");
-	Check(count == 3 && AllOff(list, count) && AllOff(g_ui, std::size(g_ui)), "every part is reported off for the image");
+	Check(count == 4 && AllOff(list, count) && AllOff(g_ui, std::size(g_ui)), "every part is reported off for the image");
 }
 
 }  // namespace
@@ -82,39 +87,78 @@ int main() {
 	GetTempPathW(MAX_PATH, dir);
 	const std::wstring config = std::wstring(dir) + L"image_gate_check_core-maps.toml";
 	const std::wstring offFile = std::wstring(dir) + L"image_gate_check_core-maps-off.txt";
-	FILE* f = nullptr;
-	if (_wfopen_s(&f, offFile.c_str(), L"wb") == 0 && f != nullptr) {
-		std::fputs("offprobe image\n", f);
-		std::fclose(f);
-	}
-	off_switch::Read(config.c_str());
-	_wremove(offFile.c_str());
+	const auto writeOff = [&](const char* words) {
+		FILE* f = nullptr;
+		if (_wfopen_s(&f, offFile.c_str(), L"wb") == 0 && f != nullptr) {
+			std::fputs(words, f);
+			std::fclose(f);
+		}
+		off_switch::Read(config.c_str());
+		_wremove(offFile.c_str());
+	};
+	writeOff("offprobe\n");
 
 	RefusedImage(context, 0, "image base 0");
 	WrongImage image;
 	image.dos.e_magic = IMAGE_DOS_SIGNATURE;
 	image.dos.e_lfanew = offsetof(WrongImage, nt);
 	image.nt.Signature = IMAGE_NT_SIGNATURE;
-	image.nt.FileHeader.TimeDateStamp = build_guard::ExpectedImage + 1;
+	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp + 1;
 	image.nt.FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64);
 	image.nt.OptionalHeader.SizeOfImage = sizeof(WrongImage);
 	RefusedImage(context, reinterpret_cast<uint64_t>(&image), "wrong image stamp");
 
-	std::printf("expected image with the word image in the off list (the control fixture)\n");
-	image.nt.FileHeader.TimeDateStamp = build_guard::ExpectedImage;
+	// An accepted image (empty coreStamps accept any D2RCore): a part installs with or without `uses`.
 	const uint64_t base = reinterpret_cast<uint64_t>(&image);
-	Check(d2r::Bind(base) && d2r::imageBase == base, "d2r::Bind accepts the expected stamp");
-	Check(!image_gate::Bind(base) && d2r::imageBase == 0, "the word refuses it and leaves image base 0");
-	RefusedImage(context, base, "parts on the refused expected image");
-
-	std::printf("expected image\n");
+	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp;
+	const build_guard::Policy accept {image_gate::GameStamp, {}};
+	std::printf("accepted image\n");
 	g_installs = 0;
+	g_resolved.state = sigscan::State::Ok;
+	const bool known = image_gate::Bind(base, accept, "1.4.0-beta");
 	size_t count = 0;
 	parts::Part* list = Parts(&count);
-	image_gate::InstallAll(list, count, &context, "core-maps", true);
-	Check(g_installs == 2 && std::strcmp(list[0].report, "on") == 0 && std::strcmp(list[1].report, "on") == 0,
-	      "the parts install on the expected image");
+	image_gate::InstallAll(list, count, &context, "core-maps", known);
+	image_gate::InstallAll(g_ui, std::size(g_ui), &context, "core-ui", known);
+	Check(image_gate::g_accepted && known && d2r::imageBase == base && d2r::ImageGuardFailure() == nullptr, "the guard accepts the image and binds imageBase to exeBase");
+	Check(g_installs == 4 && std::strcmp(list[0].report, "on") == 0, "the part whose uses resolved installs");
+	Check(std::strcmp(list[3].report, "on") == 0 && d2r::sig::RecordOffsets.state == sigscan::State::Ok,
+	      "RecordOffsets is Ok on the pinned game image with a D2RCore other than the cache's");
+	Check(std::strcmp(list[1].report, "on") == 0, "a part without uses installs");
+	Check(std::strcmp(g_ui[0].report, "on") == 0, "an engine=false part without uses installs too");
 	Check(std::strcmp(list[2].report, "off: left out by core-maps-off.txt") == 0, "the off list is named core-maps-off.txt");
+	// pd2r::Require reports the first entry that is not Ok
+	char why[128] = "";
+	Check(!pd2r::Require(why, sizeof(why), {&g_resolved, &g_unresolved}) && std::strstr(why, "ProbeUnresolved") != nullptr, "Require names the failing entry");
+	Check(pd2r::Require(why, sizeof(why), {&g_resolved}), "Require passes when every entry resolved");
+
+	// Any loader 1.4.x is accepted by its version text; anything else refuses every part with the reason.
+	std::printf("loader versions\n");
+	for (const char* ok : {"1.4.0-beta", "1.4.2", "1.4", "v1.4.1"}) {
+		image_gate::Bind(base, accept, ok);
+		Check(image_gate::g_accepted, ok);
+	}
+	for (const char* bad : {"1.5.0", "1.3.1", "1.40.0", "", "2.4.0"}) {
+		image_gate::Bind(base, accept, bad);
+		image_gate::InstallAll(list, count, &context, "core-maps", false);
+		bool unbound = d2r::api.getSkillRecord == nullptr;
+		for (const sigscan::Entry* e : d2r::sig::Shared) {
+			unbound = unbound && e->state != sigscan::State::Ok;
+		}
+		Check(unbound, "a refused loader version leaves no engine entry or api bound");
+		Check(!image_gate::g_accepted && d2r::imageBase == 0 && std::strstr(list[0].report, "is not 1.4.x") != nullptr &&
+		          std::strstr(list[0].report, bad) != nullptr,
+		      bad[0] != 0 ? bad : "(empty)");
+	}
+	image_gate::Bind(base, accept, nullptr);
+	Check(!image_gate::g_accepted, "an unavailable version is refused");
+
+	std::printf("accepted image with the word image in the off list\n");
+	writeOff("offprobe image\n");
+	Check(!image_gate::Bind(base, accept, "1.4.0-beta") && !image_gate::g_accepted && d2r::imageBase == 0, "the word refuses an accepted image");
+	g_installs = 0;
+	image_gate::InstallAll(list, count, &context, "core-maps", false);
+	Check(g_installs == 0 && AllOff(list, count), "every part is reported off for the image");
 
 	std::printf("%d failure(s)\n", g_failures);
 	return g_failures == 0 ? 0 : 1;

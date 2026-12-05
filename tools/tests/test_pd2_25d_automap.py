@@ -122,6 +122,33 @@ class OwnKeyTests(unittest.TestCase):
         self.assertTrue(text.endswith("-1\r\n") and "\n" not in text.replace("\r\n", ""))
         self.assertEqual(A.read_rows(text)["4 Town"][-1], ("fl", 11, 1, 1, [461]))
 
+    def test_added_rows_join_their_own_level_type_block(self):
+        # D2R keeps only a type's last contiguous run (#2561, #2563): rows go at the end of their type's block
+        base = automap(("1 Wilderness", "fl", 0, 0, 0, 1), ("4 Town", "fl", 12, 4, 4, 1084), ("5 Mesa", "fl", 1, 0, 0, 7))
+        text = A.append_rows(base, [("5 Mesa", "wl", 2, 2, [8]), ("9 New", "fl", 0, 0, [3]), ("4 Town", "fl", 11, 1, [461]),
+                                    ("1 Wilderness", "fl", 0, 1, [2]), ("9 New", "fl", 0, 1, [4]), ("4 Town", "fl", 11, 5, [465])])
+        names = [r.split("\t")[0] for r in text.splitlines()[1:]]
+        self.assertEqual(names, ["1 Wilderness"] * 2 + ["4 Town"] * 3 + ["5 Mesa"] * 2 + ["9 New"] * 2)
+        self.assertEqual(A.read_rows(text)["4 Town"], [("fl", 12, 4, 4, [1084]), ("fl", 11, 1, 1, [461]), ("fl", 11, 5, 5, [465])])
+        self.assertEqual([r for r in text.splitlines() if "pd2r25d" not in r], base.splitlines())  # stock rows, same order
+
+    def test_mixed_line_ends_and_short_rows_keep_blocks(self):
+        head, a, b, c, _ = automap(("A", "fl", 0, 0, 0, 1), ("B", "fl", 0, 0, 0, 2), ("C", "fl", 0, 0, 0, 3)).split("\n")
+        base = head + "\r\n" + a + "\n" + b + "\r\n\r\n" + c + "\r\n"  # a stray LF and a blank row
+        names = [r.split("\t")[0] for r in A.append_rows(base, [("B", "fl", 0, 1, [4])]).splitlines()[1:]]
+        self.assertEqual(names, ["A", "B", "B", "", "C"])
+
+    def test_a_short_row_before_a_later_level_name_column(self):
+        # LevelName in column 1: a comment row and a blank row inside B's block neither raise nor split it
+        base = "*c\tLevelName\tTileName\tStyle\tStartSequence\tEndSequence\tCel1\nx\tB\tfl\t0\t0\t0\t1\n*note\n\nx\tB\tfl\t1\t0\t0\t2\n"
+        text = A.append_rows(base, [("B", "fl", 2, 0, [3])])
+        self.assertEqual(text.splitlines()[-1], "\tB\tfl\t2\t0\t0\t3")
+
+    def test_a_split_base_is_refused(self):
+        base = automap(("4 Town", "fl", 0, 0, 0, 1), ("4 Mesa", "fl", 0, 0, 0, 2), ("4 Town", "fl", 0, 1, 1, 3))
+        with self.assertRaises(A.AutomapError):
+            A.append_rows(base, [("4 Town", "fl", 11, 1, [461])])
+
 
 ROOT = Path(__file__).resolve().parents[2]
 # the build's own keys of level 170 (pd2_25d_automap build: no stock 4 Town map draws them; 4 Mesa's rows)

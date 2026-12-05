@@ -20,6 +20,7 @@
 // A portal to a level whose DS1 is not installed is not made (native_open::LevelBuilt): it would crash on entry.
 // The trigger is the SDK's monster-death listener (key_drops.cpp); the portal, drop and kill are engine calls, as no SDK
 // service makes them at a dead monster. The uniques' bases are read from DataTableService after each table load.
+#include "require_entries.h"
 #include "native_unique.h"
 
 #include "native_map.h"
@@ -423,7 +424,7 @@ sigscan::Entry* const Uses[] = {&d2r::sig::ActSpawnSpot, &d2r::sig::AddUnitEvent
                                 &d2r::sig::SetStateBit, &d2r::sig::SetStateGfxFlag, &d2r::sig::SetUnitStat,
                                 &d2r::sig::SpawnUnit, &d2r::sig::TeleportUnit, &d2r::sig::UnitCoords,
                                 &d2r::sig::UnitId, &d2r::sig::UnitRoom, &d2r::sig::UnitSeed, &d2r::sig::UnitStat,
-                                &d2r::sig::WarpToLevel};
+                                &d2r::sig::WarpToLevel, &d2r::sig::UnitDead, &d2r::sig::AiIdle, &d2r::sig::AiUseSkill, &d2r::sig::AiSetDelay, &d2r::sig::SetUnitFlags, &d2r::sig::ModeCmdInit, &d2r::sig::MissileOwner, &d2r::sig::ModeCmdRun, &d2r::sig::ClientUnit};
 // Order 9: after nativearea (8)
 PartReg r9(9, "nativeunique", InstallNativeUniquePart, Uses);
 CountersReg c9(9, NativeUniqueCounters);

@@ -14,7 +14,7 @@ SCRIPT = (TOOLS / "install.ps1").read_text(encoding="utf-8")
 MOD = json.loads((TOOLS.parent / "mod.json").read_text(encoding="utf-8"))["name"]
 
 # Stands in for `py` on PATH: logs each call, a base install resets both modinfo savepaths as modkit install does,
-# and FAKE_FAIL makes the companions install or the 2.5D map link fail.
+# and FAKE_FAIL makes the companions install or the 2.5D map link fail, or `modkit build` report a validation error or crash.
 FAKE_PY = r"""
 import json, os, sys
 from pathlib import Path
@@ -34,11 +34,25 @@ if head.endswith("install_target.py"):
     print("backup=" + os.environ["FAKE_BACKUP"])
 elif head == "-m" and "install" in a:
     base_install()
+elif a[:3] == ["-m", "modkit", "build"]:
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("modkit", *a[2:3], *a[4:], file=f)  # the command without the data path
+    if fail == "validate":
+        print("validation: 1 errors, 0 need a plugin, 0 warnings")
+        sys.exit(1)
+    if fail == "crash":
+        raise RuntimeError("validator crashed")
 elif head.endswith("companions.py") and "install" in a:
     base_install()
     sys.exit(1 if fail == "companions" else 0)
-elif head.endswith("pd2_25d_install.py") and "--link" in a:
-    sys.exit(1 if fail == "maps" else 0)
+elif head.endswith("pd2_25d_install.py"):
+    if "--unlink" in a:   # as the real one: MOD_DATA's image folder and files/data's
+        import shutil
+        for root in (Path(a[a.index("--unlink") + 1]), Path(a[a.index("--data") + 1]) / "files" / "data"):
+            shutil.rmtree(root / "hd" / "env" / "model" / "pd2r25d", ignore_errors=True)
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("2.5D", "--link" if "--link" in a else "--unlink", file=f)
+    sys.exit(1 if fail == "maps" and "--link" in a else 0)
 """
 
 
@@ -103,10 +117,13 @@ class ManualInstallSavepaths(unittest.TestCase):
         for k in ("MODKIT_TESTING_CONFIG", "MODKIT_RUN", "D2R_TOOLKIT"):
             self.env.pop(k, None)
 
+    def run_install(self, fail="", *extra):
+        return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
+                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(self.tmp / "kit"), *extra],
+                              env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+
     def install(self, fail=""):
-        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
-                            "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(self.tmp / "kit")],
-                           env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+        r = self.run_install(fail)
         self.assertEqual(self.log.read_text().count("base install"), 1, r.stdout + r.stderr)
         for rel, save in self.SAVES.items():
             info = json.loads((self.game / "mods" / MOD / rel).read_text(encoding="utf-8"))
@@ -121,6 +138,74 @@ class ManualInstallSavepaths(unittest.TestCase):
 
     def test_map_link_failure(self):
         self.assertNotEqual(self.install("maps"), 0)
+
+    def calls(self):
+        return self.log.read_text().splitlines() if self.log.exists() else []
+
+    def test_validation_error_stops_the_install(self):  # #171: no install of data the validator rejects
+        images = "hd/env/model/pd2r25d/m.model"
+        old_dll = self.game / "mods" / MOD / "d2rloader" / "plugins" / "core-rules.dll"
+        game_image = self.game / "mods" / MOD / f"{MOD}.mpq" / "data" / images
+        project_image = self.repo / "files" / "data" / images
+        for fail in ("validate", "crash"):
+            with self.subTest(fail=fail):
+                self.log.unlink(missing_ok=True)
+                for f in (old_dll, game_image, project_image):  # an existing install and a stale project copy
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    f.write_bytes(b"old")
+                r = self.run_install(fail)
+                self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("modkit build or validation failed", r.stdout + r.stderr)
+                # validation runs before any write to the game: its DLLs and 2.5D images stay; files/data's copy goes
+                self.assertEqual(self.calls(), ["2.5D --unlink", "modkit build"])
+                self.assertEqual(old_dll.read_bytes(), b"old")
+                self.assertEqual(game_image.read_bytes(), b"old")
+                self.assertFalse(project_image.exists())
+
+    def test_build_always_validates(self):  # #171: -NoValidate is a warned no-op, never --no-validate
+        r = self.run_install("", "-NoValidate")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("-NoValidate is ignored", r.stdout + r.stderr)
+        self.assertEqual([c for c in self.calls() if c.startswith("modkit")], ["modkit build"])
+        self.assertNotEqual(self.run_install("validate", "-NoValidate").returncode, 0)
+
+
+@unittest.skipUnless(shutil.which("powershell"), "stray_companions.ps1 needs Windows PowerShell")
+class DroppedCompanionCleanup(unittest.TestCase):
+    """#2687: the companions 1.4 dropped or replaced leave with their configs, whether or not the toolkit's prune
+    already deleted the DLL; retained companions and unrelated configs stay."""
+
+    DROPPED_DLLS = ("Item Roll Ranges.dll", "d2rl-mercenary-drop-on-hire.dll",
+                    "d2rl-celestialrayone-left-click-auras.dll", "BindAndSummon.dll")
+    DROPPED_CONFIGS = ("item-roll-ranges.toml", "celestialrayone.left-click-auras.toml")
+    KEPT = ("plugins/left-click-auras.dll", "plugins/bind-and-summon.dll", "plugins/pyre-lootfilter.dll",
+            "config/pyre-lootfilter.toml", "config/d2rloader.toml",
+            "config/bindandsummon.toml")  # still read by the retained Bind And Summon
+
+    def sweep(self, dlls):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        loader = tmp / "d2rloader"
+        files = [f"plugins/{n}" for n in dlls] + [f"config/{n}" for n in self.DROPPED_CONFIGS] + list(self.KEPT)
+        for rel in files:
+            (loader / rel).parent.mkdir(parents=True, exist_ok=True)
+            (loader / rel).write_text(rel, encoding="utf-8")
+        run = (f". '{TOOLS / 'stray_companions.ps1'}'; Move-UnlistedCompanions -Plugins '{loader / 'plugins'}' "
+               f"-Manifest '{TOOLS.parent / 'companions' / 'manifest.json'}' -Backup '{tmp / 'backup'}'")
+        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", run], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for rel in self.KEPT:
+            self.assertTrue((loader / rel).is_file(), rel)
+        for rel in files:
+            if rel not in self.KEPT:
+                self.assertFalse((loader / rel).exists(), rel)
+                self.assertEqual((tmp / "backup" / Path(rel).name).read_text(encoding="utf-8"), rel)
+
+    def test_dlls_and_configs_move(self):
+        self.sweep(self.DROPPED_DLLS)
+
+    def test_configs_move_after_the_dlls_were_pruned(self):
+        self.sweep(())
 
 
 if __name__ == "__main__":

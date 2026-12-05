@@ -23,8 +23,8 @@ tools (`game_slots.py`, `game_ctl.py`, `game_checks.py`; its [`testing/README.md
 
 ## Game version (3.4 and 3.3)
 
-One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.3.1 runs its own engine image
-(`0x6ab3782c`, 93847's code) with the installed game's data, so every plugin signature and address is the same on both
+One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.4 runs its own engine image
+(`0x69a774a9` on the tested 1.4.0-beta, 93847's code; loader 1.3.1's was `0x6ab3782c`) with the installed game's data, so every plugin signature and address is the same on both
 (#1509). The tables and strings the mod ships replace the game's; of the files 3.4 changed, only `propertygroups.txt`
 (one new row) and the `ui-controller` and `vo` strings reach the game from 3.4.
 
@@ -37,8 +37,8 @@ One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.
   its `install_dir` to that folder, and run `setup <N>` with `MODKIT_TESTING_CONFIG` pointing at the copy; run `setup`
   with the normal config to bring the slot back to 3.4.
 - Which version a slot runs: `Version` in `<slot>\.build.info`, or the loader log's `[BUILD] D2R version` line. Our
-  plugins log it too, with the image check: `core-rules: 0.2.0 loaded (mod PD2Resurrected, D2R 3.4.0, image 0x6ab3782c
-  (expects 0x6ab3782c, match), ...)`. The loader's `mod build 93847` comes from the mod's dataversion, not the game: it is no mismatch on 3.4.
+  plugins log it too, with the image check: `core-rules: 0.3.2 loaded (mod PD2Resurrected, D2R 3.4.0, image 0x69a774a9
+  (expects 0x69a774a9, match), ...)`. The loader's `mod build 93847` comes from the mod's dataversion, not the game: it is no mismatch on 3.4.
 
 ## Steps
 
@@ -48,8 +48,8 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
 2. `MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml MODKIT_RUN=<owner> python <toolkit>/testing/game_slots.py lock <N> <owner>`. For a slot the owner tests by hand, use an owner name
    such as `owner-<work item>`: a manual lock lasts until `unlock`.
 3. Build and install: `plugin\build.ps1`, then, with `MODKIT_RUN` set to the lock's owner,
-   `tools\install.ps1 -Game C:\D2RTestSlots\Slot<N> -Data . -NoValidate` (it copies the committed `files/data`; no extract
-   or merge; the development branch still has known validation errors). modkit install refuses a slot, so `install.ps1` installs a slot's data through
+   `tools\install.ps1 -Game C:\D2RTestSlots\Slot<N> -Data .` (it copies the committed `files/data`; no extract
+   or merge; modkit validation always runs, and a validation error or validator crash stops the install, #171). modkit install refuses a slot, so `install.ps1` installs a slot's data through
    the toolkit's `testing/slot_install.py`, which keeps the slot's own savepath and needs the lock held by `MODKIT_RUN`. `install.ps1` checks the lock first (`game_slots.py check <N> $MODKIT_RUN`) and writes nothing, failing, when `MODKIT_RUN` is unset or does not hold it (#1241).
    `install.ps1` installs our plugins (`core-rules.dll`, `core-events.dll`, `core-ui.dll`) mod-scoped, in
    `<slot>\mods\PD2Resurrected\d2rloader\plugins`, beside the companions (#1180). A slot gets the pinned companions
