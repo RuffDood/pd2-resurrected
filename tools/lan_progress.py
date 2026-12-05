@@ -8,6 +8,7 @@ from player_identity import database, transaction
 
 ROW = struct.Struct("<16sBQ")
 MONSTER_KILLS = 1
+PLAYTIME_SECONDS = 100
 BATCH = 128
 MAX_AMOUNT = (1 << 32) - 1
 
@@ -16,15 +17,15 @@ def subject(claim):
     return str(UUID(bytes=claim[:16])), str(UUID(bytes=claim[16:32]))
 
 
-def snapshots(root, claim, after):
+def snapshots(root, claim, after, *, playtime=True):
     profile, character = subject(claim)
     with database(root, read_only=True) as db:
         rows = db.execute(
             "SELECT revision,session,counter,amount FROM lan_progress "
-            "WHERE profile_id=? AND character_id=? AND revision>? "
+            "WHERE profile_id=? AND character_id=? AND revision>? AND (counter=? OR (? AND counter=?)) "
             "AND NOT EXISTS(SELECT 1 FROM identity_profile WHERE id=?) "
             "ORDER BY revision LIMIT ?",
-            (profile, character, after, profile, BATCH),
+            (profile, character, after, MONSTER_KILLS, playtime, PLAYTIME_SECONDS, profile, BATCH),
         ).fetchall()
     if not rows:
         return after, b""
@@ -35,7 +36,7 @@ def apply(root, claim, payload):
     if not payload or len(payload) % ROW.size or len(payload) > ROW.size * BATCH:
         raise ValueError("invalid LAN progress batch length")
     rows = list(ROW.iter_unpack(payload))
-    if any(not any(session) or counter != MONSTER_KILLS or not 0 < amount <= MAX_AMOUNT
+    if any(not any(session) or counter not in (MONSTER_KILLS, PLAYTIME_SECONDS) or not 0 < amount <= MAX_AMOUNT
            for session, counter, amount in rows):
         raise ValueError("invalid LAN progress row")
 

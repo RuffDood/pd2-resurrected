@@ -12,6 +12,7 @@
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "ole32.lib")
 
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <cstdio>
@@ -139,12 +140,23 @@ void RunWriter() noexcept {
 			std::array<LanEvent, ProgressBatch> events;
 			for (size_t i = 0; i < batchCount; ++i) {
 				const auto& entry = batch[i];
-				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest};
+				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest, entry.createdUnixSeconds};
 			}
-			auto result = g_writer->WriteLanEvents({events.data(), batchCount});
-			for (int retry = 0; result == LanWriteResult::Retry && retry < 3; ++retry) {
+			const auto work = std::span(events.data(), batchCount);
+			const bool includesTime = std::any_of(work.begin(), work.end(), [](const LanEvent& event) {
+				return event.counter == LanCounter::PlaytimeSeconds;
+			});
+			auto result = g_writer->WriteLanEvents(work);
+			unsigned retries = 0;
+			while (result == LanWriteResult::Retry) {
+				{
+					std::lock_guard lock(g_lock);
+					if ((g_stopping || !includesTime) && retries >= 3) break;
+				}
+				// Keep the accepted batch in order. Time intervals and creation use the same IDs on retry.
 				std::this_thread::sleep_for(std::chrono::milliseconds(50));
-				result = g_writer->WriteLanEvents({events.data(), batchCount});
+				result = g_writer->WriteLanEvents(work);
+				if (retries < 3) ++retries;
 			}
 			if (result == LanWriteResult::Committed) {
 				changed = true;
@@ -211,7 +223,8 @@ void StopPlayerPersistence() noexcept {
 	}
 }
 
-auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity) noexcept -> bool {
+auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity,
+                         int64_t* fileCreatedUnixSeconds) noexcept -> bool {
 	if (g_saveDir.empty() || !sethome::SafeName(name)) {
 		return false;
 	}
@@ -223,11 +236,11 @@ auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest
 		if (file == INVALID_HANDLE_VALUE) {
 			return false;
 		}
+		const std::unique_ptr<void, decltype(&CloseHandle)> fileHandle(file, CloseHandle);
 		FILE_ID_INFO id {};
 		FILE_BASIC_INFO info {};
 		const bool read = GetFileInformationByHandleEx(file, FileIdInfo, &id, sizeof(id)) != FALSE &&
 		                  GetFileInformationByHandleEx(file, FileBasicInfo, &info, sizeof(info)) != FALSE;
-		CloseHandle(file);
 		if (!read || (info.FileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0 ||
 		    info.CreationTime.QuadPart <= 0) {
 			return false;
@@ -238,6 +251,11 @@ auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest
 		for (const auto byte : id.FileId.Identifier) {
 			std::snprintf(fileKey + offset, 3, "%02x", static_cast<unsigned>(byte));
 			offset += 2;
+		}
+		if (fileCreatedUnixSeconds) {
+			constexpr int64_t WindowsEpoch = 116444736000000000;
+			*fileCreatedUnixSeconds = info.CreationTime.QuadPart > WindowsEpoch
+			    ? (info.CreationTime.QuadPart - WindowsEpoch) / 10000000 : 0;
 		}
 		auto store = ReadPlayerStore(g_database);
 		if (!store) return false;
@@ -262,11 +280,12 @@ auto ReadHome(const HomeIdentity& identity) noexcept -> int {
 	}
 }
 
-auto QueueLanWrite(const LanWrite& write) noexcept -> bool {
+auto QueueLanWrite(const LanWrite& write, bool finalTime) noexcept -> bool {
 	{
 		std::lock_guard lock(g_lock);
 		if (g_stopping || !g_worker) return false;
-		if (g_progressCount == MaxProgress) {
+		constexpr size_t FinalTimeSlots = 16;
+		if (g_progressCount >= (finalTime ? MaxProgress : MaxProgress - FinalTimeSlots)) {
 			g_progressOverflow = true;
 			return false;
 		}
@@ -282,6 +301,16 @@ auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optiona
 	try {
 		auto reader = ReadPlayerStore(g_database);
 		return reader ? reader->ReadLanTotal(key, counter) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
+}
+
+auto ReadTimes(CharacterKey key, const ProgressSession& session) noexcept -> std::optional<StoredTimes> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadTimes(key, session) : std::nullopt;
 	} catch (...) {
 		return std::nullopt;
 	}

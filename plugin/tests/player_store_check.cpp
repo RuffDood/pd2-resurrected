@@ -1,4 +1,5 @@
 #include "player_store.h"
+#include "character_time_reply.h"
 
 #include <sqlite3.h>
 
@@ -33,6 +34,16 @@ int main() {
 		sqlite3_close(db);
 		return ok;
 	};
+	using pd2::playtime::GuestTimeReply;
+	using pd2::playtime::ParseGuestTimeReply;
+	const auto elapsedReply = ParseGuestTimeReply("0 30");
+	const auto usageReply = ParseGuestTimeReply("2 0");
+	check("guest time display accepts only fixed kinds and bounded nonnegative integers",
+	      elapsedReply && elapsedReply->kind == GuestTimeReply::Played && elapsedReply->value == 30 &&
+	      usageReply && usageReply->kind == GuestTimeReply::PlayedUsage &&
+	      !ParseGuestTimeReply("0 other player") && !ParseGuestTimeReply("0 30 extra") &&
+	      !ParseGuestTimeReply("0 -1") && !ParseGuestTimeReply("0 9223372036854775808") &&
+	      !ParseGuestTimeReply("2 42") && !ParseGuestTimeReply("5 0"));
 	auto writer = OpenPlayerStore(path);
 	check("version zero migrates to a writable schema", writer != nullptr);
 	if (!writer) {
@@ -110,9 +121,12 @@ int main() {
 	const bool opened = sqlite3_open(path.string().c_str(), &lock) == SQLITE_OK;
 	const bool reserved = opened && sqlite3_exec(lock, "BEGIN IMMEDIATE", nullptr, nullptr, nullptr) == SQLITE_OK;
 	const LanEvent delayed[] = {{firstGuest, nextSession, counter, 33, 1, true}};
-	check("SQLite contention asks for retry without consuming the event",
+	const auto playtime = LanCounter::PlaytimeSeconds;
+	const LanEvent delayedBirth[] = {{host, nextSession, playtime, 0, 0, false, 2000}};
+	check("SQLite contention asks for retry without consuming the event or storing birth",
 	      reserved && writer->WriteLanEvents(delayed) == LanWriteResult::Retry &&
-	      writer->ReadLanTotal(firstGuest, counter) == 3);
+	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Retry &&
+	      writer->ReadLanTotal(firstGuest, counter) == 3 && writer->ReadTimes(host)->createdUnixSeconds == 0);
 	if (reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
 	sqlite3_close(lock);
 	check("the same batch commits once after contention clears",
@@ -120,6 +134,27 @@ int main() {
 	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(firstGuest, counter) == 4);
 	check("bad value leaves the committed row", !writer->WriteHome(local, 6) && writer->ReadHome(local) == 5);
+	check("replica birth seeds a previously enrolled character without adding playtime",
+	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Committed &&
+	      writer->ReadTimes(host)->createdUnixSeconds == 2000 && writer->ReadLanTotal(host, playtime) == 0);
+	const auto clock = LanCounter::PlaytimeSeconds;
+	const LanEvent elapsed[] = {{local, firstSession, clock, 0, 0, false, 1000},
+	                            {local, firstSession, clock, 1, 12, false},
+	                            {local, nextSession, clock, 1, 8, false, 4000},
+	                            {firstGuest, nextSession, clock, 2, 11, true}};
+	check("playtime adds across sessions and keeps the original creation date",
+	      writer->WriteLanEvents(elapsed) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(elapsed) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(local, clock) == 20 && writer->ReadTimes(local)->createdUnixSeconds == 1000 &&
+	      writer->ReadLanTotal({local.account, {}}, clock) == 20 &&
+	      writer->ReadLanTotal(firstGuest, clock) == 11 && writer->ReadTimes(firstGuest)->createdUnixSeconds == 0 &&
+	      writer->ReadLanTotal(firstGuest, counter) == 4);
+	const auto firstClock = writer->ReadTimes(local, firstSession);
+	const auto nextClock = writer->ReadTimes(local, nextSession);
+	check("the active session subtotal is distinct from the lifetime total",
+	      firstClock && nextClock && firstClock->playedSeconds == 20 && firstClock->sessionSeconds == 12 &&
+	      nextClock->playedSeconds == 20 && nextClock->sessionSeconds == 8);
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
 	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5 &&
@@ -131,10 +166,11 @@ int main() {
 	second.reset();
 	writer.reset();
 	auto reopened = ReadPlayerStore(path);
-	check("clear persists across reopen", reopened && reopened->ReadHome(local) == 0);
+	check("clear and playtime persist across reopen", reopened && reopened->ReadHome(local) == 0 &&
+	      reopened->ReadLanTotal(local, clock) == 20 && reopened->ReadTimes(local)->createdUnixSeconds == 1000);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
-	      !BackupPlayerStore(path) && execute("PRAGMA user_version=3"));
+	      !BackupPlayerStore(path) && execute("PRAGMA user_version=4"));
 	const auto unrelated = root / "unrelated.sqlite3";
 	{
 		std::ofstream file(unrelated, std::ios::binary);
@@ -145,8 +181,15 @@ int main() {
 	auto restored = ReadPlayerStore(path);
 	check("restored backup recovers the preference", restored && restored->ReadHome(local) == 5);
 	restored.reset();
+	check("version three fixture retains a committed LAN event",
+	      execute("DELETE FROM lan_progress WHERE profile_id='local'; DROP TABLE character_time; PRAGMA user_version=3;"));
+	auto migratedV3 = OpenPlayerStore(path);
+	check("version four migration retains committed LAN progress",
+	      migratedV3 && migratedV3->ReadLanTotal(firstGuest, counter) == 4 &&
+	      migratedV3->ReadLanTotal(firstGuest, clock) == 11);
+	migratedV3.reset();
 	check("version two fixture retains an enrolled character and its preference",
-	      execute("DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
+	      execute("DROP TABLE character_time; DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
 	auto migrated = OpenPlayerStore(path);
 	check("version two migration keeps the identity and backs up the old schema",
 	      migrated && migrated->ResolveIdentity("Example", "known", &digest, owner, id) == ManagedIdentity::Verified &&
