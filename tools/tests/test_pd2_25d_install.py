@@ -188,7 +188,146 @@ class StepKeyTests(unittest.TestCase):
                 self.assertNotEqual(I.light_key(A, data, {}, "other output", {}), lit)
 
     def test_every_step_key_holds_the_pd2_25d_modules_its_tool_imports(self):
-        self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
+        from unittest import mock
+        with mock.patch.object(I, "FINE_KEYS", False):
+            self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
+        self.assertIn("pd2_25d_light.py:model_class", I.code_of("pd2_25d_stage.py"))
+
+
+STAGE = b'''"""Stage."""
+import sys
+import pd2_25d_helper as H
+from pd2_25d_light import model_class
+SCALE = 4
+UNUSED = 1
+
+
+def build(a):
+    """Builds."""
+    return H.draw(a) * SCALE, model_class(a)   # a comment
+
+
+def spare():
+    return UNUSED
+
+
+def main():
+    return build(1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+HELPER = b"import pd2_25d_deep\nOFF = 0\n\n\ndef draw(a):\n    return a + OFF\n\n\ndef other():\n    return 2\n"
+LIGHT = b"import sys\n\n\ndef model_class(p):\n    return p\n\n\ndef verify(a):\n    return a\n\n\ndef main():\n    return verify(model_class(1))\n\n\nif __name__ == '__main__':\n    sys.exit(main())\n"
+
+
+# code_used("pd2_25d_stage.py") of the fixture on Python 3.13 (#2505): the key format, pinned
+PINNED_STAGE_KEY = {
+    "pd2_25d_deep.py:": "d4634e5d990f6f4e562aafc95bed8d0e47e5d1e98499342b31c0c5f8458da0a8",
+    "pd2_25d_helper.py:": "cea7042f1e2cc9235396553863fcc59b7ae8e379d60db5f1202a7820a13aa40c",
+    "pd2_25d_helper.py:OFF": "855da1d69fedbb74b5195404d2eb46dc5e30d14ae3daf2811ac43b239c45bd92",
+    "pd2_25d_helper.py:draw": "f961b0b2da3e9bf403725ec974e495913bc6476eaff466a8829fe12593c1e6b7",
+    "pd2_25d_light.py:": "f7252e3c1dbe1d5edf1f34c020a58a05b55f706b2c1d9479eae91f9a9d4be275",
+    "pd2_25d_light.py:model_class": "0145501ddd0bee61044a529a6b24292d146f8816806268c5bd69c345f304e50f",
+    "pd2_25d_stage.py:": "67800d57ccacd8e99be73318647231d06da04d446f6d985b1023fca6287f44b1",
+    "pd2_25d_stage.py:SCALE": "71b7105bbe538e817835bac107f374d7650bd72cce7a9de5c8e54bb13e9670f3",
+    "pd2_25d_stage.py:__main__": "ccadb48a0e9e8f52be639870abfcc7790c9aedf12a9a68fb216b33610df6910e",
+    "pd2_25d_stage.py:build": "9a57c725ff1a717976c09bc2c1480a48a313d7a575cdf2752b95364fad93c268",
+    "pd2_25d_stage.py:main": "a860389230a609681dc6183d7263b2611dab8fefd5194b2d4c8143ccc103a37c",
+    "python": "3.13",
+}
+
+
+class FineKeyTests(unittest.TestCase):
+    """#2505: each step is keyed by the code it can run, not whole files (PD2R_25D_FINE_KEYS=0: whole files)."""
+    def setUp(self):
+        from unittest import mock
+        self.tmp = tempfile.TemporaryDirectory()
+        self.tools = Path(self.tmp.name)
+        put(self.tools, {"pd2_25d_stage.py": STAGE, "pd2_25d_helper.py": HELPER, "pd2_25d_light.py": LIGHT,
+                         "pd2_25d_deep.py": b"print('import time')\n", "pd2_25d_automap.py": b"x = 1\n"})
+        self.patch = mock.patch.object(I, "TOOLS", self.tools)
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.tmp.cleanup()
+
+    def edit(self, name, old, new):
+        src = (self.tools / name).read_bytes()
+        self.assertIn(old, src)
+        (self.tools / name).write_bytes(src.replace(old, new))
+
+    def test_unreached_code_comments_and_docstrings_hit(self):
+        stage, light = I.code_used("pd2_25d_stage.py"), I.code_used("pd2_25d_light.py")
+        self.edit("pd2_25d_stage.py", b"return UNUSED", b"return UNUSED + 1")         # a function main never reaches
+        self.edit("pd2_25d_stage.py", b"UNUSED = 1", b"UNUSED = 2")                   # a constant only it reads
+        self.edit("pd2_25d_stage.py", b"# a comment", b"# another comment")
+        self.edit("pd2_25d_stage.py", b'"""Builds."""', b'"""Builds the map."""')
+        self.edit("pd2_25d_helper.py", b"return 2", b"return 3")                      # helper code the stage never calls
+        self.edit("pd2_25d_light.py", b"return a\n", b"return a + 1\n")               # light's verify: not the stage's
+        self.edit("pd2_25d_automap.py", b"x = 1", b"x = 2")                           # a module no step imports
+        self.assertEqual(I.code_used("pd2_25d_stage.py"), stage)
+        self.assertNotEqual(I.code_used("pd2_25d_light.py"), light)
+
+    def test_reached_code_misses(self):
+        for name, old, new in (("pd2_25d_stage.py", b"* SCALE", b"* SCALE * 1"),      # the entry's own function
+                               ("pd2_25d_stage.py", b"SCALE = 4", b"SCALE = 2"),      # a constant it reads
+                               ("pd2_25d_helper.py", b"a + OFF", b"a - OFF"),         # a module attribute it calls
+                               ("pd2_25d_helper.py", b"OFF = 0", b"OFF = 1"),         # ... and what that reads
+                               ("pd2_25d_light.py", b"return p", b"return p * 2"),    # a name it imports
+                               ("pd2_25d_deep.py", b"'import time'", b"'changed'")):  # import-time code, two modules down
+            before = I.code_used("pd2_25d_stage.py")
+            self.edit(name, old, new)
+            self.assertNotEqual(I.code_used("pd2_25d_stage.py"), before, (name, old))
+
+    def test_the_default_switches_code_of_and_the_step_keys(self):
+        from unittest import mock
+        with mock.patch.object(I, "FINE_KEYS", False):   # PD2R_25D_FINE_KEYS=0: the rollback
+            self.assertEqual(set(I.code_of("pd2_25d_stage.py")), {"pd2_25d_stage.py", "pd2_25d_helper.py",
+                                                                   "pd2_25d_light.py", "pd2_25d_deep.py"})
+        with mock.patch.object(I, "FINE_KEYS", True):
+            self.assertEqual(I.code_of("pd2_25d_stage.py"), I.code_used("pd2_25d_stage.py"))
+            data = self.tools / "data"
+            put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/excel/levels.txt": b"Id\tLevelType\r\n300\t28\r\n"})
+            A = dict(name="pd2r25d/a.ds1", dt1=[], act=4, biome="act4_lava", level=300, stock_level=104)
+            stage1 = I.map_key(A, data, {}, {})
+            self.edit("pd2_25d_light.py", b"return a\n", b"return a + 1\n")
+            self.assertEqual(I.map_key(A, data, {}, {}), stage1)
+            self.edit("pd2_25d_light.py", b"return p", b"return p * 2")
+            self.assertNotEqual(I.map_key(A, data, {}, {}), stage1)
+
+    def test_the_default_comes_from_the_environment(self):
+        import importlib.util
+        for env, fine in ((None, True), ("1", True), ("0", False)):
+            from unittest import mock
+            with mock.patch.dict(os.environ, {} if env is None else {"PD2R_25D_FINE_KEYS": env}):
+                if env is None:
+                    os.environ.pop("PD2R_25D_FINE_KEYS", None)
+                spec = importlib.util.spec_from_file_location("pd2_25d_install_env", Path(I.__file__))
+                m = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(m)
+                self.assertEqual(m.FINE_KEYS, fine, env)
+
+    @unittest.skipUnless(sys.version_info[:2] == (3, 13), "ast.dump differs between minor versions: pinned on 3.13")
+    def test_the_key_output_is_pinned(self):
+        """A change here re-keys every map's steps: make it on purpose (a new key costs one full rebuild)."""
+        self.assertEqual(I.code_used("pd2_25d_stage.py"), PINNED_STAGE_KEY)
+
+    def test_the_real_steps(self):
+        self.patch.stop()
+        try:
+            stage = I.code_used("pd2_25d_stage.py")
+            self.assertIn("pd2_25d_stage.py:build", stage)
+            self.assertIn("pd2_25d_stage.py:sprite_scene", stage)   # build runs it as its own subcommand
+            self.assertIn("pd2_25d_light.py:model_class", stage)
+            self.assertNotIn("pd2_25d_light.py:verify", stage)
+            self.assertIn("pd2_25d_light.py:verify", I.code_used("pd2_25d_light.py"))
+            self.assertIn("pd2_25d_upscale.py:atlas", I.code_used("pd2_25d_upscale.py"))
+            self.assertFalse([k for k in I.code_used("pd2_25d_install.py") if k.startswith("pd2_25d_automap")])
+        finally:
+            self.patch.start()
 
 
 class DevicesTests(unittest.TestCase):
@@ -319,6 +458,33 @@ class MergeTests(unittest.TestCase):
                          [nrm, "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4-dclone_alb.texture"])
         with self.assertRaises(I.InstallError):   # a writer that kept the shared name
             I.retexture(blob, "dclone", fake(lambda t: blob))
+
+    def test_exact_copies_of_an_atlas_go_and_their_models_name_the_kept_one(self):
+        """#2507: one file per distinct atlas, the first by path kept; a renamed wall model and a laid floor model are
+        re-pointed, and a model left naming a dropped atlas fails."""
+        import types
+        t, m = "hd/env/texture/pd2r25d/wallsprite/t/", "hd/env/texture/pd2r25d/wallsprite/m/"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            put(out, {t + "g-b_alb.texture": b"same", t + "g-a_alb.texture": b"same", t + "h-a_alb.texture": b"diff",
+                      m + "x_floor_alb.texture": b"floor", m + "xv2_floor_alb.texture": b"floor", m + "y_floor_alb.texture": b"flo2"})
+            alias = I.dup_atlases(out)
+            self.assertEqual(alias, {"data/" + t + "g-b_alb.texture": "data/" + t + "g-a_alb.texture",
+                                     "data/" + m + "xv2_floor_alb.texture": "data/" + m + "x_floor_alb.texture"})
+            self.assertEqual(sorted(f.name for f in out.rglob("*.texture")),
+                             ["g-a_alb.texture", "h-a_alb.texture", "x_floor_alb.texture", "y_floor_alb.texture"])
+        dm = types.SimpleNamespace(Gr2File=types.SimpleNamespace(read=lambda b: b), parse_tree=json.loads,
+                                   Writer=lambda g: types.SimpleNamespace(build=lambda tr: types.SimpleNamespace(
+                                       write=lambda: json.dumps(tr).encode())))
+        model = lambda alb: json.dumps({"Textures": [{"FromFileName": alb}], "Materials": []}).encode()  # noqa: E731
+        wall = json.loads(I.retexture(model("data/" + t + "g_alb.texture"), "b", dm, alias))
+        self.assertEqual(wall["Textures"][0]["FromFileName"], "data/" + t + "g-a_alb.texture")
+        floor = json.loads(I.retexture(model("data/" + m + "xv2_floor_alb.texture"), None, dm, alias))
+        self.assertEqual(floor["Textures"][0]["FromFileName"], "data/" + m + "x_floor_alb.texture")
+        stale = types.SimpleNamespace(**{**vars(dm), "Writer": lambda g: types.SimpleNamespace(
+            build=lambda tr: types.SimpleNamespace(write=lambda: model("data/" + m + "xv2_floor_alb.texture")))})
+        with self.assertRaises(I.InstallError):
+            I.retexture(model("data/" + m + "xv2_floor_alb.texture"), None, stale, alias)
 
     def test_jobs_default_every_core_but_two_and_the_env_overrides(self):
         import os
@@ -505,6 +671,27 @@ class SharedTests(unittest.TestCase):
             os.chmod(root / "k.999999999.tmp" / "f", 0o444)
             I.prune_installed(root, "cur")
             self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e", f"k.{os.getpid()}.tmp"])
+
+    @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink)")
+    def test_prune_keeps_a_tree_a_slot_junction_points_into(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            root = tmp / "cache/installed"
+            for i, n in enumerate(["old", "a", "b", "c", "d", "cur"]):
+                put(root / n, {I.IMAGES[0] + "/f": n.encode()})
+                os.utime(root / n, (1000 + i, 1000 + i))
+            (tmp / "slots/Slot3/mods").mkdir(parents=True)
+            link = tmp / "slots/Slot3/mods/pd2r"
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(root / "old" / I.IMAGES[0])],
+                           check=True, capture_output=True)
+            try:
+                with mock.patch.dict(os.environ, {"PD2R_SLOTS_DIR": str(tmp / "slots")}):
+                    linked = I.linked_trees(tmp / "cache", tmp / "game", None, None)
+                I.prune_installed(root, "cur", linked)
+                self.assertEqual(sorted(o.name for o in root.iterdir()), ["b", "c", "cur", "d", "old"])
+            finally:
+                os.rmdir(link)   # the junction only
 
     @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
     def test_main_builds_and_checks_a_key_once_then_only_points_the_junctions(self):

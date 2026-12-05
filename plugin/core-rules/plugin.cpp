@@ -11,16 +11,20 @@
 #include "almanac.h"
 #include "boss_aura.h"
 #include "buy_stacks.h"
+#include "chat_commands.h"
 #include "shrine_rules.h"
 #include "crash_guard.h"
 #include "property_ids.h"
+#include "require_entries.h"
 #include "cube_rules.h"
 #include "cube_stacks.h"
 #include "item_prices.h"
 #include "stash_stacks.h"
 #include "pd2_engine.h"
 #include "item_rules.h"
+#include "image_gate.h"
 #include "log.h"
+#include "lod_records.h"
 #include "loot_rules.h"
 #include "merc_ai.h"
 #include "merc_rules.h"
@@ -41,7 +45,7 @@
 #define MODKIT_PLUGIN_NAME "core-rules"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.3.2"
+#define MODKIT_PLUGIN_VERSION "0.4.0"
 #endif
 
 namespace {
@@ -115,6 +119,10 @@ void InstallSockets(const D2RL::PluginContext* context, char* report, size_t siz
 	std::snprintf(report, size, "%d/%d installed: %s", installed, SocketRuleCount(), rules);
 }
 
+void InstallChat(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	InstallChatCommands(context, report, size);
+}
+
 void InstallLoot(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	char rules[200] = "";
 	const int installed = InstallLootRules(context, rules, sizeof(rules));
@@ -138,6 +146,7 @@ void InstallArena(const D2RL::PluginContext* context, char* report, size_t size)
 }
 
 parts::Part g_parts[] = {
+	{"lodrecords", true, InstallLodRecords},  // first: no game code, only a file the loader reads in Phase 11 (#2732)
 	{"skills", true, InstallSkills},
 	{"arena", true, InstallArena},
 	{"items", true, InstallItems},
@@ -152,6 +161,8 @@ parts::Part g_parts[] = {
 	{"summons", true, InstallSummons},
 	{"mercai", true, InstallMercAiPart, nullptr, MercAiUses},
 	{"bosses", true, InstallBossAura, BossAuraState, BossAuraUses},
+	{"chat", true, InstallChat, nullptr, ChatCommandUses},  // after "sockets": its channel carries guest commands (#1144)
+	{"home", true, InstallSetHomePlacement, nullptr, SetHomePlacementUses},
 };
 
 // Cast Triggers allocates its 5 relay pages upward from the image (within +0x70000000) when tables load, and D2R's
@@ -240,7 +251,7 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 	}
 	char line[2500];
 	char image[200];
-	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(g_context->exeBase)), D2RL::GetBuildVersion(g_context));
+	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(g_context->exeBase)), D2RL::GetBuildVersion(g_context), image_gate::Policy);
 	std::snprintf(line, sizeof(line), "%s %s | %s | mod %s | file %s", PluginName, PluginVersion, image,
 	              g_context->activeMod != nullptr ? g_context->activeMod : "?", g_selfPath);
 	command->plugin->WriteConsoleMessage(line);
@@ -311,7 +322,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		std::snprintf(g_selfPath, sizeof(g_selfPath), "%ls", D2RL::GetPluginPath(context));
 	}
 	char image[200];
-	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context));
+	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s, file %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?",
 	           image, g_selfPath);
 	off_switch::Read(context->pluginConfigPath);
@@ -321,13 +332,14 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	HoldRelayReserve(context);  // first, before any part allocates near the image
 	InstallMercGear(context);   // not a part: the off file cannot drop it, or saves would lose merc items (#1627)
 	propids::Init(context);
-	g_imageKnown = d2r::Bind(context->exeBase);
-	parts::InstallAll(g_parts, std::size(g_parts), context, PluginName, g_imageKnown);
+	g_imageKnown = image_gate::Bind(context->exeBase);
+	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, g_imageKnown);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,
 	                                       "PD2 Resurrected Core Rules: every part and its counters; `installs [failed]` lists each skills install; `armageddon` (dev) turns a Phase Blade into the Armageddon Blade.");
 }
 
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
+	StopChatCommands();
 	crash_guard::Remove();
 	g_context = nullptr;
 }

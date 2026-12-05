@@ -17,19 +17,23 @@ which gives the table a serial chain of them writes (#2463). The DS1 is read, ne
 Every output that git also holds must come out equal to git's copy (model_lod_desc.bin: every entry resolves the same),
 so the images on the player's machine are the ones built from the tested scene; else nothing is copied and it fails.
 The checked images go once per build key (these tools, the pins, the D2R build, the map files and tables in git) into
-CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay), and a tree is reused only while it holds
-every file its manifest lists and git's scene files are the ones it was checked against (#2621). The release lays a copy
+CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay, and any a slot's junction points into, #2757),
+and a tree is reused only while it holds every file its manifest lists and git's scene files are the ones it was checked
+against (#2621). The release lays a copy
 of them in files/data (files there that the build did not write go); a dev install (--link, tools/install.ps1) points
 the mod's image folders at that tree with directory junctions instead, so a repeat install writes nothing. --unlink
 removes those junctions (never what they point at) before modkit's sync, which would walk into them. A new key reuses
 each map step whose own inputs are unchanged (stage 1x, stage 4x, light) from CACHE/maps/<key>, and only the steps of
-new or changed maps run (#2459, #2463).
+new or changed maps run (#2459, #2463). Each step is keyed by the code it can run (code_used), not its whole files
+(#2505); PD2R_25D_FINE_KEYS=0 keys whole files again, as before #2505 (a rollback). The stage writes the albedo atlases
+as BC1 (#2507), and the build keeps one file per distinct atlas (dup_atlases), its models re-pointed at it.
 
 Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead) and Real-ESRGAN (PD2R_ESRGAN: its exe
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
 """
 import argparse
 import ast
+import functools
 import hashlib
 import io
 import json
@@ -53,6 +57,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import pd2_25d_stage as S  # noqa: E402
 import pd2_25d_upscale as U  # noqa: E402
+import model_lod_records as R  # noqa: E402
 
 MXL_REV = "71a840313da4530f2bc4bf92b6513706fcf2364d"
 MXL_ZIP = "https://codeload.github.com/Nugwa628/mxl2012-d2r/zip/" + MXL_REV
@@ -254,6 +259,8 @@ def cache_key(d2r: dict, data: Path, mxl_rev: str, esrgan: str, MAPS: list) -> s
     for f in sorted(files):
         repo[f"{f.parent.name}/{f.name}"] = sha_bytes(f.read_bytes())
     code = {f.name: sha_bytes(f.read_bytes()) for f in sorted(TOOLS.glob("pd2_25d_*.py"))}
+    if FINE_KEYS:   # install and the steps it runs, not every pd2_25d_* file (pd2_25d_automap builds no image)
+        code = {k: v for n in ("pd2_25d_install.py", *STEP_TOOLS) for k, v in code_used(n).items()}
     blob = json.dumps({"d2r": d2r, "repo": repo, "code": code, "mxl": mxl_rev, "esrgan": esrgan, "maps": MAPS},
                       sort_keys=True)
     return sha_bytes(blob.encode("utf-8"))[:24]
@@ -338,9 +345,15 @@ def map_key(m: dict, data: Path, d2r: dict, env: dict) -> str:
     return sha_bytes(blob.encode("utf-8"))[:24]
 
 
+FINE_KEYS = os.environ.get("PD2R_25D_FINE_KEYS") != "0"   # #2505: the default; =0 is the rollback to whole-file keys
+STEP_TOOLS = ("pd2_25d_stage.py", "pd2_25d_upscale.py", "pd2_25d_light.py")   # what the map steps run
+
+
 def code_of(name: str) -> dict:
     """The tool file a step runs and every pd2_25d_* module it imports, transitively (#2463): an edit elsewhere,
-    install's own orchestration included, re-keys nothing."""
+    install's own orchestration included, re-keys nothing. With FINE_KEYS: code_used(name)."""
+    if FINE_KEYS:
+        return code_used(name)
     out, todo = {}, [name]
     while todo:
         n = todo.pop()
@@ -352,6 +365,89 @@ def code_of(name: str) -> dict:
             mods = [a.name for a in node.names] if isinstance(node, ast.Import) else                 [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
             todo += [f"{m}.py" for m in mods if m.startswith("pd2_25d_") and (TOOLS / f"{m}.py").exists()]
     return out
+
+
+def _tool(module: str | None) -> str | None:
+    """tools/<module>.py, when the import names one (absolute, one level)."""
+    return f"{module}.py" if module and "." not in module and (TOOLS / f"{module}.py").is_file() else None
+
+
+def _parse(name: str) -> dict:
+    """tools/NAME -> {bound name: (sha, what it may reach)}, with None for the top-level statements that bind no def,
+    class or assigned name (imports among them: they all run on import). Docstrings are dropped."""
+    return _graph(str(TOOLS), name, (TOOLS / name).read_bytes())
+
+
+@functools.lru_cache(maxsize=None)   # 132 maps key the same few files: parse each source once per process
+def _graph(tools: str, name: str, src: bytes) -> dict:
+    tree = ast.parse(src)
+    aliases = {}
+    for n in ast.walk(tree):
+        body = getattr(n, "body", None)
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and body and \
+                isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+            n.body = body[1:] or [ast.Pass()]
+        if isinstance(n, ast.Import):
+            for a in n.names:
+                if _tool(a.name):
+                    aliases[a.asname or a.name] = _tool(a.name)
+    top = {}
+    for st in tree.body:
+        if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound = [st.name]
+        elif isinstance(st, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            bound = [n.id for t in (st.targets if isinstance(st, ast.Assign) else [st.target])
+                     for n in ast.walk(t) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]
+        elif isinstance(st, ast.If) and ast.unparse(st.test) in ("__name__ == '__main__'", "'__main__' == __name__"):
+            bound = ["__main__"]   # runs in the entry file only
+        else:
+            bound = []
+        for b in bound or [None]:
+            top.setdefault(b, []).append(st)
+    return {b: (sha_bytes("\n".join(ast.dump(st) for st in nodes).encode("utf-8")), tuple(_refs(nodes, name, aliases)))
+            for b, nodes in top.items()}
+
+
+def _refs(nodes: list, name: str, aliases: dict):
+    """(tool file, top-level name) pairs NODES may reach: a bare name of NAME, ALIAS.attr, a whole module named bare
+    ("*"), and an import's module top level (None) and names."""
+    bases = {id(n.value) for st in nodes for n in ast.walk(st) if isinstance(n, ast.Attribute)}
+    for st in nodes:
+        for n in ast.walk(st):
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in aliases:
+                yield aliases[n.value.id], n.attr
+            elif isinstance(n, ast.Name):
+                if n.id in aliases and id(n) not in bases:
+                    yield aliases[n.id], "*"
+                yield name, n.id
+            elif isinstance(n, ast.Import):
+                yield from ((_tool(a.name), None) for a in n.names if _tool(a.name))
+            elif isinstance(n, ast.ImportFrom) and not n.level and _tool(n.module):
+                yield _tool(n.module), None
+                yield from ((_tool(n.module), "*" if a.name == "*" else a.name) for a in n.names)
+
+
+def code_used(name: str) -> dict:
+    """#2505: the code a step can run, not whole files: from NAME's top level (its `if __name__` call of main), each
+    top-level def, class or assignment of a tools/ module that reached code names, transitively, hashed as its AST, so
+    a comment, a docstring or a function no reached code names re-keys nothing. -> {"file:name": sha}, "file:" for a
+    reached module's import-time statements, and "python": the interpreter's minor version, as ast.dump's output differs
+between them. Not keyed: a name read by string (getattr(module, "x")), and a top-level assignment no reached code names
+even when its right side has side effects (it runs on import, but only its name decides whether it is reached)."""
+    graphs, out, todo = {}, {}, [(name, None), (name, "__main__")]
+    while todo:
+        mod, sym = todo.pop()
+        if mod not in graphs:
+            graphs[mod] = _parse(mod)
+            todo.append((mod, None))
+        g = graphs[mod]
+        for s in (g if sym == "*" else [sym]):
+            key = f"{mod}:{s or ''}"
+            if s not in g or key in out:
+                continue   # a builtin, a local or an import's name: nothing of its own to hash
+            out[key], refs = g[s]
+            todo += refs
+    return {**out, "python": "%d.%d" % sys.version_info[:2]}
 
 
 def tree_sha(root: Path) -> str:
@@ -505,26 +601,40 @@ def own_groups_text(text: str, stem: str) -> str:
     return re.sub(r'[^"]*' + re.escape(WALL_GROUPS) + r'[^"]*', lambda m: own_group(m.group(0), stem), text)
 
 
-def retexture(blob: bytes, stem: str, dm) -> bytes:
-    """A .model with each wall atlas texture it names through own_group, written by MXL's own GR2 writer (d2r_model `dm`;
-    it rebuilds the file byte for byte, so only the names change)."""
+def retexture(blob: bytes, stem: str | None, dm, alias: dict = None) -> bytes:
+    """A .model with each wall atlas texture it names through own_group (STEM None: not renamed), then through ALIAS
+    (dup_atlases' {game path: kept game path}), written by MXL's own GR2 writer (d2r_model `dm`; it rebuilds the file
+    byte for byte, so only the names change)."""
+    alias = alias or {}
     gr2 = dm.Gr2File.read(blob)
     tree = dm.parse_tree(gr2)
     texs = list(tree["Textures"]) + [m["Texture"] for m in tree["Materials"] if m.get("Texture") is not None]
     for tex in {id(t): t for t in texs}.values():   # a material's texture is often one of tree["Textures"]: rename once
-        tex["FromFileName"] = own_group(tex["FromFileName"], stem)
+        name = own_group(tex["FromFileName"], stem) if stem else tex["FromFileName"]
+        tex["FromFileName"] = alias.get(name.lower(), name)
     out = dm.Writer(gr2).build(tree).write()
-    left = [r for r in S._texture_refs(out) if WALL_GROUPS.encode() in r and not r.endswith(f"-{stem}_alb.texture".encode())]
+    kept = {v.encode() for v in alias.values()}
+    left = [r for r in S._texture_refs(out) if r.decode().lower() in alias or stem and WALL_GROUPS.encode() in r
+            and not r.endswith(f"-{stem}_alb.texture".encode()) and r not in kept]
     if left:
-        raise InstallError(f"a {stem} model still names {left[0].decode()}")
+        raise InstallError(f"a {stem or 'map'} model still names {left[0].decode()}")
     return out
 
 
-def own_model(src: Path, out: Path, stem: str, mxl: Path):
-    """One renamed wall .model through retexture into OUT, in a worker process: 16k models were one core's 77 s (#2500)."""
+_ALIAS = {}   # dup_atlases' map in an own_model worker, set once per process (not pickled again for each model)
+
+
+def _set_alias(alias: dict):
+    global _ALIAS
+    _ALIAS = alias
+
+
+def own_model(src: Path, out: Path, stem: str | None, mxl: Path):
+    """One wall .model renamed (or, STEM None, only re-pointed at _ALIAS) through retexture into OUT, in a worker
+    process: 16k models were one core's 77 s (#2500)."""
     sys.path.insert(0, str(mxl / "tools"))
     import d2r_model   # the GR2 reader and writer sprite_scene wrote the models with
-    blob = retexture(src.read_bytes(), stem, d2r_model)
+    blob = retexture(src.read_bytes(), stem, d2r_model, _ALIAS)
     if os.path.lexists(out):
         os.unlink(out)   # never write through a link into the cache
     out.write_bytes(blob)
@@ -563,6 +673,32 @@ def lay_map(src: Path, dest: Path, stem: str, models: list, laid: dict) -> list:
     return json.loads(own_groups_text((src / S.LOD_ADD).read_text("utf-8"), stem))
 
 
+ATLASES = "hd/env/texture/pd2r25d/wallsprite"   # the albedo atlases: ATLASES/t/*_alb.texture, ATLASES/m/*_alb.texture
+
+
+def dup_atlases(out_data: Path) -> dict:
+    """Exact-duplicate albedo atlases of OUT_DATA (the v2/v3 variants of a level, a tileset in sibling maps) dropped, so
+    one file per distinct atlas ships (#2507): -> {dropped game path: kept game path}, the kept one the first of its
+    group by path, so a rerun keeps the same. Only the names at OUT_DATA go (links into the cache stay whole)."""
+    files = sorted((out_data / ATLASES).glob("*/*_alb.texture"))
+    by_size = {}
+    for f in files:
+        by_size.setdefault(f.stat().st_size, []).append(f)
+    same = [f for g in by_size.values() if len(g) > 1 for f in g]
+    with ThreadPoolExecutor(jobs()) as pool:   # hashlib frees the GIL: ~10 GB of atlases
+        digest = dict(zip(same, pool.map(lambda f: sha_bytes(f.read_bytes()), same)))
+    groups = {}
+    for f in same:
+        groups.setdefault(digest[f], []).append(f)
+    alias = {}
+    for g in groups.values():
+        keep, *rest = sorted(g, key=lambda f: f.relative_to(out_data).as_posix())
+        for f in rest:
+            alias["data/" + f.relative_to(out_data).as_posix().lower()] = "data/" + keep.relative_to(out_data).as_posix()
+            os.unlink(f)
+    return alias
+
+
 def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
     """Every map of MAPS built at once (jobs() workers, each map on the mod's own LOD table) -> WORK/all/data: the maps
     laid in order and their LOD entries merged in order, as a serial chain of them lays it (#2463)."""
@@ -582,9 +718,15 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
     for m, src in zip(MAPS, built):
         adds.append(lay_map(src, merged / "data", Path(m["name"]).stem, models, laid))
     if MAPS:
+        alias = dup_atlases(merged / "data")
+        if alias:   # the laid models (not renamed) that name a dropped atlas: re-pointed like the renamed ones
+            for f in sorted((merged / "data/hd/env/model/pd2r25d").rglob("*.model")):
+                if any(r.decode().lower() in alias for r in S._texture_refs(f.read_bytes())):
+                    models.append((f, f, None))
+            print(f"atlases: {len(alias)} exact copies dropped", flush=True)
         sys.path.insert(0, str(mxl / "tools"))
         from model_lod_desc import add   # the add() sprite_scene ran
-        with ProcessPoolExecutor(jobs()) as pool:   # the models in workers while this process merges the LOD table
+        with ProcessPoolExecutor(jobs(), initializer=_set_alias, initargs=(alias,)) as pool:   # the models in workers
             done = pool.map(own_model, *zip(*models), [mxl] * len(models), chunksize=64) if models else ()
             (merged / "data" / S.LOD_DESC).unlink()   # a link to a map's cached table: write a new file
             (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))
@@ -838,10 +980,28 @@ def pid_running(pid: int) -> bool:
     return code.value == 259   # STILL_ACTIVE
 
 
-def prune_installed(root: Path, keep: str):
-    """Keep KEEP and the newest others of CACHE/installed (a use touches its tree); an older tree goes by rename first,
-    so a tree a running game holds open stays whole, and a junction to a removed one is re-pointed at the next install."""
-    trees = sorted((o for o in root.iterdir() if "." not in o.name and o.name != keep), key=lambda o: o.stat().st_mtime)
+def linked_trees(cache: Path, game: Path, toolkit: Path | None, link: str | None) -> set:
+    """prune_25d_cache's junction targets inside CACHE, from PD2R_SLOTS_DIR's Slot*/mods, GAME's mods, the testing
+    config's slots and LINK (#2757)."""
+    import prune_25d_cache as P   # here: it imports this module
+    slots = Path(os.environ["PD2R_SLOTS_DIR"]).glob("Slot*/mods") if os.environ.get("PD2R_SLOTS_DIR") else []
+    config = P.config_slots(toolkit)
+    if os.environ.get("MODKIT_TESTING_CONFIG") and not config:
+        print(f"warning: MODKIT_TESTING_CONFIG is set but names no slot (--toolkit {toolkit}): its slots' trees are not "
+              "protected from the prune")
+    roots = [*slots, game / "mods", *(d / "mods" for d in config), *([Path(link)] if link else [])]
+    return P.junction_targets(roots, cache)
+
+
+def prune_installed(root: Path, keep: str, linked: set = frozenset()):
+    """Keep KEEP, every tree a junction in LINKED (resolved, normcased paths) points into, and the newest others of
+    CACHE/installed (a use touches its tree); an older tree goes by rename first, so a tree a running game holds open
+    stays whole. A slot whose junction is not in LINKED is re-pointed at its next install."""
+    def used(o):
+        p = os.path.normcase(os.path.realpath(o))
+        return any(t == p or t.startswith(p + os.sep) for t in linked)
+    trees = sorted((o for o in root.iterdir() if "." not in o.name and o.name != keep and not used(o)),
+                   key=lambda o: o.stat().st_mtime)
     for old in trees[:max(0, len(trees) + 1 - KEEP_INSTALLED)] + [o for o in root.iterdir() if o.suffix == ".del"]:
         try:
             gone = old if old.suffix == ".del" else old.rename(old.with_name(old.name + ".del"))
@@ -902,13 +1062,15 @@ def main(argv=None) -> int:
             built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
             publish(built, check_against_git(built, data, cache / "mismatch"), shared, data, replace=reuse is False)
     os.utime(shared)
-    prune_installed(shared.parent, key)
+    prune_installed(shared.parent, key, linked_trees(cache, game, Path(a.toolkit) if a.toolkit else None, a.link))
     if a.link:
         made = point(shared, Path(a.link))
         print(f"2.5D images: {f'{made} junctions made' if made else 'junctions current'} -> {shared}")
+        print(f"model records: {R.write(Path(a.link))} -> {Path(a.link) / R.RECORDS}")   # #2732
         return 0
     copied, kept, removed = lay(shared, data)
     print(f"2.5D images: {copied} copied, {kept} unchanged, {removed} removed -> {data}")
+    print(f"model records: {R.write(data)} -> {data / R.RECORDS}")   # #2732: modkit build ships it in the mod
     return 0
 
 

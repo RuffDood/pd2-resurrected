@@ -13,8 +13,8 @@ files, their textures and their model_lod_desc entries resolve, and that the mer
 the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: the overlay's copy replaces it in game). OUT/manifest.json records every input and output by sha256 (no local paths, no time), so two builds
 of the same inputs give the same manifest. --export writes the atlases in MXL's exchange format (<name>_atlas.png + .json,
 the input of tools/pd2_25d_upscale.py, #2323); --albedo builds from such a folder of whole-multiple (4x) atlases and checks
-that its tables match this build's layout and that every atlas texture is BC3 at the picture's size with the shared
-writer's mip count; a floor atlas picture over TEX_MAX_SIDE is cut into row bands, one texture each (#2438). Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
+that its tables match this build's layout and that every atlas texture is BC1 (to_bc1, from MXL's BC3; #2507) at the
+picture's size with the shared writer's mip count; a floor atlas picture over TEX_MAX_SIDE is cut into row bands, one texture each (#2438). Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
 (maps_hd.Inputs.load needs it): every CASC name, lower case, from the game's storage, read only.
 
 The level's table rows live in files/data (levels.txt 170, lvlprest.txt 1095); the outputs never go into Git.
@@ -48,11 +48,16 @@ SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
 SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
+ATLAS_PAD = 4                    # MXL walls_sprite.PAD: classic px of gutter each atlas tile owns on every side
 FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
+FMT_BC1 = 0x3A                   # 58: sRGB DXT1, as D2R's own *_alb$rgb env textures (#2507)
 KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 # #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
 # `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
 TEX_MAX_SIDE = 8192
+# #2841: classic px inside the mesh diamond that pad_floor_edges may fill: the upscaler's alpha ends up to 1.25 px
+# short of it and the classic staircase up to 2 px
+RIM_DEPTH = 3
 
 
 class StageError(SystemExit):
@@ -284,7 +289,7 @@ def no_key_specular(out_data: Path, d2r: Path, scene: Path) -> str:
 
 def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
     """With --albedo: every atlas this build made (`export`: its 1x tables) has a picture and the same table in `albedo`,
-    and its texture is BC3 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
+    and its texture is BC1 at the picture's size with SET_MIPS + log2(scale) mips (a floor's: floor_mips). -> {"atlases", "scale", "problems"}."""
     from PIL import Image
     problems, scales = [], set()
     tables = sorted(Path(export).glob("*_atlas.json"))
@@ -311,12 +316,86 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
         for t in bands or [tex]:
             head = t.read_bytes()[:16]
             v, tw, th = struct.unpack_from("<3I", head, 4)
-            mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
+            mips = (v >> 24) & 0xFF
+            want = floor_mips(scale) if name.endswith("_floor") else SET_MIPS + scale.bit_length() - 1
             wh = (w, min(h, TEX_MAX_SIDE)) if bands else (w, h)
-            if head[:4] != b"<DE(" or v & 0xFF != FMT_BC3 or (tw, th) != wh or mips != want:
+            if head[:4] != b"<DE(" or v & 0xFF != FMT_BC1 or (tw, th) != wh or mips != want:
                 problems.append(f"atlas {name}: texture {t.name} is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
-                                f"want {FMT_BC3} (BC3), {wh[0]} x {wh[1]}, {want} mips")
+                                f"want {FMT_BC1} (BC1), {wh[0]} x {wh[1]}, {want} mips")
     return {"atlases": len(tables), "scale": sorted(scales), "problems": problems}
+
+
+def floor_mips(scale: int) -> int:
+    """#2841: the mips a floor atlas keeps. Each tile owns ATLAS_PAD * scale texels of gutter; at mip k a bilinear tap at
+    its tip reaches up to 2^(k+1) texels past it, so a coarser mip would mix two tiles (4 at 4x: mips 0-3). The game's
+    ortho camera is 53.03 world units high at any resolution, with no player zoom (MXL hdkit/view/camera.py): 1.5 screen px
+    per classic px at 900 px high, so 4x floors sample LOD log2(2400 / height): 1.2 at 1080, 1.7 at 720, 3 only at 300."""
+    return (ATLAS_PAD * scale).bit_length() - 1
+
+
+def bc1_blocks(bc3: bytes) -> bytes:
+    """One mip of BC3 blocks as BC1 blocks, without re-encoding (#2507; method: docs/research/pd2-original-maps-25d/
+    texture-footprint.md). A block with no cut pixel (alpha < 128) keeps its colour bit-exact in BC1's 4-colour mode
+    (endpoints swapped and indices flipped where it needs c0 > c1); one with cut pixels takes the 3-colour mode, both
+    endpoints exact, its 1/3 and 2/3 colours at the midpoint and its cut pixels transparent; a fully cut block is
+    transparent black. Integer arithmetic only: the same input gives the same bytes."""
+    import numpy as np
+    b = np.frombuffer(bc3, np.uint8).reshape(-1, 16)
+    a0, a1 = b[:, 0:1].astype(np.int32), b[:, 1:2].astype(np.int32)
+    bits = sum(b[:, 2 + k].astype(np.uint64) << np.uint64(8 * k) for k in range(6))
+    ai = ((bits[:, None] >> (np.uint64(3) * np.arange(16, dtype=np.uint64))) & np.uint64(7)).astype(np.intp)
+    w = np.arange(1, 7)
+    pal = np.where(a0 > a1, np.hstack([a0, a1, ((7 - w) * a0 + w * a1) // 7]),
+                   np.hstack([a0, a1, ((5 - w[:4]) * a0 + w[:4] * a1) // 5, np.zeros_like(a0), np.full_like(a0, 255)]))
+    cut = np.take_along_axis(pal, ai, 1) < 128
+    c0 = b[:, 8].astype(np.uint16) | b[:, 9].astype(np.uint16) << 8
+    c1 = b[:, 10].astype(np.uint16) | b[:, 11].astype(np.uint16) << 8
+    cbits = sum(b[:, 12 + k].astype(np.uint32) << np.uint32(8 * k) for k in range(4))
+    ci = ((cbits[:, None] >> (np.uint32(2) * np.arange(16, dtype=np.uint32))) & np.uint32(3)).astype(np.uint32)
+    some, every = cut.any(1), cut.all(1)
+    # opaque: 4-colour mode needs c0 > c1 (equal endpoints: every index draws the same colour, so index 0)
+    swap = np.where(some, c0 > c1, c0 < c1)[:, None]
+    ci = np.where(~some[:, None] & (c0 == c1)[:, None], 0, ci)
+    ci = np.where(some[:, None] & (ci >= 2), 2, ci)   # 3-colour mode: index 2 is the midpoint
+    ci = np.where(swap & (~some[:, None] | (ci < 2)), ci ^ 1, ci)
+    ci = np.where(cut, 3, ci)                           # transparent
+    lo, hi = np.where(swap[:, 0], c1, c0), np.where(swap[:, 0], c0, c1)
+    lo, hi = np.where(every, 0, lo), np.where(every, 0, hi)
+    packed = (ci << (np.uint32(2) * np.arange(16, dtype=np.uint32))).sum(1, dtype=np.uint32)
+    out = np.empty((len(b), 8), np.uint8)
+    out[:, 0], out[:, 1], out[:, 2], out[:, 3] = lo & 0xFF, lo >> 8, hi & 0xFF, hi >> 8
+    for k in range(4):
+        out[:, 4 + k] = (packed >> np.uint32(8 * k)) & 0xFF
+    return out.tobytes()
+
+
+def to_bc1(path: Path, floor: bool = False):
+    """A BC3 .texture (MXL d2r_texture's layout: header, a (size, offset) pair per mip, the mips largest first) rewritten
+    as BC1 (format 58), every mip kept, a floor atlas's only up to floor_mips (#2841); a BC1 one is left as it is."""
+    d = Path(path).read_bytes()
+    v, w, h = struct.unpack_from("<3I", d, 4)
+    if v & 0xFF == FMT_BC1:
+        return
+    if d[:4] != b"<DE(" or v & 0xFF != FMT_BC3:
+        raise StageError(f"{path}: format {v & 0xFF}, not BC3 ({FMT_BC3})")
+    n = (v >> 24) & 0xFF
+    mips = []
+    for i in range(n):
+        size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
+        mips.append(bc1_blocks(d[0x28 + 8 * i + off:0x28 + 8 * i + off + size]))
+    if floor:   # write_texture made SET_MIPS + log2(scale) of them
+        mips = mips[:floor_mips(1 << (n - SET_MIPS))]
+    n = len(mips)
+    table, pos = b"", 0
+    for i, m in enumerate(mips):
+        table += struct.pack("<II", len(m), 0x24 + 8 * n + pos - (0x28 + 8 * i))
+        pos += len(m)
+    if os.path.lexists(path):
+        os.unlink(path)   # never write through a link
+    head = bytearray(d[:0x24])
+    struct.pack_into("<I", head, 4, (v & 0xFFFF00) | n << 24 | FMT_BC1)
+    struct.pack_into("<I", head, 0x1C, n)   # MXL d2r_texture.write_texture: the mip count again
+    Path(path).write_bytes(bytes(head) + table + b"".join(mips))
 
 
 def oversized(out_data: Path) -> list:
@@ -341,10 +420,45 @@ def floor_bands(places: dict, rects: dict, height: int, band: int, pad: int) -> 
     return starts, of
 
 
+def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
+    """Extend complete floor diamonds into their own atlas gutters before encoding mips."""
+    import numpy as np
+
+    gutter = pad * scale
+    for key, (x, y) in places.items():
+        # The floor mesh always uses the full 160x80 diamond. A smaller or cutout sprite can need its transparency.
+        if tuple(rects[key]) != (0, 0, 160, 79) or not is_diamond(classic[y:y + 79, x:x + 160]):
+            continue
+        left, top, width, height = x * scale, y * scale, 160 * scale, 79 * scale
+        tile = px[top:top + height, left:left + width]
+        opaque = tile[..., 3] >= 128
+        rows = np.flatnonzero(opaque.any(axis=1))
+        if not len(rows):
+            continue
+        ys = np.arange(-gutter, height + gutter)
+        xs = np.arange(-gutter, width + gutter)[None, :]
+        # Edge colours come from the same row, or the nearest end row at a diamond tip.
+        src_y = ys.clip(rows[0], rows[-1])
+        first = opaque.argmax(axis=1)[src_y, None]
+        last = width - 1 - opaque[:, ::-1].argmax(axis=1)[src_y, None]
+        extend = (xs < first) | (xs > last) | (src_y != ys)[:, None]
+        # Preserve any internal transparent features. A row wholly missing inside the tile also stays untouched.
+        extend &= opaque.any(axis=1)[src_y, None]
+        # #2841: only the rim is filled. A cut that the classic art has deeper than RIM_DEPTH inside the mesh diamond
+        # (is_diamond accepts up to 7% of the mask missing) keeps its transparency.
+        cy, cx = (ys[:, None] + 0.5) / scale, (xs + 0.5) / scale
+        deep = (1 - abs(cx - 80) / 80 - abs(cy - 40) / 40) * 40 > RIM_DEPTH
+        cut = classic[y + cy.astype(int).clip(0, 78), x + cx.astype(int).clip(0, 159), 3] == 0
+        extend &= ~(deep & cut)
+        target = px[top - gutter:top + height + gutter, left - gutter:left + width + gutter]
+        target[extend, :3] = tile[src_y[:, None], xs.clip(first, last)][extend, :3]
+        target[extend, 3] = 255
+
+
 def split_write_floor(ss, original):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
-    texture per band, one model per chunk and band, its UVs in its band. Others go to `original` unchanged. The body
-    follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
+    texture per band, one model per chunk and band, its UVs in its band. Every upscaled floor also gets sampling padding (#2840, #2841).
+    The body follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
     import numpy as np
     from PIL import Image
     ws = ss.ws
@@ -354,10 +468,8 @@ def split_write_floor(ss, original):
         if art is None:   # shortcut: a 1x or --scale build is never cut; upgrade if one goes over the limit
             return original(out, h, floors, models, opts, ids)
         with Image.open(art) as im:
-            if max(im.size) <= TEX_MAX_SIDE:
-                return original(out, h, floors, models, opts, ids)
+            split = max(im.size) > TEX_MAX_SIDE
         rgba, places, rects = ss.make_atlas({v.key: v.pixels for _x, _y, _n, v in floors}, h.palette)
-        rgba = ss.solid_edges(rgba, min(2, ws.PAD - 1))
         name = h.stem + "_floor"
         if opts.export:
             Path(opts.export).mkdir(parents=True, exist_ok=True)
@@ -365,15 +477,19 @@ def split_write_floor(ss, original):
                 {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
                  "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
                 encoding="utf-8")
-        px, scale = ss.texture_pixels(rgba, name, opts)
+        px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
+        # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
+        # MXL's maps_upscale is imported only when a full-size tile needs the check.
+        pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
         H, W = rgba.shape[:2]
         if W * scale > TEX_MAX_SIDE:
             raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
-        band = TEX_MAX_SIDE // scale
-        starts, of = floor_bands(places, rects, H, band, ws.PAD)
+        band = TEX_MAX_SIDE // scale if split else H
+        starts, of = floor_bands(places, rects, H, band, ws.PAD) if split else ([0], dict.fromkeys(places, 0))
+        atlas_path = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if split else ss.FLOOR_ATLAS
         albs, size = [], 0
         for i, y0 in enumerate(starts):
-            alb = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") % (h.stem, i)
+            alb = atlas_path % ((h.stem, i) if split else h.stem)
             dest = Path(out) / alb[len("data/"):]
             ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
             albs.append(alb)
@@ -385,13 +501,15 @@ def split_write_floor(ss, original):
             chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, of[v.key]), []).append((x % ss.CHUNK, y % ss.CHUNK, n, v.key))
         ents = []
         for (cx, cy, i) in sorted(chunks):
-            path = ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
+            path = (ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
+                    if split else ss.CHUNK_MODEL % (h.stem, cx, cy))
             models.write(path, *ss.chunk_mesh(chunks[(cx, cy, i)], rects, uvs),
                          {"alb": albs[i], "nrm": ws.FLAT_NRM, "orm": ws.FLAT_ORM})
             e = ss.chunk_entity(path, cx, cy, next(ids))
-            e["name"] = "mxc_%d_%d_%d" % (cx, cy, i)   # one entity per chunk and band; MXL reads any mxc_ name as its own
-            for c, part in zip(e["components"], ("_t", "_m")):
-                c["name"] = e["name"] + part
+            if split:
+                e["name"] = "mxc_%d_%d_%d" % (cx, cy, i)   # one entity per chunk and band; MXL reads any mxc_ name as its own
+                for c, part in zip(e["components"], ("_t", "_m")):
+                    c["name"] = e["name"] + part
             ents.append(e)
         return ents, size
     return write_floor
@@ -466,16 +584,27 @@ def split_write_groups(ss, original):
 SPECIAL = frozenset((10, 11))   # special wall tiles: MXL draws them only on its DOOR_MAPS
 
 
-def drawn_walls(walls):
+def drawn_walls(ss, walls):
     """MXL MapHandle.walls without the cells whose tile has no pixel (#2452), and with the special tiles classic
-    draws (#2569). MXL keeps a tile whose blocks hold bytes (_has_pixels) even when they decode to index 0 only
+    draws (#2569) and the left part of each north corner (#2838). MXL keeps a tile whose blocks hold bytes (_has_pixels) even when they decode to index 0 only
     (Caldeum's town walls), and its atlas has no rect for it (walls_sprite.rect_of: min() of nothing); classic draws
     nothing there. Classic draws a special of style < 8 as a wall (207 Kanemith's warp corridor: an ice cliff;
-    without it the void behind shows black)."""
+    without it the void behind shows black). A DS1 stores a north corner once, as its right part (orientation 3);
+    classic adds the left part (4) of the same style and sequence at the cell, which MXL lists only where the DS1
+    stores it (frozenriver1's ice cliffs: a black triangle without it). It follows its right part, as classic adds it,
+    unless the cell already has that tile."""
     def wrapped(self, orientations, *args, **kwargs):
+        listed = walls(self, frozenset(orientations) | SPECIAL, *args, **kwargs)
+        authored, out = {(x, y, v.key) for x, y, _n, v in listed}, []
+        for x, y, n, v in listed:
+            out.append((x, y, n, v))
+            # 1.13c D2Common FUN_6fdb8f00 (rva 0x68f00): each wall of orientation 3 also adds one of orientation 4, same
+            # cell and layer (fortress1 (174,15) stores the same corner on two layers: two left parts)
+            left = (4,) + tuple(v.key[1:])
+            if v.key[0] == 3 and 4 in orientations and left in self.variants and (x, y, left) not in authored:
+                out.append((x, y, n, ss.pick(self.variants[left], x, y, n)))
         # 1.13c D2Common FUN_6fdb9820 (rva 0x69820): a special of style >= 8 is never added to the room
-        return [w for w in walls(self, frozenset(orientations) | SPECIAL, *args, **kwargs)
-                if w[3].pixels and (w[3].key[0] not in SPECIAL or w[3].key[1] < 8)]
+        return [w for w in out if w[3].pixels and (w[3].key[0] not in SPECIAL or w[3].key[1] < 8)]
     return wrapped
 
 
@@ -502,15 +631,46 @@ def pooled_variants(ss, init):
     return wrapped
 
 
+BUDGET_MAP = "expansion/ghetto/cypherpunk.ds1"   # MXL walls_hd.MAP_LIMITS: the scene budget MXL measured in game
+
+
+def scene_budget():
+    """MXL sprite_scene.limits with MXL's in-game-measured budget (8620 pieces, 7,999,943 bytes) for every map (#2844).
+    MXL caps a scene at D2R's largest stock scene (docktown3: 4423 pieces); walls_hd notes D2R reads no entity or byte
+    limit from a scene (the engine limit is distinct models). The cap dropped 8159 upright tile placements the converter
+    emitted (7034 orientation-14 trees, 1125 other wall pieces) on market2, jungle1-2, tristmap(v2, v3) and urehcity."""
+    import walls_hd
+    budget = walls_hd.MAP_LIMITS[BUDGET_MAP]
+    return lambda h: walls_hd.MAP_LIMITS.get(h.name, budget)
+
+
+def budget_checked(ss, build):
+    """MXL sprite_scene.build that fails when a scene loses a piece to its cap or still exceeds its budget (#2844): MXL
+    drops pieces silently and keeps a scene whose base, floor and lights alone are over the limit."""
+    def checked(handles, out, opts):
+        stats = build(handles, out, opts)
+        over = []
+        for h in handles:
+            s, (limit, max_bytes) = stats[h.name], ss.limits(h)
+            if s["capped"] or s["entities"] > limit or s["scene_bytes"] > max_bytes:
+                over.append("%s: %d pieces dropped, %d entities / %d bytes against %d / %d"
+                            % (h.name, s["capped"], s["entities"], s["scene_bytes"], limit, max_bytes))
+        if over:
+            raise StageError("scene over its budget:\n  " + "\n  ".join(over))
+        return stats
+    return checked
+
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls and pooled_variants around MapHandle.__init__ (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, pooled_variants around MapHandle.__init__, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
     ss.write_groups = split_write_groups(ss, ss.write_groups)
-    ss.MapHandle.walls = drawn_walls(ss.MapHandle.walls)
+    ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
+    ss.limits = scene_budget()
+    ss.build = budget_checked(ss, ss.build)
     write_index = ss.Models.write_index
 
     def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)
@@ -592,6 +752,9 @@ def build(a) -> dict:
             raise StageError("sprite_scene failed:\n" + (r.stdout + r.stderr)[-4000:])
         stats = json.loads(report.read_text("utf-8"))
         shutil.copyfile(stage / LOD_ADD, out / LOD_ADD)
+        if albedo:   # the 4x atlases (t/ walls, m/ floors) to BC1, top mip kept (#2507); the shared black_/flat_ maps stay
+            for t in sorted((out_data / "hd/env/texture/pd2r25d/wallsprite").glob("*/*_alb.texture")):
+                to_bc1(t, floor=t.parent.name == "m")
         tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)

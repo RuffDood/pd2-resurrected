@@ -23,8 +23,8 @@ tools (`game_slots.py`, `game_ctl.py`, `game_checks.py`; its [`testing/README.md
 
 ## Game version (3.4 and 3.3)
 
-One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.3.1 runs its own engine image
-(`0x6ab3782c`, 93847's code) with the installed game's data, so every plugin signature and address is the same on both
+One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.4 runs its own engine image
+(`0x69a774a9` on the tested 1.4.0-beta, 93847's code; loader 1.3.1's was `0x6ab3782c`) with the installed game's data, so every plugin signature and address is the same on both
 (#1509). The tables and strings the mod ships replace the game's; of the files 3.4 changed, only `propertygroups.txt`
 (one new row) and the `ui-controller` and `vo` strings reach the game from 3.4.
 
@@ -37,8 +37,8 @@ One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.
   its `install_dir` to that folder, and run `setup <N>` with `MODKIT_TESTING_CONFIG` pointing at the copy; run `setup`
   with the normal config to bring the slot back to 3.4.
 - Which version a slot runs: `Version` in `<slot>\.build.info`, or the loader log's `[BUILD] D2R version` line. Our
-  plugins log it too, with the image check: `core-rules: 0.2.0 loaded (mod PD2Resurrected, D2R 3.4.0, image 0x6ab3782c
-  (expects 0x6ab3782c, match), ...)`. The loader's `mod build 93847` comes from the mod's dataversion, not the game: it is no mismatch on 3.4.
+  plugins log it too, with the image check: `core-rules: 0.3.2 loaded (mod PD2Resurrected, D2R 3.4.0, image 0x69a774a9
+  (expects 0x69a774a9, match), ...)`. The loader's `mod build 93847` comes from the mod's dataversion, not the game: it is no mismatch on 3.4.
 
 ## Steps
 
@@ -48,8 +48,8 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
 2. `MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml MODKIT_RUN=<owner> python <toolkit>/testing/game_slots.py lock <N> <owner>`. For a slot the owner tests by hand, use an owner name
    such as `owner-<work item>`: a manual lock lasts until `unlock`.
 3. Build and install: `plugin\build.ps1`, then, with `MODKIT_RUN` set to the lock's owner,
-   `tools\install.ps1 -Game C:\D2RTestSlots\Slot<N> -Data . -NoValidate` (it copies the committed `files/data`; no extract
-   or merge; the development branch still has known validation errors). modkit install refuses a slot, so `install.ps1` installs a slot's data through
+   `tools\install.ps1 -Game C:\D2RTestSlots\Slot<N> -Data .` (it copies the committed `files/data`; no extract
+   or merge; modkit validation always runs, and a validation error or validator crash stops the install, #171). modkit install refuses a slot, so `install.ps1` installs a slot's data through
    the toolkit's `testing/slot_install.py`, which keeps the slot's own savepath and needs the lock held by `MODKIT_RUN`. `install.ps1` checks the lock first (`game_slots.py check <N> $MODKIT_RUN`) and writes nothing, failing, when `MODKIT_RUN` is unset or does not hold it (#1241).
    `install.ps1` installs our plugins (`core-rules.dll`, `core-events.dll`, `core-ui.dll`) mod-scoped, in
    `<slot>\mods\PD2Resurrected\d2rloader\plugins`, beside the companions (#1180). A slot gets the pinned companions
@@ -59,6 +59,7 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
    (`test-harness.dll`, `d2r-testharness-console.txt`) in the game-wide `<slot>\d2rloader\plugins`: it moves anything else there,
    our old game-wide copies included, to `C:\D2RTestSlots\backups\stray-plugins-<date>\Slot<N>\` (the `backups` folder beside the testing config; `-BackupDir` or `MODKIT_BACKUPS` overrides) and lists it. `-DryRun` lists what it would copy and move and writes nothing. A slot is whatever the testing config names, at any path (#2523): `install.ps1` refuses the config's `install_dir` and a folder with a `D2RLoader-s<N>.exe` the config does not name. Pass `-KeepExtras` to keep third-party plugins in the game-wide folder (our old copies still go).
    Our plugin logs and `<plugin>-off.txt` files are now in the mod's `d2rloader\logs` and `d2rloader\config`.
+   The word `image` in an off list refuses even the expected game image, so every part of that plugin stays off (#2614). It is a wrong-identity control fixture, for test slots only: put it in all four files, `core-rules-off.txt`, `core-maps-off.txt`, `core-ui-off.txt` and `aa-settings-host-off.txt`.
 4. Check the installed data holds the change (the table row in `out/data`).
 5. For a hand test, write the slot, its lock owner and the unlock command into the game-check issue.
 6. `MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml MODKIT_RUN=<owner> python <toolkit>/testing/game_slots.py unlock <N> <owner>` once the test is done.
@@ -67,9 +68,14 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
 
 The folder `PD2R_CACHE` names (opt-in: unset, every worktree works alone; the owner's is `C:\pd2r-cache`) holds what every worktree would otherwise rebuild (d2rAI-toolkit's `shared/classic_import/cache.py`, #440; the toolkit is found as `toolkit_path.py` prints it):
 
-- `pd2_extract.py` (no `--out`; only the gate and `pd2_import.py` run it) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\` and makes the worktree's
-  `pd2-data` a junction to it. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. A worktree whose
-  `pd2-data` is still a real folder keeps using it: delete that folder to share the cache.
+- `pd2_extract.py` (no `--out`; `pd2_import.py` runs it, the gate passes `--out pd2-data`) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\`.
+  Every checkout finds that folder from its own `pd2-baseline.json` (`pd2_table.pd2_extract`): no worktree links to it, so deleting a
+  worktree never empties it (#2858). It extracts into `<key>.new` and renames it into place when complete, so an interrupted run never leaves a
+  half extract there. A finished `extract\<key>\` is write-once: never replaced, its files read-only and delete-denied for Everyone, so even
+  `rm -r` or `git worktree remove` through a link fails. Delete an old one on purpose with `icacls <folder> /remove:d *S-1-1-0 /t`,
+  then `attrib -r <folder>\* /s`. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. `PD2R_PD2_DATA` names another extract folder
+  outright; else a checkout whose `pd2-data` is a real folder reads that instead: delete it to use the cache. A `pd2-data` link stops
+  every tool with an error; `pd2_extract.py` unlinks it (the link only).
 - `install.ps1` (modkit install) writes only the `out\data` files that differ from the slot's and touches nothing outside
   `<slot>\mods\PD2Resurrected`, so moving a slot between builds is quick.
 - Only `pd2_import.py` (through `pd2_merge.py`) uses the rule cache (`rules\<key>\`, pruned to `PD2R_CACHE_GB`, default 20) and

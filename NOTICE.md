@@ -15,6 +15,7 @@ It does **not** cover, and grants no rights to:
   the Project Diablo 2 team and its contributors.
 - **The bundled companion plugins** below. Each belongs to its author and is under its own license (the four Pyre-Flies/D2R-Mods plugins remain under PyreFly's proprietary license; all rights stay with PyreFly); the release package
   only redistributes the builds pinned in [`companions/manifest.json`](companions/manifest.json).
+- **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
 - **D2RLoader** and its PluginSDK (MIT, D2RLoader contributors), which plugins here are built with.
 - **MXL2012-D2R** tools ([Nugwa628/mxl2012-d2r](https://github.com/Nugwa628/mxl2012-d2r), MIT, Copyright (c) 2026
   mxl2012-d2r contributors): `tools/pd2_25d_stage.py` runs them and reads `model_lod_desc.bin` by the layout of their
@@ -24,14 +25,13 @@ It does **not** cover, and grants no rights to:
 
 | Companion | Source | Author | License |
 |---|---|---|---|
-| Pyre Loot Filter, Pyre Stash Search, Item Roll Ranges, Controller QOL Updates | [Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods) | PyreFly | [PyreFly's license](https://github.com/Pyre-Flies/D2R-Mods/blob/main/LICENSE) (proprietary) |
+| Pyre Loot Filter, Pyre Stash Search, Controller QOL Updates | [Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods) | PyreFly | [PyreFly's license](https://github.com/Pyre-Flies/D2R-Mods/blob/main/LICENSE) (proprietary) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
-| Left Click Auras | [CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins) | CelestialRayOne | MIT |
 | Ethereal Item Rules, Progressive Affixes | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
-| Cast Triggers | [d2rloader.net hub](https://d2rloader.net/) | RuffnecKk | No license stated |
-| Bind and Summon | [d2rloader.net hub](https://d2rloader.net/hub/plugins/bind-and-summon) | yinyin333333 | No license stated |
-| Mercenary Drop On Hire | [yinyin333333/D2RL-yin-Junk-Room](https://github.com/yinyin333333/D2RL-yin-Junk-Room) | yinyin333333 | No license stated |
+| Cast Triggers | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools/tree/release-2026.12.05.1/plugins/cast-triggers) | RuffnecKk and contributors | MIT, with separate third-party notices |
 | DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
+| Bind And Summon | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of yinyin333333's plugin) | MIT (our own plugin) |
+| Left Click Auras | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of CelestialRayOne's plugin) | MIT (our own plugin) |
 | Potion Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
 
 ## No affiliation

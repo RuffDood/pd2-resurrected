@@ -34,15 +34,19 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 py -3 ..\d2rAI-toolkit\tools\doctor.py --capability <docs|data|plugin|game|re> [--install]
 ```
 
-When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/1c5ae85f2547f9f88a24647035f8637079870951/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
+When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/57265b8d6432610ea5bc25a3d5b242e4da6381c6/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
 
 | Capability | Work | Also needs |
 |---|---|---|
 | `docs` | docs, issues, reviews | nothing |
 | `data` | table builds (`modkit build`) | the toolkit's CascLib submodule, CMake, and a vanilla data cache (`MODKIT_CACHE`). With no cache yet: a built CascLib (or `MODKIT_CASCLIB`) and a D2R install to fill it |
-| `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools). No game install |
+| `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools), and the pinned SQLite source archive. No game install |
 | `game` | in-game checks | D2R and a testing config (see [QA](#qa-and-game-testing)) |
 | `re` | reverse engineering | Ghidra (`MODKIT_GHIDRA`), an analysed D2R project, CascLib |
+
+CMake fetches and verifies the SQLite amalgamation on initial configure. Offline builds can pass
+`-DFETCHCONTENT_SOURCE_DIR_SQLITE=<unpacked amalgamation>` to CMake after verifying the archive against
+the SHA-256 in [plugin/CMakeLists.txt](plugin/CMakeLists.txt).
 
 The tool tests and plugin builds need no game install and no PD2 data. `plugin\build.ps1` stops at once when the toolkit it finds is off the pin and prints the same worktree commands.
 
@@ -59,7 +63,7 @@ py -3 <toolkit>/release/companions.py install --game DIR
 Run the tool tests before you push (no PD2 data needed). The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
 
 ```bash
-py -3 -m pip install numpy==2.5.4 Pillow==13.0.0
+py -3 -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3
 py -3 -m unittest discover -s tools/tests
 ```
 
@@ -86,7 +90,7 @@ Put HD assets where the existing ones live (`art/`, `merge/art/`, `files/`); ask
 Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Never install into your own game: test in a copy of D2R.
 
 - **Manual development install:** `tools\install.ps1 -Game <your D2R copy> -Data .` into any D2R folder that is not a test slot. It keeps the copy's savepath and leaves unrelated plugins in its game-wide `d2rloader\plugins`; only our old copies move out.
-- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/1c5ae85f2547f9f88a24647035f8637079870951/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
+- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/57265b8d6432610ea5bc25a3d5b242e4da6381c6/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
 - With no testing config found, only a `D2RLoader-s<N>.exe` in the folder (a slot's loader copy) keeps `install.ps1` off a slot. `-DryRun` on a slot still needs its lock.
 - `-DryRun` prints what would be copied and moved and writes nothing. Moved plugins go to `-BackupDir`, else `MODKIT_BACKUPS`, else `backups\` beside the testing config, else `~\.d2r-modkit\backups` (never inside the game folder).
 

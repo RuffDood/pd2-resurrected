@@ -1,5 +1,6 @@
 // Map events: the parts and status counters this lane installs, registered by order (parts.h; #943).
 // New parts register here or in a sibling file of this folder and never edit plugin.cpp. Orders are one global sequence.
+#include "require_entries.h"
 #include "part_registry.h"
 
 #include "anya_maps.h"

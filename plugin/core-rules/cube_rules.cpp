@@ -10,7 +10,8 @@
 //
 // PD2's Demonic Cube reroll (op 31, 0x3669b0) remakes a unique or set item from its own row and takes one Demonic Cube
 // off the stack. On an op-31 row this hook does that through the PluginSDK instead of D2R's executor: one item
-// transaction takes one Demonic Cube and the old item and makes the new one in the cube, on the old item's base, row,
+// transaction takes one Demonic Cube and the old item and makes the new one in the cube (with socketed items, the old
+// item goes only once they are in the new one, #2770), on the old item's base, row,
 // item level, sockets, socketed items, ethereal and identified state, quantity and durability, as PD2 keeps them. D2R's own
 // once-per-game rule is skipped (AllowDuplicateUnique), as PD2's 0x103841d0 does. The executor is the hook point only
 // because the SDK has no cube event. The SDK refuses item changes inside it (Busy) and names the local player only on
@@ -167,9 +168,11 @@ auto RerollSpec(const items::ItemInfo& old) noexcept -> items::ItemCreateSpec {
 }
 
 // The old item's socketed items move to the new one, as PD2's 0x3669b0 moves them. Native: the SDK's socket policies
-// only refuse or destroy them. They come out of the old item before the transaction, so it is an empty input, and go
-// into the new item after it, or back into the old one if it fails. The item pointers come from editNativeItem.
+// only refuse or destroy them, and has no move for them. The item pointers come from editNativeItem.
 constexpr int MaxSocketed = 6;
+// The widest `sock` range in the tables has 3 values, so 32 misses in a row come about once in 400,000 presses. A count
+// the row can never roll (a fixed `sock`, sockets added some other way) spends all 32 tries, then is refused as before.
+constexpr int MaxSocketRolls = 32;
 
 struct Socketed {
 	Unit* items[MaxSocketed] {};
@@ -198,6 +201,19 @@ void TakeSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept
 	taken.ok = true;
 }
 
+// Counts them natively: ItemInfo.socketedItemCount reads 0 for the ones PutSocketed places (#2770) and for a reloaded
+// runeword (toolkit knowledge/runeword-stat-list.md), so a second press would destroy them with the old item.
+void CountSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
+	using namespace d2r::rva;
+	auto& count = *static_cast<int*>(user);
+	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(static_cast<Unit*>(native), __FILE__, __LINE__)) {
+		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
+		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
+			++count;
+		}
+	}
+}
+
 Game* g_pressGame = nullptr;  // the executor's game and player, for SendItem (single player: one game at a time)
 Unit* g_pressPlayer = nullptr;
 
@@ -213,9 +229,13 @@ struct PutBack {
 	const Socketed* taken;
 	bool send;  // the client saw them leave (the new item); a put-back into the old item tells it nothing
 	int placed = 0;
+	Socketed rest;  // the ones the parent refused, in order
 };
 
-// Into the parent's sockets in their old order, as 0x46eb00 places them, without its gems.txt mods (pd2_engine.h).
+// Into the parent's sockets in their old order, as 0x46eb00 places them, with its SocketFillerMods step (pd2_engine.h):
+// the take-out's InventoryRemove leaves a gem or rune without its magic list (#2689; freed on loader 1.4), so its gems.txt
+// mods are applied again (#2312). A jewel keeps its own list; the same call only links it. Through #450's hook, so the
+// filler is marked compact and the next save and load apply its mods once.
 void PutSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
 	using namespace d2r::rva;
 	auto& put = *static_cast<PutBack*>(user);
@@ -225,17 +245,19 @@ void PutSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept 
 		d2r::Engine<void (*)(Unit*) noexcept>(CreateInventory)(parent);
 	}
 	void* inventory = inventoryOf(parent, __FILE__, __LINE__);
-	for (int i = 0; inventory != nullptr && i < put.taken->count; ++i) {
+	for (int i = 0; i < put.taken->count; ++i) {
 		Unit* s = put.taken->items[i];
-		if (d2r::Engine<int32_t (*)(void*, Unit*, int32_t) noexcept>(PlaceInSocket)(inventory, s, 1) == 0) {
+		if (inventory == nullptr || d2r::Engine<int32_t (*)(void*, Unit*, int32_t) noexcept>(PlaceInSocket)(inventory, s, 1) == 0) {
+			put.rest.items[put.rest.count++] = s;
 			continue;
 		}
 		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetObjectMode)(s, ItemModeSocketed);
 		d2r::Engine<void (*)(Unit*, uint8_t) noexcept>(SetItemStorePage)(s, 0);
 		d2r::Engine<void (*)(Unit*, uint8_t) noexcept>(SetItemPage)(s, 0xff);
-		d2r::Engine<void (*)(Unit*, Unit*, int32_t) noexcept>(StatListLink)(parent, s, 1);
+		d2r::Engine<void (*)(uint8_t, Unit*, Unit*, int32_t) noexcept>(SocketFillerMods)(
+			d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(parent), s, parent, 0);
 		++put.placed;
-		MarkSocketedCompact(s);  // gems socketed before #450 still carry their saved stats
+		MarkSocketedCompact(s);  // the hook may be off (bytes differ); gems socketed before #450 still need the flag
 		if (put.send) {
 			Send(s, 0, 2);
 		}
@@ -245,12 +267,89 @@ void PutSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept 
 	}
 }
 
-auto Put(D2RL::ItemHandle parent, const Socketed& taken, bool send) noexcept -> int {
+// Returns the ones the parent did not take: all of them when the SDK refuses the edit.
+auto Put(D2RL::ItemHandle parent, const Socketed& taken, bool send) noexcept -> Socketed {
 	PutBack put {.taken = &taken, .send = send};
 	if (taken.count > 0 && g_items->editNativeItem(g_context, parent, PutSocketed, &put) != items::Result::Success) {
-		return -1;
+		return taken;
 	}
-	return put.placed;
+	return put.rest;
+}
+
+// One transaction, tried again while the SDK refuses a socket count the row's own `sock` range missed: a row with a
+// range rolls it, and the SDK refuses an exact count that roll missed (Unsupported, #2769; editItem cannot change it
+// either). A refused transaction changes nothing, so each try rolls anew.
+auto Make(D2RL::PlayerHandle player, const items::TransactionInput* inputs, uint32_t inputCount, const items::ItemCreateSpec& spec,
+          D2RL::ItemHandle& made) noexcept -> items::Result {
+	const items::Transaction transaction {.structSize = items::TransactionSize,
+	                                      .player = player,
+	                                      .inputCount = inputCount,
+	                                      .outputCount = 1,
+	                                      .inputs = inputs,
+	                                      .outputs = &spec,
+	                                      .outputItems = &made,
+	                                      .outputCapacity = 1};
+	items::Result status;
+	int tries = 0;
+	do {
+		items::TransactionResult result {.structSize = items::TransactionResultSize};
+		status = g_items->executeTransaction(g_context, &transaction, &result);
+	} while (status == items::Result::Unsupported && spec.socketCount > 0 && ++tries < MaxSocketRolls);
+	if (status == items::Result::Unsupported && spec.socketCount > 0) {
+		plog::Info("reroll: refused, the row did not roll %u sockets in %d tries", spec.socketCount, MaxSocketRolls);
+	}
+	return status;
+}
+
+// An item with socketed items (#2770). The new item is made first, paid with one Demonic Cube, while the old one still
+// holds them, so a refused press changes nothing. They then move into the new item; any it refuses go back into the old
+// one, which is destroyed only when it is empty, so no step leaves a socketed item outside an item.
+void RerollSocketed(D2RL::PlayerHandle player, const items::ItemInfo& old, D2RL::ItemHandle cubes, items::ItemCreateSpec spec) noexcept {
+	const items::TransactionInput pay[] {{.item = cubes, .quantity = 1, .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty}};
+	D2RL::ItemHandle newItem = D2RL::InvalidItemHandle;
+	items::Result status = Make(player, pay, 1, spec, newItem);
+	if (status != items::Result::Success && status != items::Result::Unsupported) {
+		// the old item still fills the cube: the inventory holds the new one until the old one is gone
+		spec.destination.container = items::ItemContainer::Inventory;
+		status = Make(player, pay, 1, spec, newItem);
+	}
+	if (status != items::Result::Success) {
+		plog::Info("reroll: refused (%u), no room for the new item?", static_cast<uint32_t>(status));
+		return;
+	}
+	Socketed taken;
+	if (g_items->editNativeItem(g_context, old.handle, TakeSocketed, &taken) != items::Result::Success || !taken.ok) {
+		// none left the old item (TakeSocketed takes none past MaxSocketed); the player keeps both, the cube is spent
+		plog::Warn("reroll: could not take out the socketed items; the old item stays beside the new one");
+		return;
+	}
+	const Socketed rest = Put(newItem, taken, true);
+	if (rest.count > 0) {
+		// shortcut: the player keeps the old item with the refused ones and the new item with the rest (no loss, one
+		// extra item); unlikely, since the new item has exactly the old one's sockets. Upgrade to an undo if ever seen.
+		const Socketed lost = Put(old.handle, rest, false);
+		plog::Warn("reroll: the new item refused %d of %d socketed items; the old item keeps them (%d not placed)", rest.count,
+		           taken.count, lost.count);
+		return;
+	}
+	if (g_items->destroyItem(g_context, player, old.handle, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
+		plog::Warn("reroll: the old item could not be destroyed and stays beside the new one");
+		return;
+	}
+	if (spec.destination.container == items::ItemContainer::Inventory) {
+		const items::ExistingItemOperation move {.structSize = items::ExistingItemOperationSize,
+		                                         .kind = items::ExistingItemOperationKind::Move,
+		                                         .item = newItem,
+		                                         .move = {.destination = {.structSize = items::ItemDestinationSize,
+		                                                                  .container = items::ItemContainer::Cube,
+		                                                                  .placement = items::Placement::Automatic}}};
+		const items::ExistingItemTransaction into {.structSize = items::ExistingItemTransactionSize,
+		                                           .player = player,
+		                                           .operationCount = 1,
+		                                           .operations = &move};
+		items::ExistingItemTransactionResult moved {.structSize = items::ExistingItemTransactionResultSize};
+		g_items->executeExistingItemTransaction(g_context, &into, &moved);  // refused: it stays in the inventory
+	}
 }
 
 // Op 31 on the game thread: one SDK item transaction for the player the UI thread named.
@@ -270,34 +369,26 @@ void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
 		           scan.cubes.handle != D2RL::InvalidItemHandle ? "a" : "no");
 		return;
 	}
-	Socketed taken;
-	if (g_items->editNativeItem(g_context, old.handle, TakeSocketed, &taken) != items::Result::Success || !taken.ok) {
-		plog::Info("reroll: refused, could not take out the socketed items (more than %d?)", MaxSocketed);
+	int socketed = 0;
+	if (g_items->editNativeItem(g_context, old.handle, CountSocketed, &socketed) != items::Result::Success) {
+		plog::Info("reroll: refused, could not read the socketed items");
+		return;
+	}
+	if (socketed > MaxSocketed) {
+		plog::Info("reroll: refused, %d socketed items (more than %d)", socketed, MaxSocketed);
+		return;
+	}
+	if (socketed > 0) {
+		RerollSocketed(player, old, scan.cubes.handle, RerollSpec(old));
+		++g_rerolls;
 		return;
 	}
 	const items::TransactionInput inputs[] {
 		// The whole stack (ItemInfo gives 1 for an item that does not stack): a quantity below it only debits the old one.
 		{.item = old.handle, .quantity = static_cast<uint32_t>(old.quantity), .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty},
 		{.item = scan.cubes.handle, .quantity = 1, .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty}};
-	const items::ItemCreateSpec spec = RerollSpec(old);
 	D2RL::ItemHandle newItem = D2RL::InvalidItemHandle;
-	const items::Transaction transaction {.structSize = items::TransactionSize,
-	                                      .player = player,
-	                                      .inputCount = 2,
-	                                      .outputCount = 1,
-	                                      .inputs = inputs,
-	                                      .outputs = &spec,
-	                                      .outputItems = &newItem,
-	                                      .outputCapacity = 1};
-	items::TransactionResult result {.structSize = items::TransactionResultSize};
-	const items::Result status = g_items->executeTransaction(g_context, &transaction, &result);
-	// Into the new item, or back into the old one, which the failed transaction left as it was.
-	// shortcut: one that PlaceInSocket refuses stays out of any inventory (the log's placed count shows it); unlikely,
-	// since the new item has the old one's socket count. Upgrade if a log ever shows fewer placed than taken.
-	const int placed = Put(status == items::Result::Success ? newItem : old.handle, taken, status == items::Result::Success);
-	items::ItemInfo remade {.structSize = items::ItemInfoSize};
-	const bool remadeRead =
-		status == items::Result::Success && g_items->getItemInfo(g_context, newItem, &remade) == items::Result::Success;
+	Make(player, inputs, 2, RerollSpec(old), newItem);
 	++g_rerolls;
 }
 

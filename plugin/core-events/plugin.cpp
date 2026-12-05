@@ -3,14 +3,15 @@
 // Shared (host and client must match) and NativeHooks; a mod-scoped plugin in <game>\mods\<mod>\d2rloader\plugins (ADR 0004, #1180).
 // On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
-// Parts: registered by the lanes (parts.h); each has a one-word name for the log, the status command and core-events-off.txt
-// (<game>\mods\<mod>\d2rloader\config\core-events-off.txt), which leaves listed parts out to bisect a crash.
+// Parts: registered by the lanes (parts.h); each has a one-word name for the log, the status command and core-maps-off.txt
+// (<game>\mods\<mod>\d2rloader\config\core-maps-off.txt), which leaves listed parts out to bisect a crash.
 #include <D2RLPlugin/api.h>
 
 #include "ai_hooks.h"
+#include "altar_page.h"
 #include "crash_guard.h"
 #include "property_ids.h"
-#include "entity_pool.h"
+#include "image_gate.h"
 #include "log.h"
 #include "map_events.h"
 #include "off_switch.h"
@@ -27,7 +28,7 @@
 #define MODKIT_PLUGIN_NAME "core-events"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.3.2"
+#define MODKIT_PLUGIN_VERSION "0.4.0"
 #endif
 
 namespace {
@@ -56,7 +57,7 @@ void InstallParts(const D2RL::PluginContext* context) noexcept {
 	if (RegistryOverflowed()) {
 		plog::Warn("parts registry full: some parts or counters are not registered");
 	}
-	parts::InstallAll(list, count, context, PluginName, g_imageKnown);
+	image_gate::InstallAll(list, count, context, Info.id, g_imageKnown);  // the off list is core-maps-off.txt
 }
 
 auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext* command, void* userData) noexcept
@@ -116,7 +117,7 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		return ok ? D2RL::ConsoleCommandResult::Handled : D2RL::ConsoleCommandResult::Failed;
 	}
 	char image[200];
-	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(g_context->exeBase)), D2RL::GetBuildVersion(g_context));
+	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(g_context->exeBase)), D2RL::GetBuildVersion(g_context), image_gate::Policy);
 	std::snprintf(line, sizeof(line), "%s %s | %s | mod %s | file %s", PluginName, PluginVersion, image,
 	              g_context->activeMod != nullptr ? g_context->activeMod : "?", g_selfPath);
 	command->plugin->WriteConsoleMessage(line);
@@ -127,9 +128,6 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 	size_t count = 0;
 	const parts::Part* list = Parts(&count);
 	parts::WriteStatus(list, count, command);
-	std::snprintf(line, sizeof(line), "pool now %s", EntityPoolState());
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
 	size_t counterCount = 0;
 	const CountersFn* counters = Counters(&counterCount);
 	for (size_t i = 0; i < counterCount; ++i) {
@@ -157,15 +155,16 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		std::snprintf(g_selfPath, sizeof(g_selfPath), "%ls", D2RL::GetPluginPath(context));
 	}
 	char image[200];
-	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context));
+	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s, file %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?",
 	           image, g_selfPath);
 	off_switch::Read(context->pluginConfigPath);
 	if (off_switch::Words()[0] != '\0') {
-		plog::Info("%s-off.txt leaves out: %s", PluginName, off_switch::Words());
+		plog::Info("core-maps-off.txt leaves out: %s", off_switch::Words());
 	}
 	propids::Init(context);
-	g_imageKnown = d2r::Bind(context->exeBase);
+	g_imageKnown = image_gate::Bind(context->exeBase);
+	RegisterAltarPage(context);  // not a part: the page keeps its items when the altar part is off (#2667)
 	InstallParts(context);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,
 	                                       "PD2 Resurrected Core Events: every part and its counters; `life <percent> <class>` sets a ported boss's life, `life <percent> unit <id>` a monster's in the player's level, `kill <class>` or `kill unit <id>` kills one through the death path, `corrupt` / `desecrate` roll the held item, `event <word>` forces the next map's event (test aids; docs/console-commands.md).");

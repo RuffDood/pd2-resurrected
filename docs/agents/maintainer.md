@@ -12,8 +12,9 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 ## Worktrees and local tools
 
 - Remove a worktree only with toolkit `tools/worktree_remove.ps1`
-  (`git worktree remove` / `rm -r` follow the `pd2-data` junction and delete it).
-- No `generated/` folder in a worktree; `pd2-data` is the only junction.
+  (`git worktree remove` / `rm -r` follow a junction; a `pd2-data` junction from before #2858 empties the shared extract).
+- No `generated/` folder and no junction in a worktree: tools find the PD2 extract from the stamp (#2858). The shared extract is
+  write-once and delete-protected; see [game-slots.md](game-slots.md) to remove an old one on purpose.
 - Shared local builds and extracts: [local-tools.md](local-tools.md).
 - Release, PD2 import, runners: [../process/maintainer-release.md](../process/maintainer-release.md).
 
@@ -21,7 +22,12 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 - Ghidra per toolkit `knowledge/engine-re.md`; capstone only for quick byte checks.
 - D2R: `C:\ghidra-work\project\D2R.gpr`. PD2: `C:\ghidra-work\pd2-project\PD2.gpr`
-  (`ProjectDiablo.dll`, 1.13c `D2Game/D2Client/D2Common.dll`).
+  (1.13c `D2Game/D2Client/D2Common.dll` and two `ProjectDiablo.dll` builds).
+- For current PD2 research, `-Project PD2` defaults to `ProjectDiablo.dll`, whose SHA-256 matches
+  [`pd2-baseline.json`](../../pd2-baseline.json) (`e7eec256…`).
+- For historical `ProjectDiablo.dll` addresses labeled `PD2.gpr`, use
+  `-Project PD2 -Program ProjectDiablo-legacy-2ff6c327.dll`. It retains the original analysis
+  (`2ff6c327…`). The offsets between builds vary by address ([#1984](https://github.com/synpoox/pd2-resurrected/issues/1984)).
 - Query: toolkit `tools/ghidra_query.ps1 <Script.java> [-Project PD2 -Program D2Game.dll] <args>`.
 
 ## Game checks
@@ -34,7 +40,12 @@ grep it for the one command needed and read only those lines.
 
 Fixed rules:
 - Slots: Slot2-5 only. Name the slot every time; never `lock any`.
-- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `cheat goto`; prefer console over clicks.
+- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `goto <level>`
+  (no `cheat` prefix on loader 1.4; toolkit `knowledge/cheat-commands.md`); prefer console over clicks.
+- Scope: start, warp, one console proof of the claim. No walking to, fighting or killing a boss unless that is the claim.
+  A map check proves only: it opens from its item, its properties, the player's entry spot, the boss's spot.
+- Before queuing one, look for an earlier result: merged PRs, and the issue, its parent, sibling and gate issues.
+  Drop a check (or issue) that is already proven or moot. A lane posts its result table on the issue it proves.
 - Stop only after 5 minutes with no progress; then unlock and open a `ready-for-human` issue with the steps left.
 - Tooltips and monster name plates are the owner's.
 - Report in words. Never commit, push or upload a screenshot, to any branch.
@@ -51,3 +62,20 @@ Fixed rules:
 - Lanes message main with the PR URL as soon as the PR opens; the reviewer starts then, not at the lane's report.
 - Scratch scripts are named `l<issue>_*`; never run another lane's script.
 - Lane reports: PR URL, CI state, one line per check result. No logs, diffs or file dumps.
+- Agents finish their own CI waits before reporting, and every wait has a timeout. Stop any agent, watcher or
+  background shell as soon as its result is no longer needed (done, superseded or cut).
+
+## Build pipelines and caches
+
+Learned twice: [pd2-merge-speed.md](../research/process/pd2-merge-speed.md) (#803), then again in the 2.5D maps
+build (#2353). Read it before designing or briefing build, cache or install work.
+
+- Measure first (process CPU and IO, `cProfile`) before naming a cause or a fix.
+- A cache key covers only the code and inputs the step runs, not whole modules
+  ([#2505](https://github.com/synpoox/pd2-resurrected/issues/2505)). While a build runs, defer every edit to a file a
+  key covers (`pd2_25d_*.py` and what `code_of` reaches): one edit redoes every finished map.
+- Build a shared output once and point consumers at it: the shared 2.5D cache and the `installed/<key>` tree
+  (#2489, #2521), never per-lane caches or copies.
+- A prewarm calls the install's own path with the same tables and export; prove 100% cache hits on one DS1 before
+  running it wide.
+- Never hand-assemble an install tree for a slot or check (AGENTS.md's `install.ps1 -Data .`).

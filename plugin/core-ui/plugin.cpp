@@ -3,7 +3,7 @@
 // (ADR 0004, #1180). On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
 // Parts, by their word for the log, the status command and core-ui-off.txt (<game>\mods\<mod>\d2rloader\config\core-ui-off.txt):
-//   pictures  HD pictures of PD2's 4-character item codes (#310, #298), and `cheat spawn` of them (#323)
+//   (pictures: retired on loader 1.4, which keeps 4-character item codes in items.json keys and `cheat spawn` itself)
 //   split     PD2's stack split: Ctrl+left-click with a stack held puts one item down (#316)
 //   padbinds  pad chords on an item: LB + RB + A sends a whole stack to the Cube (#1472)
 //   quantity  PD2's Show Item Quantity: each stack in an open grid shows its quantity on its picture (#359)
@@ -25,10 +25,13 @@
 #include "descdam_lines.h"
 #include "inventory_lock.h"
 #include "pd2_engine.h"
-#include "item_pictures.h"
+#include "require_entries.h"
 #include "item_quantity.h"
+#include "legacy_cel_cache.h"
+#include "legacy_point_buttons.h"
 #include "level_automap.h"
 #include "level_palette.h"
+#include "image_gate.h"
 #include "log.h"
 #include "pad_binds.h"
 #include "hotkeys.h"
@@ -48,7 +51,7 @@
 #define MODKIT_PLUGIN_NAME "core-ui"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.3.2"
+#define MODKIT_PLUGIN_VERSION "0.4.0"
 #endif
 
 namespace {
@@ -59,10 +62,9 @@ constexpr const char* PluginVersion = MODKIT_PLUGIN_VERSION;
 const D2RL::PluginContext* g_context = nullptr;
 char g_selfPath[520] = "?";
 
-// pictures, quantity and palette are native hooks (the SDK cannot place or draw them on D2RLoader 1.3.1, #359): they need
+// quantity and palette are native hooks (the SDK cannot place or draw them on D2RLoader 1.3.1, #359): they need
 // the known image. split is SDK only (no RVA), so it runs on any game image.
 parts::Part g_parts[] = {
-	{"pictures", true, item_pictures::Install},
 	{"split", false, stack_split::Install},
 	{"padbinds", false, pad_binds::Install},
 	{"hotkeys", false, hotkeys::Install},
@@ -77,6 +79,8 @@ parts::Part g_parts[] = {
 	{"menunames", true, menu_names::Install},
 	{"descdam", true, descdam_lines::Install, nullptr, descdam_lines::Uses},
 	{"automap", true, level_automap::Install},
+	{"legacy-points", true, legacy_point_buttons::Install},
+	{"legacy-cel-cleanup", true, legacy_cel_cache::Install},
 };
 
 constexpr D2RL::PluginInfo Info {
@@ -113,7 +117,7 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		return ok ? D2RL::ConsoleCommandResult::Handled : D2RL::ConsoleCommandResult::Failed;
 	}
 	char image[200];
-	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(g_context->exeBase)), D2RL::GetBuildVersion(g_context));
+	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(g_context->exeBase)), D2RL::GetBuildVersion(g_context), image_gate::Policy);
 	std::snprintf(line, sizeof(line), "%s %s | %s | mod %s | file %s", PluginName, PluginVersion, image,
 	              g_context->activeMod != nullptr ? g_context->activeMod : "?", g_selfPath);
 	command->plugin->WriteConsoleMessage(line);
@@ -172,14 +176,14 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		std::snprintf(g_selfPath, sizeof(g_selfPath), "%ls", D2RL::GetPluginPath(context));
 	}
 	char image[200];
-	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context));
+	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)), D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s, file %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?",
 	           image, g_selfPath);
 	off_switch::Read(context->pluginConfigPath);
 	if (off_switch::Words()[0] != '\0') {
 		plog::Info("%s-off.txt leaves out: %s", PluginName, off_switch::Words());
 	}
-	parts::InstallAll(g_parts, std::size(g_parts), context, PluginName, d2r::Bind(context->exeBase));
+	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, image_gate::Bind(context->exeBase));
 	return context->RegisterConsoleCommand(PluginName, StatusCommand, "PD2 Resurrected Core UI: its parts and counters.");
 }
 

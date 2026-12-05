@@ -45,12 +45,78 @@ constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit) noexcept ->
 	return t.added > 0 && t.left == 0;
 }
 
-// D2RCore's own limit (#2656). Its count getter and its add, the two calls behind the deposit's thunk slots, compare the
-// slot's count with one dword of D2RCore's data, its set_materials_limit as D2RCore resolved it (D2RCore 0x6ab37824, 0x3a0f20:
-// `mov ecx,[rip+X] / xor edx,edx / cmp [rax+0x9c],ecx`; 0x8262db: `mov edx,[rip+X] / mov ecx,[rax+0x9c] / cmp ecx,edx / jae`).
-// The plugin reads that dword, so its fit check and D2RCore's add use one limit. -1 in a pattern is any byte.
-inline constexpr int16_t CoreCountLimit[] = {0x8b, 0x0d, -1, -1, -1, -1, 0x31, 0xd2, 0x39, 0x88, 0x9c, 0x00, 0x00, 0x00};
-inline constexpr int16_t CoreAddLimit[] = {0x8b, 0x15, -1, -1, -1, -1, 0x8b, 0x88, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xd1, 0x73};
+// The byte the count relay gives D2R's fixed `cmp al,0x63; jb accept`: 0 takes the deposit, 255 refuses it
+constexpr auto CountAnswer(uint8_t count, int32_t quantity, int32_t limit) noexcept -> uint8_t {
+	return Takes(count, quantity, limit) ? 0 : 255;
+}
+
+// The bytes that send `size` stock bytes at `site` (ending in or holding a `0f 8x rel32` at `jccAt`) through a relay:
+// `call relay` (E8), the same jcc to the same target, then NOPs. False when either rel32 does not reach, the jcc is not a
+// `0f 8x`, or the patch does not fit. The relay redoes the stock instructions the call replaced (#2694).
+constexpr auto RelayPatch(uint64_t site, uint64_t relay, const uint8_t* stock, size_t jccAt, size_t size, uint8_t* out) noexcept -> bool {
+	if (size < 11 || jccAt + 6 > size || stock[jccAt] != 0x0f || (stock[jccAt + 1] & 0xf0) != 0x80) {
+		return false;
+	}
+	const int32_t old = static_cast<int32_t>(stock[jccAt + 2] | stock[jccAt + 3] << 8 | stock[jccAt + 4] << 16 |
+	                                         static_cast<uint32_t>(stock[jccAt + 5]) << 24);
+	const int64_t target = static_cast<int64_t>(site + jccAt + 6) + old;
+	const int64_t toRelay = static_cast<int64_t>(relay) - static_cast<int64_t>(site + 5);
+	const int64_t toTarget = target - static_cast<int64_t>(site + 11);
+	if (toRelay != static_cast<int32_t>(toRelay) || toTarget != static_cast<int32_t>(toTarget)) {
+		return false;
+	}
+	const auto put = [out](size_t at, int64_t v) {
+		for (size_t i = 0; i < 4; ++i) {
+			out[at + i] = static_cast<uint8_t>(static_cast<uint64_t>(v) >> (8 * i));
+		}
+	};
+	out[0] = 0xe8;
+	put(1, toRelay);
+	out[5] = 0x0f;
+	out[6] = stock[jccAt + 1];
+	put(7, toTarget);
+	for (size_t i = 11; i < size; ++i) {
+		out[i] = 0x90;
+	}
+	return true;
+}
+
+// The relay stubs the patched sites call (#2694); `target` is the C++ relay. The patched site's [rsp+0x68] is the stub's
+// [rsp+0xb8] after the pushed return address and `sub rsp,0x48`. Each stub is at most StubSize bytes.
+// Count: (rax, rdi, rbx, rbp, r15) -> relay; then `mov rcx,[caller rsp+0x68]; cmp al,0x63`, the instructions it replaced.
+inline constexpr uint8_t CountStubHead[] = {0x48, 0x83, 0xec, 0x48, 0x4c, 0x89, 0x7c, 0x24, 0x20, 0x48, 0x89, 0xc1,
+                                            0x48, 0x89, 0xfa, 0x49, 0x89, 0xd8, 0x49, 0x89, 0xe9, 0x48, 0xb8};
+inline constexpr uint8_t CountStubTail[] = {0xff, 0xd0, 0x48, 0x8b, 0x8c, 0x24, 0xb8, 0x00, 0x00, 0x00, 0x48, 0x83, 0xc4, 0x48, 0x3c, 0x63, 0xc3};
+// Add: (rax, rdi, r15, rbx, rbp) -> relay; then `mov r15,rax; test rax,rax`.
+inline constexpr uint8_t AddStubHead[] = {0x48, 0x83, 0xec, 0x48, 0x48, 0x89, 0x6c, 0x24, 0x20, 0x48, 0x89, 0xc1,
+                                          0x48, 0x89, 0xfa, 0x4d, 0x89, 0xf8, 0x49, 0x89, 0xd9, 0x48, 0xb8};
+inline constexpr uint8_t AddStubTail[] = {0xff, 0xd0, 0x48, 0x83, 0xc4, 0x48, 0x49, 0x89, 0xc7, 0x48, 0x85, 0xc0, 0xc3};
+inline constexpr size_t StubSize = 0x40;
+
+// Writes head, the 8-byte `mov rax,imm64` operand `target`, then tail; returns the bytes written
+template <size_t H, size_t T>
+constexpr auto WriteStub(uint8_t* out, const uint8_t (&head)[H], uint64_t target, const uint8_t (&tail)[T]) noexcept -> size_t {
+	static_assert(H + 8 + T <= StubSize);
+	for (size_t i = 0; i < H; ++i) {
+		out[i] = head[i];
+	}
+	for (size_t i = 0; i < 8; ++i) {
+		out[H + i] = static_cast<uint8_t>(target >> (8 * i));
+	}
+	for (size_t i = 0; i < T; ++i) {
+		out[H + 8 + i] = tail[i];
+	}
+	return H + 8 + T;
+}
+
+// D2RCore's own limit (#2656). Its count getter and its add, the two functions behind the deposit's thunks, compare the
+// slot's count with one dword of D2RCore's data, its set_materials_limit as D2RCore resolved it, read through a dword getter
+// (loader 1.4.0, D2RCore 0x6b0f6e5b: #109 0x47b200 `lea rcx,[rip+X] / xor ebx,ebx / xor edx,edx / call / cmp [rdi+0x9c],eax`;
+// IncrementAdvancedStashItemQuantity 0xa19132 `lea rcx,[rip+X] / xor edx,edx / call / mov ecx,[rdi+0x9c] / cmp ecx,eax / jae`).
+// The plugin reads that dword, so its fit check and D2RCore's add use one limit. The patterns start after the lea's REX
+// byte, so its disp32 is at bytes 2-5 as RipTarget reads it. -1 in a pattern is any byte.
+inline constexpr int16_t CoreCountLimit[] = {0x8d, 0x0d, -1, -1, -1, -1, 0x31, 0xdb, 0x31, 0xd2, 0xe8, -1, -1, -1, -1, 0x39, 0x87, 0x9c, 0x00, 0x00, 0x00};
+inline constexpr int16_t CoreAddLimit[] = {0x8d, 0x0d, -1, -1, -1, -1, 0x31, 0xd2, 0xe8, -1, -1, -1, -1, 0x8b, 0x8f, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xc1, 0x73};
 
 // The address of the rip-relative dword that `pattern` loads (its bytes 2-5), in `code` loaded at `at`; 0 when it is absent
 template <size_t N>

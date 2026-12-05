@@ -4,6 +4,7 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 
 ## Fixed top-level files
 
+- [loader-1.4.md](loader-1.4.md) — players: D2RLoader 1.4.x support, one-way saves, changed companions, multiplayer
 - [deviations.md](deviations.md) — every place the port differs from PD2 (CI gate input)
 - [roadmap.md](roadmap.md) — alpha roadmap, one row per issue with its merged PR
 - [adr/](adr/) — architecture decision records (0001-0007; 0002 and 0005 are superseded)
@@ -11,7 +12,7 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 - [controller.md](controller.md) — every controller control the mod ships, with source and status
 - [console-commands.md](console-commands.md) — console commands the plugins add
 - [testing/TESTING.md](testing/TESTING.md) — regression checks
-- [release-notes/](release-notes/) — player release notes, 0.2.1 to 0.3.2
+- [release-notes/](release-notes/) — player release notes, 0.2.1 to 0.4.0
 
 ## Player guides
 
@@ -134,6 +135,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 
 ## Research: PD2 server rules and unported rows
 
+- [research/pd2/countess-extra-drop.md](research/pd2/countess-extra-drop.md) — The Countess extra drop PD2 never wired
 - [research/pd2/remaining-unported-rows.md](research/pd2/remaining-unported-rows.md) — The remaining unported rows
 - [research/pd2/w37-server-rules.md](research/pd2/w37-server-rules.md) — PD2's unidentified server rules (W37)
 
@@ -151,6 +153,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 ## Research: process and tooling
 
 - [research/process/pd2-merge-speed.md](research/process/pd2-merge-speed.md) — pd2_merge speed (#803)
+- [research/architecture/assessment-2026-12/](research/architecture/assessment-2026-12/README.md) — repository structure assessment, refreshed 2026-12-05, and the open owner decisions (#2856)
 
 ## Research: multiplayer
 

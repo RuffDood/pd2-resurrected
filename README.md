@@ -4,9 +4,9 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 [Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
 
-**Status: alpha 0.3.2** · Single-player and TCP/IP co-op (beta) playable
+**Status: alpha 0.4.0** Â· Single-player and TCP/IP co-op (beta) playable
 
-[Install](#install) · [Roadmap](#roadmap) · [Upcoming content](#upcoming-content) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
+[Install](#install) Â· [Roadmap](#roadmap) Â· [Upcoming content](#upcoming-content) Â· [Changelog](CHANGELOG.md) Â· [Known differences](docs/deviations.md)
 
 **Alpha notice:** Back up characters before updating; save compatibility is not guaranteed. TCP/IP co-op is in beta; bugs and incomplete functionality may remain.
 
@@ -14,7 +14,8 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 - Windows and Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the Warlock. One
   release runs on both: D2RLoader runs its own 3.3 engine image with the installed game's data.
-- [D2RLoader](https://d2rloader.net/) 1.3.1-beta.
+- [D2RLoader](https://d2rloader.net/) 1.4.x, prereleases included (tested on 1.4.0-beta); 1.3.1 is not supported.
+  Update the loader yourself before updating the mod, and read [docs/loader-1.4.md](docs/loader-1.4.md) first: saves are one-way.
 - Disk space: the mod takes about 24.5 GB, and a launcher install needs about 26 GB more free during the first install.
 
 Classic and Lord of Destruction characters use the mod's inventory layout with their native class and act rules.
@@ -53,9 +54,9 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 - All seven original PD2 classes and the adapted Warlock.
 - PD2 items, runewords, crafting and corruption.
-- Tier I–III maps, map events and invaders.
+- Tier Iâ€“III maps, map events and invaders.
 - Uber Tristram, Diablo Clone, Rathma and Mendeln, and Lucion with Desecration (testing and polish remain).
-- 10×8 inventory, charm rows, 4×4 Cube and dedicated stash tabs.
+- 10Ã—8 inventory, charm rows, 4Ã—4 Cube and dedicated stash tabs.
 - Seven loot filters and controller improvements.
 - TCP/IP co-op (beta).
 
@@ -83,7 +84,7 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 No fixed release dates have been announced. Features can progress in parallel and plans may change as testing progresses.
 
-[Technical roadmap](docs/roadmap.md) · [Detailed differences from PD2](docs/deviations.md)
+[Technical roadmap](docs/roadmap.md) Â· [Detailed differences from PD2](docs/deviations.md)
 
 ## Loot Filters
 
@@ -113,7 +114,6 @@ These PD2 features are left out on purpose. Every deviation from PD2, cut or not
 - PvP: the PvP maps, the BR Arena and every PvP rule, including the arenas' life regen cap.
 - Corrupted zones: D2R's Terror Zones stand in.
 - PD2's Uber Ancients: D2R's own Uber Ancients stays.
-- Chat commands: `.kills`, `.deaths`, `.played`, `.age`, `.allstats`, `.accountstats` and `.noexp`.
 
 ## Bug reports
 

@@ -1,0 +1,42 @@
+#pragma once
+
+#include "player_persistence.h"
+#include "lan_identity.h"
+
+#include <cstddef>
+
+namespace d2r { struct Game; struct Unit; }
+namespace D2RL { struct ThreadService; }
+
+namespace pd2::playtime {
+
+struct CharacterTimes {
+	int64_t playedSeconds;
+	std::optional<int64_t> createdUnixSeconds;
+};
+
+auto ReadCharacterTimes(persistence::CharacterKey key) noexcept -> std::optional<CharacterTimes>;
+void FormatPlayed(int64_t seconds, char* text, size_t capacity) noexcept;
+void FormatAge(std::optional<int64_t> created, char* text, size_t capacity) noexcept;
+using RunReads = void (*)(const D2RL::PluginContext*) noexcept;
+auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads, RunReads read) noexcept -> bool;
+void Stop() noexcept;
+void GameLeft() noexcept;
+void LocalReady(uint32_t unitId) noexcept;
+auto IsReplicaSession() noexcept -> bool;
+auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool;
+void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;
+struct ReplicaCharacter {
+	persistence::HomeIdentity identity;
+	char name[16];
+	persistence::ProgressMode mode;
+};
+auto ReadReplicaCharacter() noexcept -> ReplicaCharacter;
+auto ReadAccountStats(persistence::ProgressMode mode, persistence::CharacterKey key) noexcept
+    -> std::optional<persistence::AccountTotals>;
+auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes>;
+void RememberLocal(d2r::Game* game, d2r::Unit* unit, const persistence::HomeIdentity& identity,
+                   int64_t fileCreatedUnixSeconds, persistence::ProgressMode mode) noexcept;
+auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, persistence::LanWrite& write) noexcept -> bool;
+
+}  // namespace pd2::playtime

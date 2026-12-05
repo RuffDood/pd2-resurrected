@@ -13,7 +13,7 @@
 // - critical and deadly strike (IR3, docs/research/items/ir3-combat-stats.md): PD2's roll and multipliers in place of
 //   D2R's, in WeaponDamage's roll block (a byte patch calling WeaponStrike) and D2R's missile roll.
 // - op bases, life steal cap and crushing blow (IR3): equipped_eth / missing_hp kept as base stats from the stat
-//   callback, lifedrain_percentcap on D2R's add-life, PD2's blow in CrushingBlowApply's jump slot, and its roll on
+//   callback, lifedrain_percentcap on D2R's add-life, PD2's blow amount in the loader's crushing blow event, and its roll on
 //   HitEvents' event 5/6 calls, where PD2's open wounds and deep wounds (event 15) run too.
 // - dual wield attack rate (#1867): a player's two weapons attack at the faster one's rate, in D2R's unit rate setter.
 #include "item/shared.h"
@@ -67,12 +67,7 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	const bool lifeCap = context->InstallInlineHook(AddLife, AddLifeEntry, sizeof(AddLifeEntry),
 	                                                CappedAddLife, &g_addLifeOriginal);
 	rule(lifeCap, "life steal cap");
-	// The slot holds whatever the image or D2RCore put there; PD2's blow replaces it whole, so it is not kept
-	const uint64_t blowSlot = *reinterpret_cast<const uint64_t*>(d2r::imageBase + CrushingBlowApplySlot);
-	using BlowFn = int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept;
-	const bool blow = blowSlot != 0 && context->PatchWriteU64(CrushingBlowApplySlot, &blowSlot, sizeof(blowSlot),
-	                                                          reinterpret_cast<uint64_t>(static_cast<BlowFn>(CrushingBlow)));
-	rule(blow, "crushing blow", " FAILED (slot write)");
+	rule(InstallCrushingBlowListener(context), "crushing blow row", " FAILED (combat service)");
 	const bool curses = context->InstallInlineHook(ApplyCurse, ApplyCurseEntry, sizeof(ApplyCurseEntry), CurseApply,
 	                                               &g_applyCurseOriginal);
 	rule(curses, "curses");
@@ -109,12 +104,16 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	// none (core-events' hooks identify all), both with keep 1, so the book stays after its use
 	const bool unlimited = PatchUnlimitedBooks(context);
 	rule(unlimited, "unlimited books", " FAILED (entries not empty, or no mutation service)");
-	const bool charms = InstallCharmRows(context);
-	rule(charms, "charm rows", " FAILED (signature or bytes differ)");
+	char charmWhy[96] = "";
+	const bool charms = InstallCharmRows(context, charmWhy, sizeof(charmWhy));
+	char charmFail[160];  // the fixed text plus charmWhy
+	std::snprintf(charmFail, sizeof(charmFail), " FAILED: charms work in every inventory row (%s)", charmWhy);
+	rule(charms, "charm rows", charmFail);
 	const bool telekinesis = PatchTelekinesisArrows(context);
 	rule(telekinesis, "telekinesis no arrows", " FAILED (signature or bytes differ)");
 	const bool shrinePotions = PatchShrinePotions(context);
 	rule(shrinePotions, "shrine potions", " FAILED (signature or bytes differ)");
+	rule(PatchCraftedLevelReq(context), "crafted level requirement", " FAILED: D2R's +10 +3 per affix stays (signature, thunk or relay)");
 	const bool curseLength = PatchCurseLength(context);
 	rule(curseLength, "curse length", " FAILED (signature, bytes or states.txt)");
 	const bool halfFreeze = PatchHalfFreeze(context);
@@ -162,9 +161,7 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	    ItemMakerEntry, sizeof(ItemMakerEntry), MapItemMaker, &g_itemMakerOriginal);
 	rule(noMagicMaps, noMagicMaps ? "no magic maps (hooked when tables load)" : "no magic maps", " FAILED (no table listener)");
 	rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");
-	const bool goldPickup = InstallGoldPickup(context);
-	rule(goldPickup, "gold pickup range", " FAILED (signature or bytes differ)");
-	rule(InstallGemLists(context), "gem list free", " FAILED (signature or bytes differ)");
+	// No gem list free (#2279) on loader 1.4: its InventoryRemove tail frees a gem or rune's magic lists itself (#2689).
 	g_itemTotal = total;
 	return installed;
 }
@@ -178,9 +175,9 @@ auto ItemRuleCounters(char* out, size_t size) noexcept -> void {
 	              "ormus rolls %u, strike rolls %u, crits %u, "
 	              "deadly strikes %u, equipped_eth changes %u, life steal cap checks %u (blocked %u), crushing blow rolls %u, "
 	              "crushing blows %u, curses %u, resisted %u, gated %u, skill on equip changes %u, ticks %u, phasing %u, "
-	              "charges replenished %u, map stacks refused %u, magic maps refused %u, gold picked up near %u, gem lists freed %u",
+	              "charges replenished %u, map stacks refused %u, magic maps refused %u",
 	              g_rolls.load(), g_strikeRolls.load(), g_crits.load(), g_deadlyStrikes.load(), g_ethReads.load(),
 	              g_capChecks.load(), g_capBlocks.load(), g_blowRolls.load(), g_blows.load(),
 	              g_curses.load(), g_curseResisted.load(), g_curseGate.load(), g_equipCallbacks.load(), g_equipTicks.load(), g_phasing.load(),
-	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMagicRefused.load(), GoldPickupCount(), g_gemListsFreed.load());
+	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMagicRefused.load());
 }
