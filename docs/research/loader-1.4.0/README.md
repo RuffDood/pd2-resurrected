@@ -1,5 +1,10 @@
 # D2RLoader 1.4.0-beta compatibility audit: handoff
 
+## Current scope (2026-12-03)
+
+The game build is the same as on loader 1.3.1 and the fixed RVAs are identical, so the migration keeps the old fixed RVAs ([#2703](https://github.com/synpoox/pd2-resurrected/pull/2703)): the image gate sets imageBase once it accepts the pinned image plus any loader 1.4.x. Dropped: the gate, decision 21, converting addresses to signatures (that is #1080, separate), the engine-uses checker and per-part game checks. A port is proven by the console log showing every part installed with no fault. The parts still off and their issues are listed in [#2689](https://github.com/synpoox/pd2-resurrected/issues/2689); the epic is [#2680](https://github.com/synpoox/pd2-resurrected/issues/2680). The documents below that describe the dropped plan are kept as a record.
+
+
 Audit only: no production fixes, no merges, no releases. Started 2026-12-02. Branch `research/loader-1.4.0-audit`
 (same branch name in d2r-tools and d2rAI-toolkit worktrees). Lanes write only their own files; the orchestrator commits.
 
@@ -73,3 +78,4 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 - 2026-12-02: owner approved the trust line for Slot5 (decisions 3, 13), the image-check rule (22) and upstream posting (12). Posted: comments on upstream #16 and #20, new upstream issues #22 and #23. Held until a run with the engine parts on: the #14 comment and UR-6.
 - 2026-12-02: owner approved the defaults of all remaining open decisions. This folder is folded into the development branch; the one-file evidence branches in d2r-tools (docs/reverse-engineering/loader-1.4.0) and d2rAI-toolkit (knowledge/loader-1.4.0.md) are pushed as research/loader-1.4.0-audit. Next step: the pre-gate session, [handoff-pregate.md](handoff-pregate.md).
 - 2026-12-02: pre-gate done (#2666, every child closed). The issue tree for the whole migration exists: epic #2673, gate #2674 (M-PD-20 #2677), cutover #2675, after release #2676. Slot3 is a second 1.4.0 slot. Next step: the gate session, [handoff-gate.md](handoff-gate.md).
+- 2026-12-02: owner directive: adoption of 1.4.0-beta at ABI 5 is approved; implementation-first. Decision 21 and the standalone gate are superseded; G-1 to G-8 are acceptance criteria. PRs go to `migration/loader-1.4.0`. Current brief: [handoff-migration.md](handoff-migration.md); [handoff-gate.md](handoff-gate.md) is superseded.
