@@ -48,13 +48,16 @@ SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
 SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
+ATLAS_PAD = 4                    # MXL walls_sprite.PAD: classic px of gutter each atlas tile owns on every side
 FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
 FMT_BC1 = 0x3A                   # 58: sRGB DXT1, as D2R's own *_alb$rgb env textures (#2507)
 KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 # #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
 # `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
 TEX_MAX_SIDE = 8192
-PADDED_FLOOR_MAPS = {"frozenriver1", "ruinedcistern"}  # #2840: verified layouts
+# #2841: classic px inside the mesh diamond that pad_floor_edges may fill: the upscaler's alpha ends up to 1.25 px
+# short of it and the classic staircase up to 2 px
+RIM_DEPTH = 3
 
 
 class StageError(SystemExit):
@@ -286,7 +289,7 @@ def no_key_specular(out_data: Path, d2r: Path, scene: Path) -> str:
 
 def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
     """With --albedo: every atlas this build made (`export`: its 1x tables) has a picture and the same table in `albedo`,
-    and its texture is BC1 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
+    and its texture is BC1 at the picture's size with SET_MIPS + log2(scale) mips (a floor's: floor_mips). -> {"atlases", "scale", "problems"}."""
     from PIL import Image
     problems, scales = [], set()
     tables = sorted(Path(export).glob("*_atlas.json"))
@@ -313,12 +316,21 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
         for t in bands or [tex]:
             head = t.read_bytes()[:16]
             v, tw, th = struct.unpack_from("<3I", head, 4)
-            mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
+            mips = (v >> 24) & 0xFF
+            want = floor_mips(scale) if name.endswith("_floor") else SET_MIPS + scale.bit_length() - 1
             wh = (w, min(h, TEX_MAX_SIDE)) if bands else (w, h)
             if head[:4] != b"<DE(" or v & 0xFF != FMT_BC1 or (tw, th) != wh or mips != want:
                 problems.append(f"atlas {name}: texture {t.name} is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
                                 f"want {FMT_BC1} (BC1), {wh[0]} x {wh[1]}, {want} mips")
     return {"atlases": len(tables), "scale": sorted(scales), "problems": problems}
+
+
+def floor_mips(scale: int) -> int:
+    """#2841: the mips a floor atlas keeps. Each tile owns ATLAS_PAD * scale texels of gutter; at mip k a bilinear tap at
+    its tip reaches up to 2^(k+1) texels past it, so a coarser mip would mix two tiles (4 at 4x: mips 0-3). The game's
+    ortho camera is 53.03 world units high at any resolution, with no player zoom (MXL hdkit/view/camera.py): 1.5 screen px
+    per classic px at 900 px high, so 4x floors sample LOD log2(2400 / height): 1.2 at 1080, 1.7 at 720, 3 only at 300."""
+    return (ATLAS_PAD * scale).bit_length() - 1
 
 
 def bc1_blocks(bc3: bytes) -> bytes:
@@ -357,9 +369,9 @@ def bc1_blocks(bc3: bytes) -> bytes:
     return out.tobytes()
 
 
-def to_bc1(path: Path):
+def to_bc1(path: Path, floor: bool = False):
     """A BC3 .texture (MXL d2r_texture's layout: header, a (size, offset) pair per mip, the mips largest first) rewritten
-    as BC1 (format 58), every mip kept; a BC1 one is left as it is."""
+    as BC1 (format 58), every mip kept, a floor atlas's only up to floor_mips (#2841); a BC1 one is left as it is."""
     d = Path(path).read_bytes()
     v, w, h = struct.unpack_from("<3I", d, 4)
     if v & 0xFF == FMT_BC1:
@@ -371,13 +383,19 @@ def to_bc1(path: Path):
     for i in range(n):
         size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
         mips.append(bc1_blocks(d[0x28 + 8 * i + off:0x28 + 8 * i + off + size]))
+    if floor:   # write_texture made SET_MIPS + log2(scale) of them
+        mips = mips[:floor_mips(1 << (n - SET_MIPS))]
+    n = len(mips)
     table, pos = b"", 0
     for i, m in enumerate(mips):
         table += struct.pack("<II", len(m), 0x24 + 8 * n + pos - (0x28 + 8 * i))
         pos += len(m)
     if os.path.lexists(path):
         os.unlink(path)   # never write through a link
-    Path(path).write_bytes(d[:4] + struct.pack("<I", (v & ~0xFF) | FMT_BC1) + d[8:0x24] + table + b"".join(mips))
+    head = bytearray(d[:0x24])
+    struct.pack_into("<I", head, 4, (v & 0xFFFF00) | n << 24 | FMT_BC1)
+    struct.pack_into("<I", head, 0x1C, n)   # MXL d2r_texture.write_texture: the mip count again
+    Path(path).write_bytes(bytes(head) + table + b"".join(mips))
 
 
 def oversized(out_data: Path) -> list:
@@ -426,6 +444,12 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
         extend = (xs < first) | (xs > last) | (src_y != ys)[:, None]
         # Preserve any internal transparent features. A row wholly missing inside the tile also stays untouched.
         extend &= opaque.any(axis=1)[src_y, None]
+        # #2841: only the rim is filled. A cut that the classic art has deeper than RIM_DEPTH inside the mesh diamond
+        # (is_diamond accepts up to 7% of the mask missing) keeps its transparency.
+        cy, cx = (ys[:, None] + 0.5) / scale, (xs + 0.5) / scale
+        deep = (1 - abs(cx - 80) / 80 - abs(cy - 40) / 40) * 40 > RIM_DEPTH
+        cut = classic[y + cy.astype(int).clip(0, 78), x + cx.astype(int).clip(0, 159), 3] == 0
+        extend &= ~(deep & cut)
         target = px[top - gutter:top + height + gutter, left - gutter:left + width + gutter]
         target[extend, :3] = tile[src_y[:, None], xs.clip(first, last)][extend, :3]
         target[extend, 3] = 255
@@ -433,8 +457,8 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
 
 def split_write_floor(ss, original):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
-    texture per band, one model per chunk and band, its UVs in its band. Verified 4x floors also get sampling padding. The body
-    follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
+    texture per band, one model per chunk and band, its UVs in its band. Every upscaled floor also gets sampling padding (#2840, #2841).
+    The body follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
     import numpy as np
     from PIL import Image
     ws = ss.ws
@@ -445,9 +469,6 @@ def split_write_floor(ss, original):
             return original(out, h, floors, models, opts, ids)
         with Image.open(art) as im:
             split = max(im.size) > TEX_MAX_SIDE
-        pad_edges = h.stem in PADDED_FLOOR_MAPS
-        if not split and not pad_edges:
-            return original(out, h, floors, models, opts, ids)
         rgba, places, rects = ss.make_atlas({v.key: v.pixels for _x, _y, _n, v in floors}, h.palette)
         name = h.stem + "_floor"
         if opts.export:
@@ -457,9 +478,9 @@ def split_write_floor(ss, original):
                  "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
                 encoding="utf-8")
         px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
-        if pad_edges and scale == 4:
-            from maps_upscale import is_diamond
-            pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, is_diamond)
+        # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
+        # MXL's maps_upscale is imported only when a full-size tile needs the check.
+        pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
         H, W = rgba.shape[:2]
         if W * scale > TEX_MAX_SIDE:
             raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
@@ -733,7 +754,7 @@ def build(a) -> dict:
         shutil.copyfile(stage / LOD_ADD, out / LOD_ADD)
         if albedo:   # the 4x atlases (t/ walls, m/ floors) to BC1, top mip kept (#2507); the shared black_/flat_ maps stay
             for t in sorted((out_data / "hd/env/texture/pd2r25d/wallsprite").glob("*/*_alb.texture")):
-                to_bc1(t)
+                to_bc1(t, floor=t.parent.name == "m")
         tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)

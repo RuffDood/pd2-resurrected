@@ -352,6 +352,31 @@ class Bc1Tests(unittest.TestCase):
             size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
             self.assertEqual(d[0x28 + 8 * i + off:][:size], S.bc1_blocks(m))
 
+    def test_a_floor_atlas_keeps_only_the_mips_its_gutters_isolate(self):
+        """#2841: a 4x floor texture (SET_MIPS + 2 = 7 mips) keeps floor_mips(4) = 4, both mip counts rewritten."""
+        import numpy as np
+        mips = [self.bc3(np.full((8, 8, 4), 10 * i, np.uint8)) for i in range(S.SET_MIPS + 2)]
+        table, pos = b"", 0
+        for i, m in enumerate(mips):
+            table += struct.pack("<II", len(m), 0x24 + 8 * len(mips) + pos - (0x28 + 8 * i))
+            pos += len(m)
+        head = b"<DE(" + struct.pack("<8I", S.FMT_BC3 | 2 << 16 | len(mips) << 24, 8, 8, 1, 0, 0, len(mips), 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp) / "m" / "x_floor_alb.texture"
+            t.parent.mkdir()
+            t.write_bytes(head + table + b"".join(mips))
+            S.to_bc1(t, floor=True)
+            d = t.read_bytes()
+        n = S.floor_mips(4)
+        v, w, h, _one, _z0, _z1, again = struct.unpack_from("<7I", d, 4)
+        self.assertEqual((n, v & 0xFF, v >> 24, (v >> 16) & 0xFF, w, h, again), (4, S.FMT_BC1, n, 2, 8, 8, n))
+        end = 0
+        for i, m in enumerate(mips[:n]):
+            size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
+            self.assertEqual(d[0x28 + 8 * i + off:][:size], S.bc1_blocks(m))
+            end = 0x28 + 8 * i + off + size
+        self.assertEqual(end, len(d))
+
 
 class FloorPaddingTests(unittest.TestCase):
     def test_full_floor_fills_its_gutter_without_changing_interior_or_partial_tiles(self):
@@ -375,6 +400,140 @@ class FloorPaddingTests(unittest.TestCase):
         np.testing.assert_array_equal(tile[100, 320], (0, 0, 0, 0))
         np.testing.assert_array_equal(atlas[before[..., 3] == 255], before[before[..., 3] == 255])
         np.testing.assert_array_equal(atlas[:, 672:], before[:, 672:])
+
+    def test_every_map_covers_the_mesh_diamond(self):
+        """#2841: the upscaler's diamond alpha (inscribed in the 79-row sprite) stops short of the mesh's 80-row diamond;
+        any map's written floor texture is opaque wherever the mesh samples, one texel of bilinear reach included."""
+        import types
+        from unittest import mock
+        import numpy as np
+        from PIL import Image
+        scale, pad = 4, 4
+        places, rects = {0: (pad, pad)}, {0: (0, 0, 160, 79)}
+        H, W = 79 + 2 * pad, 160 + 2 * pad
+        yy, xx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale - pad
+        px = np.zeros((H * scale, W * scale, 4), np.uint8)
+        px[..., :3] = 90
+        px[..., 3] = 255 * (abs(xx - 80) / 81.5 + abs(yy - 39.5) / 40.25 <= 1)   # maps_upscale.diamond_alpha's shape
+        before, wrote = px.copy(), {}
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a.copy()
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=pad, FLAT_NRM="n", FLAT_ORM="o"), CHUNK=16,
+            FLOOR_ATLAS="data/m/%s_floor_alb.texture", CHUNK_MODEL="data/m/%s/rock_%d_%d.model",
+            albedo_file=lambda albedo, name: Path(albedo), make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects),
+            solid_edges=lambda rgba, steps: rgba, texture_pixels=lambda rgba, name, opts: (px, scale),
+            write_texture=write_texture,
+            chunk_mesh=lambda quads, r, uvs: (quads, uvs), chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
+        models = types.SimpleNamespace(write=lambda *a: None)
+        floors = [(0, 0, 0, types.SimpleNamespace(key=0, pixels=None))]
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(sys.modules, {"maps_upscale": types.SimpleNamespace(is_diamond=lambda t: True)}):
+            art = Path(tmp) / "jungle1_floor_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            S.split_write_floor(ss, lambda *a: ([], 0))(Path(tmp), types.SimpleNamespace(stem="jungle1", palette=None), floors,
+                                                         models, types.SimpleNamespace(albedo=str(art), export=None),
+                                                         iter(range(10)))
+        out = wrote["jungle1_floor_alb.texture"]
+        reach = 1 / scale   # one texel, in classic pixels
+        mesh = abs(xx - 80) / (80 + 2 * reach) + abs(yy - 40) / (40 + reach) <= 1
+        self.assertFalse((before[..., 3][mesh] == 255).all())   # the defect is in the fixture
+        self.assertTrue((out[..., 3][mesh] == 255).all())
+        inside = before[..., 3] == 255
+        np.testing.assert_array_equal(out[inside], before[inside])
+
+    def test_a_notch_that_passes_is_diamond_keeps_its_transparency(self):
+        """#2841 review: MXL's is_diamond accepts a mask with up to 7% missing; a cut deeper than the rim stays cut."""
+        import numpy as np
+
+        def diamond(h, w, scale, grow):   # maps_upscale.diamond_alpha > 127
+            yy, xx = np.mgrid[0:h * scale, 0:w * scale] + 0.5
+            return abs(xx - w * scale / 2) / (w * scale / 2 + grow * scale) + abs(yy - h * scale / 2) / (
+                h * scale / 2 + grow * scale / 2) <= 1
+
+        def is_diamond(t):                # maps_upscale.is_diamond
+            ideal, got = diamond(79, 160, 1, 2.0), t[..., 3] > 0
+            return (got & ideal).sum() / max((got | ideal).sum(), 1) > 0.93
+
+        pad, scale = 4, 4
+        classic = np.zeros((87, 168, 4), np.uint8)
+        tile = classic[pad:pad + 79, pad:pad + 160]
+        tile[diamond(79, 160, 1, 2.0)] = (60, 70, 80, 255)
+        tile[30:40, :35] = 0                                   # the review's notch
+        self.assertTrue(is_diamond(tile))
+        px = classic.repeat(scale, 0).repeat(scale, 1)         # a picture that kept the notch
+        px[pad * scale:(pad + 79) * scale, pad * scale:(pad + 160) * scale, 3] *= diamond(79, 160, 4, 1.5)
+        S.pad_floor_edges(px, classic, {0: (pad, pad)}, {0: (0, 0, 160, 79)}, scale, pad, is_diamond)
+        at = lambda x, y: px[int((pad + y) * scale), int((pad + x) * scale), 3]   # noqa: E731
+        self.assertEqual(at(30, 35), 0)       # inside the notch
+        self.assertEqual(at(80, 79.6), 255)   # the mesh's bottom tip, past the picture's diamond
+        self.assertEqual(at(159.8, 40), 255)  # the right tip
+
+    def test_a_contrasting_neighbour_stays_out_of_the_tips_through_mip_3(self):
+        """#2841 review: a white tile beside a black one, padded and box-filtered: its tips sample white through mip 3
+        (a mip-3 texel is 2 classic px, the pad 4). Coarser mips mix the pads, as before padding (then with black)."""
+        import numpy as np
+        pad, scale = 4, 4
+        places, rects = {"w": (pad, pad), "b": (160 + 3 * pad, pad)}, dict.fromkeys(("w", "b"), (0, 0, 160, 79))
+        H, W = 96, 2 * (160 + 2 * pad)   # rows to a multiple of 8, as real atlases (powers of two)
+        yy, xx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale - pad
+        px = np.zeros((H * scale, W * scale, 4), np.uint8)
+        for k, v in (("w", 255), ("b", 0)):
+            x = xx - (places[k][0] - pad)
+            inside = abs(x - 80) / 81.5 + abs(yy - 39.5) / 40.25 <= 1
+            px[inside] = (v, v, v, 255)
+        S.pad_floor_edges(px, px[::scale, ::scale], places, rects, scale, pad, lambda t: True)
+        mip = px.astype(float)
+        for level in range(1, 4):
+            mip = mip.reshape(mip.shape[0] // 2, 2, mip.shape[1] // 2, 2, 4).mean((1, 3))
+            s = scale / 2 ** level
+            for cx, cy in ((pad + 159.9, pad + 40), (pad + 80, pad + 79.9)):   # right and bottom tips of "w"
+                x, y = cx * s - 0.5, cy * s - 0.5
+                x0, y0 = int(np.floor(x)), int(np.floor(y))
+                fx, fy = x - x0, y - y0
+                got = ((1 - fx) * (1 - fy) * mip[y0, x0] + fx * (1 - fy) * mip[y0, x0 + 1]
+                       + (1 - fx) * fy * mip[y0 + 1, x0] + fx * fy * mip[y0 + 1, x0 + 1])
+                self.assertTrue((got == 255).all(), (level, cx, cy, got))
+
+    def test_a_contrasting_neighbour_stays_out_of_the_tips_at_every_emitted_mip(self):
+        """#2841 review: a white tile beside a black one, padded, box-filtered as MXL d2r_texture.mip_chain, encoded BC3
+        then BC1 as the stage ships it: bilinear taps at its tips read white at every mip floor_mips keeps, the last
+        included. Placed where the taps fall worst (tip 3 classic px past a 4-px boundary), one more mip reads grey."""
+        import numpy as np
+        from PIL import Image
+        pad, scale = 4, 4
+        places = {"w": (7, pad), "b": (7 + 160 + 2 * pad, pad)}
+        rects = dict.fromkeys(places, (0, 0, 160, 79))
+        H, W = 96, 352   # sides a multiple of 16: whole BC1 blocks down to mip 4
+        gy, gx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale
+        px = np.zeros((H * scale, W * scale, 4), np.uint8)
+        for k, v in (("w", 255), ("b", 0)):
+            inside = abs(gx - places[k][0] - 80) / 81.5 + abs(gy - places[k][1] - 39.5) / 40.25 <= 1
+            px[inside] = (v, v, v, 255)
+        S.pad_floor_edges(px, px[::scale, ::scale], places, rects, scale, pad, lambda t: True)
+        tips = ((7 + 159.9, pad + 40), (7 + 80, pad + 79.9))   # right and bottom tips of "w"
+        n = S.floor_mips(scale)
+        mip, got = px, {}
+        for level in range(n + 1):
+            if level:
+                f = mip.astype(np.float32).reshape(mip.shape[0] // 2, 2, mip.shape[1] // 2, 2, 4).mean((1, 3))
+                mip = np.clip(np.rint(f), 0, 255).astype(np.uint8)
+            size = mip.shape[1], mip.shape[0]
+            dec = np.array(Image.frombytes("RGBA", size, S.bc1_blocks(Bc1Tests.bc3(mip)), "bcn", 1)).astype(float)
+            s = scale / 2 ** level
+            for cx, cy in tips:
+                x, y = cx * s - 0.5, cy * s - 0.5
+                x0, y0 = int(np.floor(x)), int(np.floor(y))
+                fx, fy = x - x0, y - y0
+                got[level, cx] = ((1 - fx) * (1 - fy) * dec[y0, x0] + fx * (1 - fy) * dec[y0, x0 + 1]
+                                  + (1 - fx) * fy * dec[y0 + 1, x0] + fx * fy * dec[y0 + 1, x0 + 1])[:3].min()
+        for level in range(n):
+            for cx, _cy in tips:
+                self.assertEqual(got[level, cx], 255, (level, cx))
+        self.assertLess(got[n, tips[0][0]], 250)   # the first mip dropped would mix the black neighbour in
 
     def test_full_size_cutout_is_left_alone(self):
         import numpy as np
