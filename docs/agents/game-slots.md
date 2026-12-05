@@ -24,7 +24,7 @@ tools (`game_slots.py`, `game_ctl.py`, `game_checks.py`; its [`testing/README.md
 ## Game version (3.4 and 3.3)
 
 One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.4 runs its own engine image
-(`0x69a774a9`, 93847's code; loader 1.3.1's was `0x6ab3782c`) with the installed game's data, so every plugin signature and address is the same on both
+(`0x69a774a9` on the tested 1.4.0-beta, 93847's code; loader 1.3.1's was `0x6ab3782c`) with the installed game's data, so every plugin signature and address is the same on both
 (#1509). The tables and strings the mod ships replace the game's; of the files 3.4 changed, only `propertygroups.txt`
 (one new row) and the `ui-controller` and `vo` strings reach the game from 3.4.
 
@@ -37,7 +37,7 @@ One build of the mod runs on D2R 3.4 (build 95032) and 3.3 (93847): D2RLoader 1.
   its `install_dir` to that folder, and run `setup <N>` with `MODKIT_TESTING_CONFIG` pointing at the copy; run `setup`
   with the normal config to bring the slot back to 3.4.
 - Which version a slot runs: `Version` in `<slot>\.build.info`, or the loader log's `[BUILD] D2R version` line. Our
-  plugins log it too, with the image check: `core-rules: 0.2.0 loaded (mod PD2Resurrected, D2R 3.4.0, image 0x69a774a9
+  plugins log it too, with the image check: `core-rules: 0.3.2 loaded (mod PD2Resurrected, D2R 3.4.0, image 0x69a774a9
   (expects 0x69a774a9, match), ...)`. The loader's `mod build 93847` comes from the mod's dataversion, not the game: it is no mismatch on 3.4.
 
 ## Steps

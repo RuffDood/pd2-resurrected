@@ -733,7 +733,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 1: D2Game call `+0xd14a2` (to `0x74200`) -> PD2 `0x103999f0` | - | +0xd14a2: gold to and from the stash through PD2's copy (0x103999f0) with a 25,000,000 cap | ported | loader 1.4.0 `shared_stash_gold_per_tab` = 25,000,000 per shared tab (#2693; the core-rules patch is removed, the personal stash stays at 2,500,000; deviation: PD2 has one 25,000,000 cap for the whole stash, the loader caps each shared tab); withdraw keeps the inventory cap ([#2027](https://github.com/synpoox/pd2-resurrected/issues/2027)) | `0x34b310`, `0x133610`, `0x4ba580` |
+| 1: D2Game call `+0xd14a2` (to `0x74200`) -> PD2 `0x103999f0` | - | +0xd14a2: gold to and from the stash through PD2's copy (0x103999f0) with a 25,000,000 cap | ported | loader 1.4.0 `shared_stash_gold_per_tab` = 25,000,000 per shared tab (#2693; the core-rules patch is removed, the personal stash returns to D2R's 2,500,000; deviation: PD2's one 25,000,000 pool covered the whole shared stash, the loader caps each shared tab); withdraw keeps the inventory cap ([#2027](https://github.com/synpoox/pd2-resurrected/issues/2027)) | `0x34b310`, `0x133610`, `0x4ba580` |
 
 ### Teleport blocked
 
