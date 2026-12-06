@@ -240,8 +240,20 @@ class KeySpecularTests(unittest.TestCase):
             self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
 
 
+class LowerLiftTests(unittest.TestCase):
+    """#2952: one slope for every lower wall, so of two cells' overlapping pixels the later row's is nearer the camera."""
+
+    def test_the_later_row_is_higher_and_every_lift_between_ground_and_floor(self):
+        for row, want in ((-80, S.LOWER_TOP), (0, S.LOWER_TOP), (S.LOWER_SPAN, S.LOWER_BOTTOM), (2000, S.LOWER_BOTTOM)):
+            self.assertAlmostEqual(S.lower_lift(row), want)
+        self.assertTrue(0 < S.LOWER_BOTTOM < S.LOWER_TOP < 0.04)   # black ground, floor art (MXL FLOOR_LIFT)
+        for row in range(0, S.LOWER_SPAN - 40, 40):   # the same screen pixel: the earlier cell's 40 px per row lower
+            self.assertGreater(S.lower_lift(row), S.lower_lift(row + 40))
+
+
 class StackFlatTests(unittest.TestCase):
-    """#2364: two wall layers' lower walls in one cell z-fight; the later one is lifted, so verify's zfight finds none."""
+    """#2364: two wall layers' lower walls in one cell z-fight, so they are separated and verify's zfight finds none.
+    #2952: the earlier ones sink (the last stays at the lift every other cell's lower wall has); a later roof is lifted."""
 
     @staticmethod
     def piece(name, model, x, z, y=0.0):
@@ -252,22 +264,27 @@ class StackFlatTests(unittest.TestCase):
         import pd2_25d_light as L
         lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/lower_%d_0_1.model"
         wall = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/wall_1_0_1.model"
+        roof = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/roof_15_0_1.model"
         doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
                             self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
-                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0)]}
+                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0), self.piece("mxt_17_9_2", lower % 19, 170.0, 90.0),
+                            self.piece("mxt_3_3_0", roof, 30.0, 30.0), self.piece("mxt_3_3_1", roof, 30.0, 30.0)]}
         def classes(d):
             return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
                     for c in e["components"] if c.get("filename")}
-        self.assertEqual(L.zfight(doc["entities"], classes(doc)), [("mxt_17_9_0", "mxt_17_9_1")])
+        self.assertEqual(L.zfight(doc["entities"], classes(doc)),
+                         [("mxt_17_9_0", "mxt_17_9_1"), ("mxt_17_9_0", "mxt_17_9_2"), ("mxt_3_3_0", "mxt_3_3_1")])
         with tempfile.TemporaryDirectory() as tmp:
             scene = Path(tmp) / "scene.json"
             scene.write_text(json.dumps(doc), encoding="utf-8")
-            self.assertEqual(S.stack_flat(scene), 1)
+            self.assertEqual(S.stack_flat(scene), 3)
             got = json.loads(scene.read_text("utf-8"))
             self.assertEqual(L.zfight(got["entities"], classes(got)), [])
             ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
-            self.assertEqual(ys, [0.0, S.LAYER_GAP, 0.0, 0.0, 0.0])   # only the later lower wall moves
-            clean = json.dumps({"entities": doc["entities"][2:]})
+            sunk = [round(-n * S.LOWER_BOTTOM / 3, 6) for n in (2, 1)]   # a stack of 3: earlier layers 2/3 and 1/3 down
+            self.assertEqual(ys, sunk + [0.0, 0.0, 0.0, 0.0, 0.0, S.LAYER_GAP])
+            self.assertGreater(S.LOWER_BOTTOM + min(ys), 0)   # still over the black ground
+            clean = json.dumps({"entities": doc["entities"][2:5]})
             scene.write_text(clean, encoding="utf-8")
             self.assertEqual(S.stack_flat(scene), 0)
             self.assertEqual(scene.read_text("utf-8"), clean)   # untouched, byte for byte
@@ -716,7 +733,7 @@ class TextureLimitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "tools").mkdir()
             (Path(tmp) / "tools/sprite_scene.py").write_text(fake, "utf-8")
-            (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd, "utf-8")
+            (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd + "KINK, PAD = 80, 4\nfloor_mesh = None\n", "utf-8")
 
             def run(**opts):
                 for m in ("sprite_scene", "walls_hd"):
@@ -853,6 +870,36 @@ class TextureLimitTests(unittest.TestCase):
                 x, y = places[k]
                 got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
                 self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+
+
+class ClippedFloorMeshTests(unittest.TestCase):
+    """#2953: a floor picture smaller than its cell is laid over its own rect only, never stretched over the diamond."""
+    import types
+    WS = types.SimpleNamespace(KINK=80, PX_PER_UNIT=8.0, FLOOR_LIFT=0.04, PAD=4, floor_mesh=lambda rect, uv: "mxl",
+                               wound=lambda verts, n, base, faces: [tuple(base + i for i in f) for f in faces])
+
+    def mesh(self, rect, uv=(0.5, 0.25, 0.75, 0.5)):
+        return S.clipped_floor_mesh(self.WS)(rect, uv)
+
+    def test_a_full_or_nearly_full_tile_keeps_mxls_mesh(self):
+        for rect in ((0, 0, 160, 79), (0, 0, 158, 79), (2, 1, 160, 78)):   # within solid_edges' 2 texels of the 160 x 80 diamond
+            self.assertEqual(self.mesh(rect), "mxl")
+
+    def test_descends_void_speck_samples_only_its_own_picture(self):
+        verts, tris = self.mesh((107, 13, 116, 24))   # (0, 26, 22): 26/86's 9 x 11 picture
+        self.assertEqual(len(tris), len(verts) - 2)
+        du, dv = 2 * 0.25 / 9, 2 * 0.25 / 11          # the 2 texels solid_edges spreads
+        for (x, y, z), _n, _t, (u, v) in verts:
+            self.assertEqual(y, 0.04)
+            self.assertTrue(0 <= x <= 10 and 0 <= z <= 10)                       # inside its cell
+            self.assertTrue(0.5 - du - 1e-9 <= u <= 0.75 + du + 1e-9 and 0.25 - dv - 1e-9 <= v <= 0.5 + dv + 1e-9)
+        xs = sorted(p[0] for p, *_ in verts)
+        self.assertLess(xs[-1] - xs[0], 4)                                       # a speck, not the 10-unit diamond
+
+    def test_a_pit_edge_keeps_its_lower_part_only(self):
+        verts, _ = self.mesh((0, 35, 160, 79))   # (0, 50, 61): the lower part of a pit edge
+        self.assertIn((10.0, 0.04, 10.0), [p for p, *_ in verts])               # MXL's bottom corner (80, 80)
+        self.assertNotIn((0.0, 0.04, 0.0), [p for p, *_ in verts])              # the top corner (80, 0) is cut
 
 
 class LevelColumnsTests(unittest.TestCase):
