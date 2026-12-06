@@ -22,6 +22,8 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
   gates     alpha equal to the pipeline's; pd2_25d_upscale.check_cell (ALPHA_LOSS_MAX, HALO_MAX, SEAM_MAX) against
             the 1x cell; residual offset after the fit (edge phase correlation against the low-passed 4x cell) at
             most OFFSET_MAX px; mean luma shift at most LUMA_SHIFT_MAX levels; dE00 of the mean colour at most DE00_MAX.
+            Only seam, halo and alpha fail a tile (owner, #2925); the offset, luma and dE00 readings stay in the row's
+            report_only. A tile the owner accepted on a gate is listed with its reason in data/pd2_art/owner-accepted.json.
 
 A tile that passes is written to the store as a PNG (RGBA, the 4x cell's size), keyed for lookup by tile_sha: sha256
 of the 1x cell's size, alpha and opaque RGB, so one painting serves every atlas and map that lays the tile. Then one
@@ -52,12 +54,13 @@ import pd2_25d_upscale as U  # noqa: E402
 import pd2_art_mxl as MXL  # noqa: E402
 
 VERSION = "pd2_art_register/1"
+ACCEPTED = HERE / "data" / "pd2_art" / "owner-accepted.json"
 SCALE = 4
 SLOT, COLS, ROWS = 512, 3, 2               # the pilot's sheet: 1536 x 1024, 6 slots
 GREY_DIFF = 13                             # a piece pixel differs from the slot's grey by more than this
 PIECE_MIN = 1800                           # px of the largest piece component in a slot
 SCALE_RANGE = ((0.68, 1.42), (0.67, 1.44))  # x, y: painted box over the guide's box of the cell's alpha
-SHIFT_MAX = 6.0                            # px at 4x: the fit's move after the box fit
+SHIFT_MAX = 16.0                           # px at 4x: the fit's move after the box fit (#2925: a whole-sprite shift of up to 16 is corrected)
 OFFSET_MAX = 2.0                           # px at 4x: residual offset after the fit
 LUMA_SHIFT_MAX = 1.0                       # levels: mean luma of the art against the 4x cell
 COARSE, COARSE_PASSES = 8, 4               # painted px, passes: above this scale the art keeps the 4x cell's luma
@@ -315,6 +318,7 @@ def local_shift(out: np.ndarray, B: np.ndarray) -> float:
 def gates(label: str, S: np.ndarray, B: np.ndarray, out: np.ndarray, cand: np.ndarray, grown: int) -> tuple:
     """-> (problems, metrics) of the art `out` for the 1x cell S and its 4x cell B."""
     problems, seam, halo = U.check_cell(label, S, out, SCALE, grown)
+    report_only = []   # #2925 (owner): only seam, halo and alpha fail a tile; offset, luma and dE00 are reported, never fail
     if not np.array_equal(out[..., 3], B[..., 3]):
         problems.append(f"{label}: alpha differs from the pipeline's")
     use = B[..., 3] > 0.75 * 255
@@ -322,16 +326,17 @@ def gates(label: str, S: np.ndarray, B: np.ndarray, out: np.ndarray, cand: np.nd
     de = de00(lab(B[..., :3][use].mean(0)), lab(out[..., :3][use].mean(0))) if use.any() else 0.0
     off = math.hypot(*offset(cand, B))
     if off > OFFSET_MAX:
-        problems.append(f"{label}: offset {off:.1f} px after the fit")
+        report_only.append(f"{label}: offset {off:.1f} px after the fit")
     if abs(shift) > LUMA_SHIFT_MAX:
-        problems.append(f"{label}: mean luma shift {shift:+.2f} levels")
+        report_only.append(f"{label}: mean luma shift {shift:+.2f} levels")
     local = local_shift(out, B)
     if local > LOCAL_LUMA_MAX:
-        problems.append(f"{label}: local luma shift {local:.2f} levels")
+        report_only.append(f"{label}: local luma shift {local:.2f} levels")
     if de > DE00_MAX:
-        problems.append(f"{label}: mean colour dE00 {de:.2f}")
+        report_only.append(f"{label}: mean colour dE00 {de:.2f}")
     return problems, {"offset_px": round(off, 2), "luma_shift": round(shift, 3), "local_luma_shift": round(local, 3), "de00": round(de, 3),
-                      "seam_ratio": None if seam is None else round(seam, 3), "halo": None if halo is None else round(halo, 2)}
+                      "seam_ratio": None if seam is None else round(seam, 3), "halo": None if halo is None else round(halo, 2),
+                      "report_only": report_only}
 
 
 # ---- tiles, store ------------------------------------------------------------------------------------------------------
@@ -389,7 +394,7 @@ def sha_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
+def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = None) -> tuple:
     """-> (rows, art pixels by row index, input shas): every entry of one sheet registered, locked and gated."""
     from PIL import Image
     size = (COLS * SLOT, ROWS * SLOT)
@@ -429,6 +434,12 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
+            # a tile the owner accepted on a named gate (tools/data/pd2_art/owner-accepted.json): the miss stays in the row, the art is stored
+            acc = (accept or {}).get(row["tile_sha256"])
+            ok = [p for p in problems if acc and acc["gate"] in p]
+            if ok:
+                row["accepted"] = {"problems": ok, "reason": acc["reason"]}
+                problems = [p for p in problems if p not in ok]
             row.update(generated_rect=[box[0] + col * SLOT, box[1] + r * SLOT, box[2] + col * SLOT, box[3] + r * SLOT],
                        fit_move=move, **metrics, problems=problems)
             if not problems:
@@ -440,13 +451,15 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
 
 
 def run(args) -> int:
+    af = Path(args.accepted) if args.accepted else ACCEPTED
+    accept = json.loads(af.read_text(encoding="utf-8")) if af.is_file() else {}
     store = args.store or os.environ.get("PD2R_ART_STORE")
     if not store:
         raise RegisterError("no art store: give --store or set PD2R_ART_STORE")
     store = Path(store)
     out = out_path(args.out, store) if args.out else None
     layout =json.loads(Path(args.layout).read_text(encoding="utf-8"))
-    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up))
+    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up), accept)
     for i, px in arts.items():
         data = png(px)
         rows[i]["art_sha256"] = hashlib.sha256(data).hexdigest() if args.dry_run else put(data, store)
@@ -480,6 +493,7 @@ def main(argv=None) -> int:
     s.add_argument("--store", help="art store (default PD2R_ART_STORE; one is required)")
     s.add_argument("--meta", help="JSON of request fields for the provenance (prompt, model, guide sha, ...)")
     s.add_argument("--out", help="write the provenance and its sha here (a new file outside the store)")
+    s.add_argument("--accepted", help="owner-accepted list {tile sha: {gate, reason}} (default tools/data/pd2_art/owner-accepted.json)")
     s.add_argument("--dry-run", action="store_true", help="store nothing")
     args = ap.parse_args(argv)
     try:
