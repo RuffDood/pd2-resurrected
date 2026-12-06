@@ -8,7 +8,7 @@ from outside the orphans frees nothing). Live, so never deleted:
   of the testing config (MODKIT_TESTING_CONFIG, with --toolkit) and every checkout's files/data are scanned without
   entering a junction; a junction leading outside the cache is scanned at its target), and the newest
   KEEP_INSTALLED trees whatever points at them (prune_installed's policy: a slot at a path not scanned keeps its tree);
-- the installed key and every map step entry (stage 1x, upscale, stage 4x, light) of each checkout's own
+- the installed key and every map step entry (stage 1x, upscale, art, stage 4x, light) of each checkout's own
   tools/pd2_25d_install.py on its own files/data, with and without PD2R_25D_FINE_KEYS (default: every git worktree);
 - anything changed in the last --min-age hours, and a <key>.<pid>.tmp whose process runs. A separate clone (not a git
   worktree of this repository) and its keys are protected only by --min-age, unless named with --checkout.
@@ -72,7 +72,14 @@ if todo:
             out["maps"].append(ku)
             if not (store / ku / ".done").exists():
                 continue
-            k4 = I.step_key(step="stage 4x", stage1=k1, out1=kept(k1, "1x"), atlas=kept(ku))
+            atlas = kept(ku)
+            ka = I.art_key(store / k1 / "out" / "export", kept(k1, "export"), atlas, env) if hasattr(I, "art_key") else None
+            if ka:   # #2920: the stage 4x of a map with stored art reads the art step's output
+                out["maps"].append(ka)
+                if not (store / ka / ".done").exists():
+                    continue
+                atlas = kept(ka)
+            k4 = I.step_key(step="stage 4x", stage1=k1, out1=kept(k1, "1x"), atlas=atlas)
             out["maps"].append(k4)
             if (store / k4 / ".done").exists():
                 out["maps"].append(I.light_key(m, data, d2r, kept(k4), env))
