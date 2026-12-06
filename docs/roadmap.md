@@ -153,5 +153,4 @@ endgame build meets its target; all 64 in-scope PD2-only areas load with a gener
 rows are only those the beta owns (online play, guilds and guild halls, controller screens, the Warlock's three new skills, league rewards); every
 companion arms on Slot4; the owner tests the local 7z alone.
 
-Multiplayer comes after the alpha, in the beta: run 1 over TCP/IP, run 2 on hosted servers with a short beta league,
-then the launch with league 1.
+TCP/IP co-op is playable in beta. TCP/IP co-op improvements are planned, and hosted multiplayer remains exploratory.

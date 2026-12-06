@@ -47,14 +47,14 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 ## Roadmap
 
-![Progression roadmap: core gameplay complete; play with friends via TCP/IP co-op playable in beta; endgame expansion and gameplay and content development in progress; Warlock rework planned; original PD2 maps and hosted multiplayer exploratory.](docs/roadmap-art/development-roadmap.svg)
+![Progression roadmap. Core gameplay is complete. TCP/IP co-op is playable in beta. Endgame expansion is complete and includes Tier I–III maps, Tier IV dungeons, unique maps, events, ubers and quality of life. Original PD2 maps are complete. HD Remaster of PD2 Maps and Gameplay & Content Development are in progress. TCP/IP Co-op improvements and Warlock rework are planned. Hosted multiplayer is exploratory.](docs/roadmap-art/development-roadmap.svg)
 
 <details>
 <summary>What's playable right now?</summary>
 
 - All seven original PD2 classes and the adapted Warlock.
 - PD2 items, runewords, crafting and corruption.
-- Tier Iâ€“III maps, map events and invaders.
+- Tier I–III maps, Tier IV dungeons, unique maps, map events and invaders. Original PD2 map layouts are playable in 2.5D.
 - Uber Tristram, Diablo Clone, Rathma and Mendeln, and Lucion with Desecration (testing and polish remain).
 - 10Ã—8 inventory, charm rows, 4Ã—4 Cube and dedicated stash tabs.
 - Seven loot filters and controller improvements.
@@ -65,8 +65,7 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 ## Upcoming content
 
 <p>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1721"><img src="docs/roadmap-art/endgame.svg" width="350" alt="Endgame expansion: IN DEVELOPMENT"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/2127"><img src="docs/roadmap-art/coop-polish.svg" width="350" alt="Co-op improvements: IN DEVELOPMENT"></a>
+<a href="https://github.com/synpoox/pd2-resurrected/issues/2127"><img src="docs/roadmap-art/coop-polish.svg" width="350" alt="TCP/IP Co-op improvements: PLANNED"></a>
 <a href="https://github.com/synpoox/pd2-resurrected/issues/1545"><img src="docs/roadmap-art/visuals.svg" width="350" alt="Visual improvements: IN DEVELOPMENT"></a>
 <a href="https://github.com/synpoox/pd2-resurrected/issues/1644"><img src="docs/roadmap-art/warlock-planned.svg" width="350" alt="Warlock rework: PLANNED"></a>
 <a href="https://github.com/synpoox/pd2-resurrected/issues/339"><img src="docs/roadmap-art/guilds-exploratory.svg" width="350" alt="Guilds: EXPLORATORY"></a>
@@ -77,8 +76,8 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 <summary>Ongoing polish and known differences</summary>
 
 - Stability, save safety, skill and item accuracy, HD effects, animations, replacement artwork and controller usability remain ongoing priorities.
-- PD2R currently uses D2R-native maps and arenas; restoring original PD2 map layouts in HD is exploratory. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
-- Original PD2 maps, hosted multiplayer, three new Warlock skills, guilds and cosmetics are not guaranteed commitments.
+- The HD remaster of the original PD2 maps is in progress. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
+- Hosted multiplayer, three new Warlock skills, guilds and cosmetics are not guaranteed commitments.
 
 </details>
 
