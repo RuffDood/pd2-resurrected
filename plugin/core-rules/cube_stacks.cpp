@@ -21,6 +21,7 @@
 #include "buy_stacks.h"
 #include "stash_stacks.h"
 
+#include "buy_stacks.h"
 #include "cube_leftover.h"
 #include "log.h"
 #include "map_stack.h"
@@ -392,6 +393,11 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 			need -= use;
 			if (use == quantity) {
 				continue;
+			}
+			if (const int32_t max = ItemMaxStack(item); !cl::FitsOneStack(static_cast<uint32_t>(quantity - use), max)) {
+				// a stack past its max stack (a stash tab's 255 moved whole, an old save): its rest could not be made back (#2899)
+				plog::Info("stacks: refused, a stack of %d would leave %d, past its max stack %d", quantity, quantity - use, max > 0 ? max : 50);
+				return false;
 			}
 			if (d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item) != QualityNormal) {
 				// useitem keeps this stack whole (#1438)
