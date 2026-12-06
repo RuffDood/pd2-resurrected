@@ -6,7 +6,7 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 **Status: alpha 0.4.1** · Single-player and TCP/IP co-op (beta) playable
 
-[Install](#install) · [Roadmap](#roadmap) · [Upcoming content](#upcoming-content) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
+[Install](#install) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
 
 **Alpha notice:** Back up characters before updating; save compatibility is not guaranteed. TCP/IP co-op is in beta; bugs and incomplete functionality may remain.
 
@@ -47,30 +47,7 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 ## Roadmap
 
-![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and Original PD2 Maps are marked done in 2026. HD Remaster of PD2 Maps, Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration and Leagues.](docs/roadmap-art/development-roadmap.png)
-
-<details>
-<summary>What's playable right now?</summary>
-
-- All seven original PD2 classes and the adapted Warlock.
-- PD2 items, runewords, crafting and corruption.
-- Tier I–III maps, Tier IV dungeons, unique maps, map events and invaders. Original PD2 map layouts are playable in 2.5D.
-- Uber Tristram, Diablo Clone, Rathma and Mendeln, and Lucion with Desecration (testing and polish remain).
-- 10Ã—8 inventory, charm rows, 4Ã—4 Cube and dedicated stash tabs.
-- Seven loot filters and controller improvements.
-- TCP/IP co-op (beta).
-
-</details>
-
-## Upcoming content
-
-<p>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/2127"><img src="docs/roadmap-art/coop-polish.svg" width="350" alt="TCP/IP Co-op improvements: PLANNED"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1545"><img src="docs/roadmap-art/visuals.svg" width="350" alt="Visual improvements: IN DEVELOPMENT"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1644"><img src="docs/roadmap-art/warlock-planned.svg" width="350" alt="Warlock rework: PLANNED"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/339"><img src="docs/roadmap-art/guilds-exploratory.svg" width="350" alt="Guilds: EXPLORATORY"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1713"><img src="docs/roadmap-art/cosmetics.svg" width="350" alt="Cosmetic rewards: EXPLORATORY"></a>
-</p>
+![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and Original PD2 Maps are marked done in 2026. HD Remaster of PD2 Maps, Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap.png)
 
 <details>
 <summary>Ongoing polish and known differences</summary>
