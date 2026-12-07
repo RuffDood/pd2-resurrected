@@ -1,0 +1,1 @@
+- Remaster the PD2 map artwork: sharper, repainted floors, walls and props (#2938)
