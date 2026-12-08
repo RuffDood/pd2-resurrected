@@ -1,0 +1,1037 @@
+tile	kind	w	h	name	maps
+000a944b9f7aee360bf2cdec941af0bb44b6983fcfe56cfdfd3f049401582db1	floor	160	79	ruinedcistern_floor/(0, 38, 36, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+004a4a257feacf4ae64aed0f6a45cb88f94f6f2cd292a1e53ed95e3820df24ce	floor	160	79	ruinedcistern_floor/(0, 39, 43, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0063fece40514ea393dd99b1fe3bb5a35018fc65af633662dd3dee153ace7d1c	floor	160	79	frozenriver1_floor/(0, 7, 11, 0)	frozenriver1,frozenriver2,frozenriver3
+007409587bb781fc23f7ae6ae5fcb3646c6a5f0d167d4773e6367aa069568370	floor	160	79	ruinedcistern_floor/(0, 39, 42, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0092acd5fde8e6e5e8ab6b7cf16581047436a1a9e1948157090089d6a8c17615	wall	158	78	act2-sewer-walls-a2/wall_2_1_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+01580c70d84629fedcf2aefb7239a4b2ab3d92881f3d51b279b4e0d6192b199b	floor	160	79	frozenriver1_floor/(0, 7, 1, 1)	frozenriver1,frozenriver2,frozenriver3
+0164711f83c6d5c31725532eccf88e6363f2c673a06ac9aa1fbfd10ae36f3abf	floor	160	79	jungle1_floor/(0, 16, 32, 0)	jungle1,jungle2,jungle3
+0173cdd7a852b989e633fcf4f3e24043e5b8d8e75afd0e74a2d1f5fe7b03ae41	floor	160	79	jungle1_floor/(0, 1, 0, 15)	jungle1,jungle2,jungle3
+026b8150fb63edde527b6ec03b9f646ee38241953f39f15e81a7dc325d485c14	floor	160	79	jungle1_floor/(0, 15, 49, 0)	jungle1,jungle2,jungle3
+0278d5fd1f74c52abf0c123170d3df96dc5a4543b887df7fa8acf43af3e6d33c	floor	160	79	ruinedcistern_floor/(0, 38, 17, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+02b0e5972888ce025e758ea6dd289ed40b7cad95efed0d8afffa8ad4416195f1	floor	81	43	jungle1_floor/(0, 16, 55, 0)	jungle1
+03240f5743bc21f4e6abc02eeddea32ea31b9a36b13a63cf30ffee7fe72d0f55	floor	160	79	jungle1_floor/(0, 10, 0, 0)	jungle1,jungle2,jungle3,ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0375556ea2b2cb38663bee5dcdaa64372b64af276423b34d161c52e4e38880ce	wall	90	106	act3-jungle-ruin-a3/wall_1_14_25	jungle1,jungle2,jungle3
+03fa73794886189110aaf71fc6f251ae8d5635b2cfcfb407d342a5b33a0d9df8	floor	160	79	jungle1_floor/(0, 0, 29, 0)	jungle1,jungle2,jungle3
+042409299d33ec673cd43bb5fa7277bfe56562540dad2ce3c5371227d922bcf4	tree	153	307	act2-outdoors-palm-a2/tree_14_0_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+047a98571a430890b4d8ffb83218299a0ce5a77e1553dab364553b4b8f385fa3	floor	160	79	jungle1_floor/(0, 16, 33, 0)	jungle1,jungle2,jungle3
+04bd81e4ee02a4f614c9c80c438172751d55b42a9a3f652217d5b11d649b5527	floor	160	79	frozenriver1_floor/(0, 6, 0, 0)	frozenriver1,frozenriver2,frozenriver3
+04be2dfd45647820b672354ce40c55c2032c0a378155585c0807c48308650e09	floor	160	79	jungle1_floor/(0, 10, 32, 0)	jungle1,jungle2,jungle3
+04d155c84636d74502148c3f6b574dc35d1fd7b2fbb29eb936dd09b297ad7c59	wall	142	113	act2-sewer-walls-a2/wall_2_1_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+04e38e73e353e90d0bf81d80b401d18b3e2a28f10966134b82c9be1f0e9c123e	floor	160	79	jungle1_floor/(0, 16, 15, 0)	jungle1,jungle2,jungle3
+04f6fcb9dbf1b139e34b5786a590d1ef8d7399962865c1673682cefea8c5dca7	floor	160	79	jungle1_floor/(0, 29, 9, 0)	jungle1,jungle3
+0503347edd572c5e48035117b9e2555fbc1015050c42fd356a28784fe3bc791f	wall	90	193	expansion-icecave-interior-a5/wall_2_0_8	frozenriver3
+052e09948c2fc5f6149318772369cb6a85271c4949a529a694b0cd8edcef520b	floor	160	79	jungle1_floor/(0, 29, 3, 0)	jungle1,jungle2,jungle3
+058b7adc8e0f4e401cd33ace45c50fd7b53c4784f41494d74a5c1e97fb5e2841	floor	160	79	jungle1_floor/(0, 12, 6, 0)	jungle1,jungle2,jungle3
+05b63c3fe0d485d5d34a3dfd57270d96db333a6d206ece7897a2cf8c7cc9ff89	floor	160	79	jungle1_floor/(0, 18, 15, 0)	jungle1,jungle2,jungle3
+05ebd2b10a7d772c8704894e051feb712441c1a9aee53bab79da45626b3223b6	floor	160	79	jungle1_floor/(0, 12, 39, 0)	jungle1,jungle2,jungle3
+05f14bc6a3b1af86664784b896b4498849d31e8aac6237509b049fdc71261994	floor	160	79	jungle1_floor/(0, 15, 52, 0)	jungle1,jungle2,jungle3
+06167be940296f200d3c7bc3aea7db2723fb57868188aa9f2b1f8cd8c921a9b7	floor	160	79	ruinedcistern_floor/(0, 40, 9, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0645cb8ffccca4273cdf1ea557e83ed5e76d49737a147e5d478ab1e4877c7102	floor	160	79	jungle1_floor/(0, 10, 4, 0)	jungle1,jungle2,jungle3
+0646d8a883bc8476a68fac6707e059b971ec637e033f128016ec55bde6525cb4	floor	160	79	jungle1_floor/(0, 15, 50, 0)	jungle1,jungle2,jungle3
+073b0b19646fea5848c493fd8ac5b3fc4a97a4d6c41d642953a0b725f24f8d63	floor	160	79	frozenriver1_floor/(0, 6, 8, 0)	frozenriver1,frozenriver2,frozenriver3
+078f61622e76d151b2587b7823731de0f02d368358848d05bc3aac02bac5bb11	floor	160	79	jungle1_floor/(0, 11, 29, 0)	jungle1,jungle2,jungle3
+07a114d60519a8f80e7cb2d06085e867f1413c556154f5d170b5711ea97fd9ff	floor	160	79	jungle1_floor/(0, 16, 30, 0)	jungle1,jungle2,jungle3
+07ab17268950b52803336f93dfbf7af0c56a9fb8b4587354b033bba8de5beaea	wall	60	69	act3-jungle-ruin-a3/wall_2_14_18	jungle1,jungle2,jungle3
+07bc39206085ff71b9bfd5a238d6827eb1d8a2af77dfb0bf11c7e75f94766243	prop	96	91	expansion-icecave-interior-a5/prop_12_5_1	frozenriver1,frozenriver2,frozenriver3
+087c409a28817e849d118dd3898c115f98018466a6c39fe701537bf8cb84edec	floor	160	79	jungle1_floor/(0, 13, 13, 0)	jungle1,jungle2,jungle3
+08e9363f1bfc1d86c80c6e625e4bd2f5b3801626ddb0110f03147c65370b3e34	floor	160	79	ruinedcistern_floor/(0, 38, 14, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+09062d26e910a6ace51cdc71e0e4f555891433f2cbd4063986d40a961a93a831	floor	160	79	jungle1_floor/(0, 10, 6, 0)	jungle1,jungle2,jungle3
+092c961e7084c938fd183c9fcb84488d4c6a9ac2060e3c753188ac3deb2696b3	floor	160	79	jungle1_floor/(0, 0, 1, 1)	jungle1,jungle2,jungle3
+0976399616be8c4fb58f54de9682628a1784fd54aaa943a33fd2aba9e1abd4d0	wall	131	194	act2-sewer-walls-a2/wall_7_0_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+09854e91af4d843420152a199d796e42afdbcaaf8b13af08957d458f86f96d6a	floor	160	79	ruinedcistern_floor/(0, 38, 38, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+099d633a7d68aa8ff2b17a4205a341b758d7069fff7ba1bdd6e2564eaa7d61d2	wall	102	91	expansion-icecave-interior-a5/wall_1_1_1	frozenriver1,frozenriver2,frozenriver3
+09be5b6926b58eed2cb85b264a08a2d1b70fa945417e83187ebd7ecc35c46d8c	floor	160	79	ruinedcistern_floor/(0, 40, 51, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0a0a275aa3ddff57e3c84c47550ccb2f82ed824cb05a3d7614bd21c006e46169	floor	160	79	jungle1_floor/(0, 0, 0, 9)	jungle1,jungle2,jungle3
+0a4724572709f6340959dad82fd85e0ea3fe86e96876bbfa19f5b29932d2a5cb	floor	160	79	ruinedcistern_floor/(0, 41, 5, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0a4f4c556d78ce65fe2bba8459fef887450aada9396e4adb65a6d2112c825525	floor	160	79	frozenriver1_floor/(0, 2, 20, 6)	frozenriver1,frozenriver2,frozenriver3
+0a8e38ae00df1501d5500dc433c8bd2711e73dc82b4c0a947a34da849cc157d4	floor	160	79	jungle1_floor/(0, 0, 22, 0)	jungle1,jungle2,jungle3
+0a979d18f9b48cdab9fa12d638103cc5a7fbeae76870daa823d35e0b118ecf2a	floor	160	79	jungle1_floor/(0, 1, 16, 0)	jungle1,jungle2
+0ad21cc7c122d4844654f107feda28ebe763df72e37a388ad0f0a538e7c42eff	floor	160	79	frozenriver1_floor/(0, 7, 4, 1)	frozenriver1,frozenriver2,frozenriver3
+0b104613733a183aafef80973dd5277ebdb07e53ef3b15d176fdc3e2cbbfd0b9	floor	160	79	jungle1_floor/(0, 12, 13, 0)	jungle1,jungle2,jungle3
+0b11f23dcf92cb5737e39982eeccc6e534d3c66dd1f7a57f8a6f2ec634b3fea5	floor	160	79	jungle1_floor/(0, 12, 30, 0)	jungle1,jungle2,jungle3
+0b476823cd3c574413ecfbff6762d35a3fc9d450cb50592ae7c4e31fdb2f556b	floor	160	79	frozenriver1_floor/(0, 5, 13, 0)	frozenriver1,frozenriver2,frozenriver3
+0b5d3fe2778d9d2b0d5f23c0cdf0602ad3a32dad1580c4e95ae74daef7917a7d	floor	160	79	jungle2_floor/(0, 29, 11, 0)	jungle2,jungle3
+0b7030e1a01fb40d842cf75fa037f4f2c3a46db2200bd4271e300470439f4f47	floor	160	79	jungle1_floor/(0, 13, 14, 0)	jungle1,jungle2,jungle3
+0bcf7ff7ae472cd62a7b615a1637e43bbf6355ebc0a473be9da743996282c922	floor	160	79	jungle1_floor/(0, 12, 25, 0)	jungle1,jungle2,jungle3
+0bf529663d6c019775bd97f7df8bc76a62f3a6bd807a9c56f2f5f28e194e9903	floor	160	79	frozenriver1_floor/(0, 6, 0, 2)	frozenriver1,frozenriver2,frozenriver3
+0bfac5b066df8d812ad64ec2fafc594d518a4631d5a172f70d380e1caed1b5da	floor	160	79	jungle1_floor/(0, 12, 54, 0)	jungle1,jungle2,jungle3
+0c17391b22517256ed4d2281356e86f4c9c4e76c477d4d6384ce4bb4bec2eb06	wall	120	205	act2-sewer-walls-a2/wall_7_0_4	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0c4aa46673e20e44c5fc6ac19bd8df06deba06ca0d3a2be3d1da07860aa435a1	tree	155	357	act3-jungle-trees-a3/tree_14_0_22	jungle1,jungle2,jungle3
+0ca3e4a9c29320d71c8e082b96b688ede38b15d3c608aa2e40879229a7b79e33	prop	68	116	act3-jungle-pygmy-a3/prop_12_16_2	jungle2
+0d09c376eb26e33ff5418702b552402effd525eb4628810927b0b2d341777f3b	floor	160	79	jungle1_floor/(0, 12, 16, 0)	jungle1,jungle2,jungle3
+0d1f5748a749e998eb2f46cdc5566688225cc82268d15f27fcecc43910853fbb	floor	160	79	frozenriver1_floor/(0, 7, 15, 1)	frozenriver1,frozenriver2,frozenriver3
+0d3f7a247a622b331d82362e2096af92e0bc86771513de9df170aa74cd755521	floor	160	79	jungle1_floor/(0, 16, 50, 0)	jungle1,jungle2,jungle3
+0d571c207318277a5c2480094467811a94f0f40bf79395f786ffb00f62d2b47a	wall	93	179	expansion-icecave-interior-a5/wall_1_0_3	frozenriver1,frozenriver2,frozenriver3
+0da9dc5f7ef4456bf29ca36a964112635794efd10e4b23a617f592b9a29a3c94	wall	93	192	expansion-icecave-interior-a5/wall_2_0_21	frozenriver1,frozenriver2,frozenriver3
+0ded0647c5304e6c9b6c55a3b75b03b37ffc4f705bc50f646f26281ac298e45e	floor	160	79	ruinedcistern_floor/(0, 4, 12, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+0e65620db43a18a601486d1a345229da7b19b4aff4a9d63d9784e3a3129be3f6	wall	52	63	act3-jungle-ruin-a3/wall_1_14_19	jungle1,jungle2
+0e759a5456bab146d06fe2b730282371f865bcf4a9eee0ece356b7bc89807a11	wall	90	193	expansion-icecave-interior-a5/wall_2_0_15	frozenriver1,frozenriver2,frozenriver3
+0eb0b4a496fac03fd1f117672788ea608de22a48f21468cfaa55e1f1aa2d9d7d	floor	160	79	jungle1_floor/(0, 13, 24, 0)	jungle1,jungle2,jungle3
+0f3408b29ae779975a8460608eafc6deb7f30651d1488341f6e4e338c1a91852	floor	160	79	jungle1_floor/(0, 14, 41, 0)	jungle1,jungle2,jungle3
+0f35459b7cc68601b858e86858bab8fab7c1bc07509054ba583e997c3a17611f	floor	160	79	jungle1_floor/(0, 14, 30, 0)	jungle1,jungle2,jungle3
+0f3568e637663db1d49ea33c579fb0040272e10b0f35f110efa180f0798a7b0f	floor	160	79	frozenriver1_floor/(0, 2, 1, 1)	frozenriver1,frozenriver2,frozenriver3
+10148bfeae42124793b9f5f5d302221ca3d322b31431fee6af1061489c510eb6	floor	160	79	jungle1_floor/(0, 0, 1, 0)	jungle1,jungle2,jungle3
+1043d4edd9d48887b47b857fee59c9b238b09d1933b6c361bf8a3c0cc20a51a5	floor	160	79	ruinedcistern_floor/(0, 40, 8, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+10621c4b92b3c322121dfc646eb7da90ec048d9206a349f9d8e832ac2bf944c4	floor	160	79	jungle1_floor/(0, 0, 28, 0)	jungle1,jungle2,jungle3
+107af19c29ad5d946cbbe64530e5422ae1699e20c07ce02fcc30aeaace87ac75	floor	160	79	jungle1_floor/(0, 11, 26, 0)	jungle1,jungle2,jungle3
+107b32b7193ba5ca6715b2e4dfdcc59d5279d6c7c37530dffa5853760222dba8	wall	102	92	expansion-icecave-interior-a5/wall_2_1_2	frozenriver1,frozenriver2,frozenriver3
+108fc0156df3e39f16f2ae9b802c19993c8033717100db2502891ce2b2df7537	floor	160	79	jungle1_floor/(0, 0, 21, 0)	jungle1,jungle2,jungle3
+109660db0714b116365099625b74db92386f917d56c20a68637eab043430d3d3	floor	160	79	jungle1_floor/(0, 13, 20, 0)	jungle1,jungle2,jungle3
+10a2e3b645a27fb6ed9081f726aeeb0a09356d675d3efb65539a56860ccafc4a	tree	112	365	act3-jungle-trees-a3/tree_14_0_20	jungle1,jungle2,jungle3
+10b9a9e608ddb1da0571314b56e762b5e648bb2efbbd02f241cce5f9437f1770	floor	160	79	jungle1_floor/(0, 10, 58, 0)	jungle1,jungle2,jungle3
+1141bda5ef15104715d78c729a074c2667c00dee5024654a92d13a8de24fe680	floor	160	79	jungle1_floor/(0, 13, 0, 0)	jungle1,jungle2,jungle3
+11a14e952bf8d825a1a2dc7a5cab6854b2e63f3ad813d52a119e4330f177289e	floor	160	79	jungle1_floor/(0, 13, 31, 0)	jungle1,jungle2,jungle3
+11cb2dcf329f736dd363028fcb3ce8b221a82bdb74de547b83b3c0997cb8e645	wall	96	195	expansion-icecave-interior-a5/wall_2_0_24	frozenriver1,frozenriver2,frozenriver3
+1233bd0dfac45accfabf91a49ca4f07450920b8dfbb56d3bc9885579dbd98bcc	wall	80	353	act3-jungle-treegrp-a3/wall_1_10_7	jungle1,jungle2,jungle3
+123e8c94080c71fb03662c20756e7bd7b14de180aa2e14d405f9b6b7ff3beb43	prop	64	63	act3-jungle-pygmy-a3/prop_12_16_1	jungle2
+12b1ff94c5e6e050f19a7e9ae1b90443b685fab7c568270b6f83c01123902931	floor	160	79	jungle1_floor/(0, 1, 0, 12)	jungle1,jungle2,jungle3
+12cd897b9cca07ad34a102c0536606f1757046975b0d60ee20e5ae53801cd7dd	floor	160	79	jungle1_floor/(0, 12, 19, 0)	jungle1,jungle2,jungle3
+134232af773dbf0640652d1b20791c312cb9dd6aae63769bfee1ca66fd83e5ae	floor	160	79	frozenriver1_floor/(0, 2, 20, 7)	frozenriver1,frozenriver2,frozenriver3
+13b2dc40e0efd4bf38c2c221b5c8fb532191ce90513ce1c365f455c3de0a6efd	floor	160	79	frozenriver1_floor/(0, 7, 3, 0)	frozenriver1,frozenriver2,frozenriver3
+13b6c848653fdbb00398636d36a11ac9c4bab88c9b8d1d502c24a6e75298792a	floor	160	79	ruinedcistern_floor/(0, 41, 6, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+13c0f0d394ba6f916101e360a01bd644876102da4dc5a9eaa033d423c0be4c0c	floor	160	79	jungle1_floor/(0, 15, 55, 0)	jungle1,jungle2,jungle3
+13c9577380c0defb64901851306a11605f4a2517711ba094f2825e56c5b14ab0	wall	95	172	expansion-icecave-interior-a5/wall_1_0_5	frozenriver1
+13f1ea93a0081f5841c6efac3f49ef4a6480f171f07d93cb146187716b74e20c	wall	98	99	expansion-icecave-interior-a5/wall_2_1_1	frozenriver1,frozenriver2,frozenriver3
+14466167e22deea5ad5e56667acb50368b39a8c9a1c1716bef33b576b9ef2edc	floor	160	79	jungle1_floor/(0, 10, 28, 0)	jungle1,jungle2,jungle3
+148e83458be88b1592ae5a76305911e0d4ca7a48791d0379bea1bb164a69b2e4	floor	160	79	jungle1_floor/(0, 18, 16, 0)	jungle1,jungle2,jungle3
+1499b622b3a73fbe3ff3db64d74f4f0888b3188be2dadfc7bebff4bb2bc99c8f	floor	160	79	jungle1_floor/(0, 1, 10, 0)	jungle1,jungle2,jungle3
+14adb36f88db627ecd611f9b4761cee6139b686df2f760e172b0a861f96ceddf	floor	160	79	ruinedcistern_floor/(0, 38, 60, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+1517a30074aab4d8a5928d09bff507b5255865d7e05cde17207df2f82dc6227f	floor	160	79	ruinedcistern_floor/(0, 40, 44, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+153897ce1c95bafaaddde722f14d9c892ee59255a8ef2b6126bc1b3764bacd12	floor	160	79	jungle1_floor/(0, 18, 17, 0)	jungle1,jungle2,jungle3
+158bf288a307f5b446e12bdab886e6856932a1a3fc7252744b44bf1f453def7f	wall	92	173	expansion-icecave-interior-a5/wall_1_0_2	frozenriver1,frozenriver2,frozenriver3
+15c289c1f96382858eabe10d38642b4818cd808c9475b8584e4c297b8b58f666	floor	160	79	jungle1_floor/(0, 11, 50, 0)	jungle1,jungle2,jungle3
+1601596c07f8d38a84732880ade59810ed79dccbe17f2be9aafab5a390e70b7d	wall	73	100	act3-jungle-trees-a3/wall_1_10_31	jungle1,jungle2,jungle3
+164e1e49d64a7a4d31954adec7be2f2d7cb9be90f23e47a991a4e3d8f52fa07b	wall	61	65	act3-jungle-trees-a3/wall_1_10_20	jungle1,jungle2,jungle3
+166d7dcd360935a90aa359be0ae7676223f2921fe2cd6403bb3ba3e4c77a8cbf	floor	160	79	frozenriver1_floor/(0, 2, 0, 0)	frozenriver1,frozenriver2,frozenriver3
+169947b11dff85fa85201767841b20ea37d58885278ece1b16c5feae59600a5e	wall	80	163	expansion-icecave-interior-a5/wall_4_0_2	frozenriver1,frozenriver2,frozenriver3
+16dc83a1bc783c67b86178605de5b16b36987913ef7c564c5ddf8a34f9f55340	floor	160	79	jungle1_floor/(0, 13, 26, 0)	jungle1,jungle2,jungle3
+16f8e2bfdf40c3784a1bd3e58f4c391d8a88c64d392e28c96015713959bbf0fd	wall	54	17	act3-jungle-pygmy-a3/wall_7_16_1	jungle1,jungle2,jungle3
+17dd3e16c9a59235c390903e1e27a8358b7d19d875d30920e051b0e4218d9148	floor	160	79	ruinedcistern_floor/(0, 30, 3, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+17eb6f7f9d46683d745eacadc54a84f648b40476c4de117a705e1cb82241b6b0	floor	160	79	ruinedcistern_floor/(0, 38, 6, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+183a35382f0bb56d2061fd38aec85fbfeb498e2837d47c795c0953b4a4e161bd	floor	160	79	frozenriver1_floor/(0, 7, 15, 3)	frozenriver1,frozenriver2,frozenriver3
+184849e036679497beb38f14ab291f20986a52b24a3d8ecd15542b73832e881a	wall	98	188	expansion-icecave-interior-a5/wall_1_0_17	frozenriver1,frozenriver2,frozenriver3
+18e1bea533f2929df9d8a5aeba09b6de6355b225462b878e5d2275c4419c2c2b	floor	160	79	ruinedcistern_floor/(0, 30, 5, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+18f6b6a40e4e1c85e48b68292df9b77c4946127bf803dc0459f5499c69de06c7	floor	160	79	ruinedcistern_floor/(0, 38, 11, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+193029cfa435a1d012183d1132f1110a9cc29a7d22adf40c1bc3e16cd19ffb4c	floor	160	79	jungle1_floor/(0, 10, 34, 0)	jungle1,jungle2,jungle3
+19b46a447a26ee22d18f0b7877dbb31838a62aa26a1a707b40f796abdf9a5c4f	floor	160	79	jungle1_floor/(0, 11, 14, 0)	jungle1,jungle2,jungle3
+19c239e0c131f7dc91871606c43f89cdd5a357d3ab737bc999b08800e9977765	floor	160	79	ruinedcistern_floor/(0, 30, 4, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+19cdd356679a63fcae432451ee4dc9fd0f859a1cfc906500de251ff08ca0d905	floor	160	79	jungle1_floor/(0, 12, 8, 0)	jungle1,jungle2,jungle3
+19f0f948e3915cc9e94555433928a6613c64c7c57da3a88b8b991585c51a9e48	floor	160	79	jungle1_floor/(0, 29, 10, 1)	jungle1,jungle3
+1a0272817a71b156ddfd4f18d498313e06c6271827524a52e0510d23951698d5	floor	160	79	frozenriver1_floor/(0, 5, 9, 0)	frozenriver1,frozenriver2,frozenriver3
+1a5670b0a8a2ae96bc0b76e40b9860c33fdf9d1a02a867ff2f118865de24c2ac	wall	99	124	act3-jungle-ruin-a3/wall_1_14_12	jungle1,jungle2
+1a734ea978a27c1141a25f3ba814eaebd250bfa64f42a5a0393486326223ce11	floor	160	79	frozenriver1_floor/(0, 2, 18, 2)	frozenriver1,frozenriver2,frozenriver3
+1b0ae6c9184f526120c7ed934b86ef5410e1a52e6dedacba30062c96ab004084	floor	160	79	ruinedcistern_floor/(0, 39, 20, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+1b10d4ca57f617b736a4a8de8fd01ff66623ef07fd9d3a9b3bfce12b00324923	floor	160	79	jungle1_floor/(0, 13, 23, 0)	jungle1,jungle2,jungle3
+1c0e454c4090501e601dd1484222c00e582d0c121de0c18eddfe07a7d5948b06	floor	160	79	ruinedcistern_floor/(0, 40, 3, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+1c2a592a73542aac87de0ea2da0c69d755ac042aaa5fbfbc1f5150eed637cd8a	floor	160	79	jungle1_floor/(0, 12, 50, 0)	jungle1,jungle2,jungle3
+1c2d2156daefadb55589bff8fef3c730dee3bfa361abb3cc069a834287008393	floor	160	79	jungle1_floor/(0, 10, 46, 0)	jungle1,jungle2,jungle3
+1c35de3b52af02d51aba50991b1f070e748c8d36730ddbd006d862ae5698f99b	floor	160	79	frozenriver1_floor/(0, 1, 5, 2)	frozenriver1,frozenriver2,frozenriver3
+1c516bfdd11569690d443b823d9134254f72039acecad4922fa86250958d80f0	wall	80	174	expansion-icecave-interior-a5/wall_4_1_4	frozenriver1,frozenriver2,frozenriver3
+1c6602c0156ffbedfbfe4ef259009d7354f4503d67852b2e0ece53d16e6abbda	floor	160	79	jungle1_floor/(0, 11, 3, 0)	jungle1,jungle2,jungle3
+1c8b7cd5ed00cfbbc37778cd6aed455c6488519fd1034654e4697c5793045d5e	floor	160	79	ruinedcistern_floor/(0, 39, 3, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+1d15187330e7db2649ccc403c1aea7b10cd1461041b214c02481b5f872108cb9	floor	160	79	frozenriver1_floor/(0, 5, 10, 0)	frozenriver1,frozenriver2,frozenriver3
+1d1fa4c6b21ddfb1859854a6c1d06d635581f1aed19ec97a3eef82fda16b72f8	floor	160	79	jungle1_floor/(0, 10, 59, 0)	jungle1,jungle2,jungle3
+1e4d7b17debf360e792ad3de7d059dc6d8be71d80c0086baece024ffcf41dfdb	wall	61	58	act3-jungle-ruin-a3/wall_2_14_19	jungle1,jungle2,jungle3
+1eb64a1e45d5fbd31e04c4e08181c6c19944bfb5ad87548d5e63b69fa0dbb064	floor	160	79	frozenriver1_floor/(0, 1, 5, 3)	frozenriver1,frozenriver2,frozenriver3
+1f1489fac2592e932079cb42298208276e8ad5de613dbfe163a16415aa074171	floor	160	79	jungle1_floor/(0, 10, 39, 0)	jungle1,jungle2,jungle3
+1f53ea6b630c98092f8b3831df6fb6ccbad0d999615029255f008f2c633b06a8	wall	93	189	expansion-icecave-interior-a5/wall_2_0_13	frozenriver1,frozenriver2,frozenriver3
+1f8feda0e8d2770b0a1c01d9f9583de47b5cbb0be97cb9b2031a37c8b4e9034e	wall	134	262	act3-jungle-trees-a3/wall_1_10_22	jungle1,jungle2,jungle3
+1faabc1988f5e29026545011615120e600277f544e6eee4855449241b695a9dc	floor	160	79	ruinedcistern_floor/(0, 40, 16, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+1fea1911215eb4dd9e0b510ab6d41b2c684726bce96ba56ef1d12279355e06df	floor	160	79	jungle1_floor/(0, 14, 14, 0)	jungle1,jungle2,jungle3
+1fef388f6c6b6989663f6dbdb26d7ac1ade113405b20db9bc1fd9fbab9b53e48	floor	160	79	jungle1_floor/(0, 12, 48, 0)	jungle1,jungle2,jungle3
+2011de18515c4a56ce9268d7ed28ce2d8af3403615cd464747256ad28d566c1c	wall	80	172	expansion-icecave-interior-a5/wall_3_0_3	frozenriver1,frozenriver3
+20a762a53d8b3694d119250974cfc95b37b2e74d38c2b34d2f23324b6d9affea	floor	160	79	ruinedcistern_floor/(0, 40, 37, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+20b8ec0d0a0bef2931fd4ea1f9cadb5e0a46b713b4774c0333a8bbfbac243868	floor	160	79	frozenriver1_floor/(0, 2, 16, 0)	frozenriver1,frozenriver2,frozenriver3
+21759154b3a3eaeabb330aa1a23edfd8ee99efb1d7e750f386575fd9f43cb090	floor	160	79	frozenriver1_floor/(0, 1, 1, 8)	frozenriver1,frozenriver2,frozenriver3
+21cd74e1f118de3020065f5b7f5a57df6f33af5d94f572a4301079aa5fa69299	floor	160	79	frozenriver1_floor/(0, 7, 38, 0)	frozenriver1,frozenriver2,frozenriver3
+21e917560ef63a64bfdb05711c3b7f0839d3ad3c36d94796fcb6b4e5902af8bb	floor	160	79	jungle1_floor/(0, 13, 57, 0)	jungle1,jungle2,jungle3
+2205849cefc6f3eef415326bb6bb065e1ae7646a881897a973dc6ea0e18b9afe	floor	160	79	frozenriver1_floor/(0, 2, 6, 1)	frozenriver1,frozenriver2,frozenriver3
+221ba22a76e4427e913c4bd95718a224474015cf61b703406a669d5242f00518	wall	89	93	act3-jungle-ruin-a3/wall_2_14_11	jungle2
+224a70f9c65960ccbfe1d99615a55b684b032ad6512b5b5450f3b0a3eaeba286	floor	160	79	frozenriver1_floor/(0, 2, 0, 1)	frozenriver1,frozenriver2,frozenriver3
+225f5ac4f3c0297f8403ff8ea9f45b15222a50941cbfb5b245080dc157394241	floor	160	79	jungle2_floor/(0, 29, 0, 1)	jungle2,jungle3
+22bb6c7782234b509be10488af61582b434190bd59aafa4e97ec4d94eb64fc86	floor	160	79	jungle1_floor/(0, 14, 28, 0)	jungle1,jungle2,jungle3
+22e354c0541e1236b6eac89203404c8e95f8be7880d63a0900c4c8f13cd13cca	floor	160	79	jungle1_floor/(0, 14, 16, 0)	jungle1,jungle2,jungle3
+2364c4a3598ad3b580c93b72bbd632b9484b7f15c1bf953a6c5dec99bee0e7d5	wall	55	99	expansion-icecave-interior-a5/wall_7_1_2	frozenriver1,frozenriver2,frozenriver3
+239814db1a7ac18291b0b2939e77f4a63e074ac8e784d3507e9b52e389880267	floor	160	79	frozenriver1_floor/(0, 5, 3, 0)	frozenriver1,frozenriver2,frozenriver3
+23a42aefb456e2a9b8c4830b0eb06a1fa7b31ebb1a9a8ceec7a7609421c570fe	wall	80	157	expansion-icecave-interior-a5/wall_3_0_0	frozenriver1,frozenriver2,frozenriver3
+23de0e5907c171b4c10f4e0dc435bbe8365c4aba624d4ba71b4a19704c075668	floor	160	79	jungle1_floor/(0, 0, 19, 0)	jungle1,jungle2,jungle3
+23e60a771b434ce64f7753a048fe08f969921bd69a5da5ced7f99b7afce95468	floor	160	79	ruinedcistern_floor/(0, 40, 45, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2433f9b91452de9020d10c66b679467e27aca753c0d46ef0a6510d94f722eb8c	floor	160	79	jungle1_floor/(0, 13, 11, 0)	jungle1,jungle2,jungle3
+2478edff3d222460c9c55b6bf37b3ad5de664cbd32f1c6088025aa4195b8010c	floor	160	79	jungle1_floor/(0, 15, 54, 0)	jungle1,jungle2,jungle3
+248186fdcd5820b9afb8f72c7901c2cbf7972682dad9e7c9e65c05d700ebd306	wall	156	85	act2-sewer-walls-a2/wall_1_1_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+24cf9ca48aae856665a02cf5e71d486fd76cdcaa7fca97e2a8fe448ad49c6f60	wall	102	89	expansion-icecave-interior-a5/wall_1_1_5	frozenriver1,frozenriver2,frozenriver3
+24d97d90f911a2817a0dcb7aa37322e4d44bd0e5f2d05f724bfb8dc1c3190ef5	wall	105	172	expansion-icecave-interior-a5/wall_6_0_0	frozenriver1,frozenriver2,frozenriver3
+252d3222984c0e2a4c80906cb38038d2e95e750bd06c6860041dcd4d00a08720	floor	160	79	ruinedcistern_floor/(0, 40, 4, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2549e33908cc1347a2701589b335b1c09e48d2a19858a2a01129b38e51cf158f	tree	27	40	act3-jungle-trees-a3/tree_14_0_17	jungle1,jungle2,jungle3
+2563e05a35732964d14e3d42cd20c7e6aa3020bee696aa933643bc24e576341a	floor	160	79	jungle1_floor/(0, 10, 53, 0)	jungle1,jungle2,jungle3
+259b99a10a006d4acbf4d61d015c9d194c870b68cfa15364bba1e7c8a459f9ea	prop	83	63	expansion-icecave-interior-a5/prop_12_5_3	frozenriver1,frozenriver2,frozenriver3
+25b87f740d3f66661cca409555e206f59f20b9eb357a2ea83d6ea26cda95a08b	wall	94	179	expansion-icecave-interior-a5/wall_1_0_8	frozenriver1,frozenriver2,frozenriver3
+25d4aa56f18991e9f1285ce2ddc47437de2d709f6f08740e18053c61e52130af	floor	160	79	jungle1_floor/(0, 0, 24, 0)	jungle1,jungle2,jungle3
+2698a54f78d5ced0977d22446faa6516303ad30334a09b40556979822bdd73ee	prop	51	144	act3-jungle-treegrp-a3/prop_12_20_1	jungle1,jungle2,jungle3
+26a68b4caf17426306e0c18dad7928dd4827c49eca5cfaad3e81128b9e852ac7	floor	160	79	ruinedcistern_floor/(0, 40, 22, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+26f1685788a429b3e7755ce065892e77997c0358bbddbdddc07aaae35fff08b8	floor	160	79	jungle1_floor/(0, 11, 25, 0)	jungle1,jungle2,jungle3
+27126a6b9379f83f0f7bdae2738a012aebe8039c98eb9d7e6c472855fd48f569	wall	90	105	act3-jungle-ruin-a3/wall_2_14_13	jungle1,jungle2,jungle3
+275093cb78a0166f6a6b6fbcc3574d2c0e9956ef44c3daa0b1cf010db83f6020	floor	160	79	jungle1_floor/(0, 11, 1, 0)	jungle1,jungle2,jungle3
+27859ff6250c98c50211e8ecf47890404cf3916b35130aad723f685fdad71876	tree	134	154	act3-jungle-trees-a3/tree_14_0_8	jungle1,jungle2,jungle3
+27fe07040d10094fed0aca642585a4f9792846609cf9068009e1508744597631	floor	160	79	ruinedcistern_floor/(0, 38, 10, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+28280fc3a3b4b1e2429634ad2cf3b57ab9e646148c79d2101aa2eda4accce5cb	floor	160	79	jungle1_floor/(0, 1, 13, 0)	jungle1,jungle3
+285e82d1286047444fc1fdd6461dd598cd0011240903f69056eea17ff0baa80b	floor	160	79	jungle1_floor/(0, 16, 19, 0)	jungle1,jungle2,jungle3
+28c7a60faa434fb663d6b19de872a81e6c8ea662948743fd4071e35c5a929874	floor	160	79	frozenriver1_floor/(0, 7, 5, 0)	frozenriver1,frozenriver2,frozenriver3
+28ca911c9fa9e39f351df99da4a789fd064a7eb2ca8e3fdd359bd5aa4a6a1d96	prop	56	143	act3-jungle-treegrp-a3/prop_12_20_3	jungle1,jungle2,jungle3
+28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29	floor	160	79	frozenriver1_floor/(0, 7, 0, 0)	frozenriver1,frozenriver2,frozenriver3
+2942c83cc43d6aadff95a02ab83e9f3513a44a939e097356733df59969e1e2c8	floor	160	79	ruinedcistern_floor/(0, 0, 2, 1)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+29ab02c8b86fb0b046a1fc7460340713e01492cbe3312e3226e71ff960977439	tree	150	277	act3-jungle-trees-a3/tree_14_0_18	jungle1,jungle2
+29f53826ff780e631597edc09b6fcd4a0ab47bc0a7545c1ab0c97f7a6b173b16	floor	160	79	ruinedcistern_floor/(0, 40, 50, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2a03ac039f02ac7287bde2cc58a909a43184b5fa60b76b663434ac2d959524be	floor	160	79	frozenriver1_floor/(0, 6, 23, 0)	frozenriver1,frozenriver2,frozenriver3
+2a8767eb5631943b23513181577b39c43ab6ad780c13a143a0400db25bfdb8f6	floor	160	79	jungle1_floor/(0, 11, 33, 0)	jungle1,jungle2,jungle3
+2aa2ab82960138556f7568fefb0ff9ca50f2c98e83546e354ccbeb0131c480ff	floor	160	79	ruinedcistern_floor/(0, 38, 18, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2ab7dcfbcd1d341169da984ad2f127bd554626b25bbbaa3b7dbad3be79c50a97	wall	50	138	act2-sewer-radament-a2/wall_2_4_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2ad425cf883178d337ed5a9659690b1547a0a3d9de3ec0fd1d79f5f2978701d7	floor	160	79	frozenriver1_floor/(0, 5, 5, 0)	frozenriver1,frozenriver2,frozenriver3
+2adda54cc53521a7cffb92fb1fb350763c087c7ba2b5f68b70aa1b51a9f5261d	floor	160	79	frozenriver1_floor/(0, 6, 10, 0)	frozenriver1,frozenriver2,frozenriver3
+2b0c45eda16c38591417b2f79941c9921288f32bf392769a781d82381a37b150	wall	131	260	act3-jungle-trees-a3/wall_2_10_26	jungle1,jungle2,jungle3
+2b21f169890408369259fd9f5ab825c8fe3181c52f0dd181f7320a34b30d24f1	floor	160	79	jungle1_floor/(0, 12, 2, 0)	jungle1,jungle2,jungle3
+2bfc3152aef1d2804eb3f3cd2bc284c30918a1c3b4ea009e258a37bc0598942c	floor	160	79	jungle1_floor/(0, 10, 62, 0)	jungle1,jungle2,jungle3
+2c1175d2c162babb0cb62121f5669c132636c7ef0913a27589382f8269f9cd9d	floor	160	79	ruinedcistern_floor/(0, 39, 2, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2c2aca4f1b8ffd3ce2c2aab871c0901bc7d4d8b8d8bead804b3b16db95444ed8	floor	160	79	frozenriver1_floor/(0, 7, 13, 0)	frozenriver1,frozenriver2,frozenriver3
+2d491cb3882e26ca77c1493f07db178c00d4ece8bf440e60c7feb17ee52de9b4	floor	160	79	frozenriver1_floor/(0, 7, 15, 2)	frozenriver1,frozenriver2,frozenriver3
+2df482d05be092dae4b551e43f7d7f4efc6dcac376b8712682b6661f34ce5968	wall	112	460	act3-jungle-treegrp-a3/wall_2_10_1	jungle1,jungle2,jungle3
+2e3ce910b5da2c0dd1872e26c7539a3f81ea75fc25bad0d5f796a4307db3b95f	floor	160	79	jungle1_floor/(0, 10, 60, 0)	jungle1,jungle2,jungle3
+2e439831e87e603fbcc420a2b36292a43f138390215697304669092d226d6840	wall	80	155	expansion-icecave-interior-a5/wall_4_0_6	frozenriver1,frozenriver2,frozenriver3
+2e669e18fa81d9f58042aac64106ec1fd75c851ef1133462ebf0e8a188cc9d62	prop	51	143	act3-jungle-treegrp-a3/prop_12_20_0	jungle1,jungle2
+2e730c73c1224d2b28f040e90a06c8fe1222ff82a0555277f1abed74065aebd6	floor	160	79	jungle1_floor/(0, 0, 2, 0)	jungle1,jungle2,jungle3
+2e939b16f636918c0b79767b79b14d28368bc4bec31831b8eeb1c76f1acad7e2	wall	95	173	expansion-icecave-interior-a5/wall_1_0_13	frozenriver1,frozenriver2,frozenriver3
+2eaf0e59b5f515c85c93a8c54485b891ebaf919e4c8933c5336392e3bf8bf8c8	floor	160	79	frozenriver1_floor/(0, 2, 14, 0)	frozenriver1,frozenriver2,frozenriver3
+2ec51e7f59bf04dc7d2059606e401451d4d4dbefe6bfcf6a4059cf3f57bb07b9	floor	160	79	frozenriver1_floor/(0, 7, 10, 0)	frozenriver1,frozenriver2,frozenriver3
+2ed97ce8aab824dd3cd086efff3fcb62d50dfabe2469afb2bfba14954e7e5653	floor	160	79	frozenriver1_floor/(0, 7, 13, 1)	frozenriver1,frozenriver2,frozenriver3
+2f065e2e434ecfa1ca9f95c137ec2bd9f7abf442e98ec1fef802f24bb89e5ab8	floor	160	79	jungle1_floor/(0, 16, 21, 0)	jungle1,jungle2,jungle3
+2f0863fbbb1a58b9772d28de7f094e77613259eb5c7210fdd9fada4e12ca648e	floor	160	79	ruinedcistern_floor/(0, 38, 0, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2f7b2c5cc8f87ec02f913da570d7eb54f4267f6824d6cb574e68f19f635513fa	floor	160	79	jungle1_floor/(0, 11, 48, 0)	jungle1,jungle2,jungle3
+2fa319c3a50b3d6dd3887e99c258b14117bbbaa4188d7d1a5b3d298a11106edd	wall	45	147	act3-jungle-dungent-a3/wall_2_15_0	jungle2
+2fc451a3c0ca6420fcc4272fc17e4c4c5f505168c53e02bac6d079041474e712	floor	160	79	ruinedcistern_floor/(0, 40, 48, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2fc866a12f7bd43694ebf5c8f9a90d209e01ca8fcaeec268fee077a701452fe2	floor	160	79	jungle1_floor/(0, 10, 38, 0)	jungle1,jungle2,jungle3
+2fd6f94eb2fac8b9221cc2fe1036441d9475acfc1b60606278ad71084473b3b3	floor	160	79	jungle1_floor/(0, 0, 39, 0)	jungle1,jungle2,jungle3
+2fd9ee1a4fec8deaa046088b74e7e859d2fab442eb8a9f01465fb4272b19d88a	floor	160	79	jungle1_floor/(0, 11, 9, 0)	jungle1,jungle2,jungle3
+3008e7727e118c9867793559c1b8f2f88e1a233603e45e996c280a18a9c5e359	tree	47	62	act3-jungle-trees-a3/tree_14_0_16	jungle1,jungle2,jungle3
+309bb8b87c47f01f570cacb64351c71396914cde336e671406ad958852b6bcbf	floor	160	79	ruinedcistern_floor/(0, 40, 1, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3153a571eb25cc45f0cbeb696d82a417aaff62f030db455bca1d3991e99fb96a	floor	160	79	ruinedcistern_floor/(0, 40, 41, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+31b66f6b962b68f2feff9453a735d45d3ec7d7fa0e23e3c4b21486d1ef3227b9	floor	160	79	jungle1_floor/(0, 11, 20, 0)	jungle1,jungle2,jungle3
+324b5d7fbfd397e502032ca2338ee1c14ac755016375a8a68950a5ee40aa6bef	wall	159	126	expansion-icecave-interior-a5/wall_7_1_1	frozenriver1,frozenriver2,frozenriver3
+32e86a0fbd18954932b01f7bec76b7b3bb2f9f6435b2952f8c25101c1931630b	floor	160	79	jungle1_floor/(0, 14, 42, 0)	jungle1,jungle2,jungle3
+33174223859bf1a56bf58b1a925e6296834624cf69c80cf4524d479ba90635ff	floor	160	79	jungle1_floor/(0, 13, 47, 0)	jungle1,jungle2,jungle3
+3357c7c292494fd0aa7ffe263ea247b50dfdb09fa9e9b60daf0337c3384c29d5	tree	104	248	act3-jungle-trees-a3/tree_14_1_6	jungle1,jungle2,jungle3
+33646e8016df156651091a723fb4680e272a7dc7b70234b671f273f73a8dc23b	floor	160	79	ruinedcistern_floor/(0, 39, 27, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+337c17d797aa2ab756fc4fa7ea28c99224980c3cb19489dd44505af2b6bb7998	floor	160	79	frozenriver1_floor/(0, 7, 36, 0)	frozenriver1,frozenriver2,frozenriver3
+341f54a22a81ac7f5810c4e0d0b8c192c7aa52e6863473ac87bc69b4bd7de5b6	wall	80	155	expansion-icecave-interior-a5/wall_4_0_1	frozenriver1,frozenriver3
+348e7369f74fea764c0495bf0eb21c664aa534f0c895f4d8a6777d32c46e6b06	floor	160	79	frozenriver1_floor/(0, 2, 15, 0)	frozenriver1,frozenriver2,frozenriver3
+34c10bb7f24be5e0d84f0483e49ccaa6c24bcd20e27d6a9a337baea96cc71313	floor	160	79	ruinedcistern_floor/(0, 40, 28, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+34fe2deb0635abf6120e2717ac63f35f8fa48127998861b36dd13b5304808ef7	floor	160	79	ruinedcistern_floor/(0, 39, 39, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+350dd0baf81ff21503542a664685909978601040ff6735ac81d7b612e9a22ba4	floor	160	79	frozenriver1_floor/(0, 6, 21, 0)	frozenriver1,frozenriver2,frozenriver3
+3525d5b57a2dd42674023b6bde94651d36f60c29f24eaca9d683de656fcae00a	floor	160	79	jungle1_floor/(0, 10, 52, 0)	jungle1,jungle2,jungle3
+357c9a854b16dbef8f35a1857f191be48a7296956a1d8fd7672881b62f842124	wall	102	467	act3-jungle-treegrp-a3/wall_2_10_2	jungle1,jungle2,jungle3
+35acdb2de592647f62b0ed88b53d02e402b89f050fd86f70b6ed5ce66882545b	floor	160	79	jungle1_floor/(0, 13, 36, 0)	jungle1,jungle2,jungle3
+35b3cae7de4794d8e52a3a08c446c5a4216907d0ff237f788125807b47cb459d	floor	160	79	jungle1_floor/(0, 0, 1, 5)	jungle1,jungle2,jungle3
+35d3c66d8c415a0ada8617468647cedd2bfcd5a89e9a230efb216212174b727e	wall	123	306	act3-jungle-treegrp-a3/wall_5_10_2	jungle1,jungle2,jungle3
+363f294bb454e883a0529e6c729df67674ff8cfc5bb2f16b70f5d5adea51ce3e	tree	160	216	act2-outdoors-palm-a2/tree_14_0_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+365dc4e642a834eb54610c17ebf1d040d2783fdffb545cb46b1cf9745a36b58d	floor	160	79	ruinedcistern_floor/(0, 40, 35, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+368dc43424a385f3f7e7674d20548d028c0652f51f0a0fb3439718c186c98506	floor	160	79	jungle1_floor/(0, 1, 0, 14)	jungle1,jungle2,jungle3
+36d42d94ecb7eac39074eb4f31f78f2558115b224adb74ab6eb53ce8ddb1c545	wall	110	251	act3-jungle-trees-a3/wall_2_10_20	jungle1,jungle2,jungle3
+37028fa6a634bdd5e2448a2ec9be5a4a00443e811fea97e830d4c250f71a02d7	floor	160	79	jungle1_floor/(0, 12, 21, 0)	jungle1,jungle2,jungle3
+37a85651f34c8d596280ab49847582f31bea1c0710145a7766eb1e23e14ea04a	floor	160	79	ruinedcistern_floor/(0, 38, 8, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+38032b1939249e6171ec06ab8267e7330aceb22d08f6d642b833e438a62a1dc3	floor	160	79	frozenriver1_floor/(0, 7, 39, 0)	frozenriver1,frozenriver2,frozenriver3
+385b30a0f8dfa31dc5eaaec54ee9e6bf650e6144495473eee3e9a01c96a770f4	floor	160	79	frozenriver2_floor/(0, 1, 6, 1)	frozenriver2,frozenriver3
+38e0fe325cb4f4e04f3ae98d5c8f58cfa183f45c61b515f2f4bd958658d647e1	wall	80	110	expansion-icecave-interior-a5/wall_3_1_0	frozenriver1,frozenriver2,frozenriver3
+39019837e07f07e37a713b53897135bcad05f8f3d08671b43d29c18674a5734a	floor	160	79	jungle1_floor/(0, 1, 3, 0)	jungle1,jungle2,jungle3
+3940bd8d0e122a005d06bebd9bb2e084360540d84001020957c0b58ad465aa6c	floor	160	79	ruinedcistern_floor/(0, 40, 46, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+394283d68ce85ae053fed5eee3ab442879c711220f29446e26c26e2f2d7e79e4	floor	160	79	jungle1_floor/(0, 11, 60, 0)	jungle1,jungle2,jungle3
+39afbb63187726c2e9eea157abec087b3b6e264e870d0cf1edce045bd88c55ba	prop	56	100	expansion-icecave-interior-a5/prop_12_2_2	frozenriver1,frozenriver2,frozenriver3
+39d019d81726b37a7dbe42fea805fcd33707d70aa3ce1d0e1b8e3c660feef7b6	floor	160	79	jungle1_floor/(0, 13, 22, 0)	jungle1,jungle2,jungle3
+3a0cb47530dd366c223a909457b8d56cbac7e9adbeb3dea3524757b9aa5305eb	floor	160	79	ruinedcistern_floor/(0, 38, 53, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3a33b8d6afbfeb7a1533fe885ddf39d8839fe3cada7ba1e51222146e16b018c0	tree	110	133	act2-outdoors-prickly-a2/tree_14_3_6	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3a3472740a37eae5dc65ae17e4ee94d5548071e2b53c0f123a17c2342d0e8909	wall	100	225	act3-jungle-trees-a3/wall_1_10_21	jungle1,jungle2,jungle3
+3aa00956ca5cd2e3e8f46410f22a5c9132bb5358e5d8c4633129c67ea7968369	floor	160	79	jungle1_floor/(0, 13, 60, 0)	jungle1,jungle2,jungle3
+3accef74cb24bb6e983414cc2a5733f8882feae3dc514705b2a1502ff581a829	tree	47	66	act3-jungle-trees-a3/tree_14_0_15	jungle1,jungle2,jungle3
+3ad8332d05740f1174778336f60d853d570969301d4d281c007414e4ddbde3e5	floor	160	79	jungle1_floor/(0, 13, 25, 0)	jungle1,jungle2,jungle3
+3addf9600fe7e2402068428e9841ba3e81ad7f47c1cdbbe85344fd1eccfc4db7	floor	160	79	ruinedcistern_floor/(0, 39, 22, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3b114d041ee94f56c2de0acc547bb2991e8c26a14e6d468b2574bd271f2fb384	floor	160	79	ruinedcistern_floor/(0, 39, 30, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3b290f9076fc0f96643f21184d7557290c43f7ac44b6754565a584440b8c1bb5	prop	67	79	expansion-icecave-interior-a5/prop_12_5_0	frozenriver1,frozenriver2
+3b48a66049f2b5675b9d20ea4ab0558dd812a9874d832807b6853cc2f9bc2a65	floor	160	79	jungle1_floor/(0, 14, 46, 0)	jungle1,jungle2,jungle3
+3b733814d3d9a0148542f672bec4916afed97f4c81885949f144956560f9bb21	floor	160	79	jungle1_floor/(0, 16, 36, 0)	jungle1,jungle2,jungle3
+3b9faf45de735d6687718a500fc10520417688fc3e7a240f8489f277d9629043	floor	160	79	jungle1_floor/(0, 29, 11, 1)	jungle1,jungle2
+3bad0ef30169a92941e76bf9a83fc22abbdc65eb8ba11bdc4a39b10040ce911c	floor	160	79	jungle1_floor/(0, 16, 17, 0)	jungle1,jungle2,jungle3
+3bc1dfa98678620a42117f6b98d11d4d7cae03c6214a52b91d7727913567c6ac	floor	160	79	jungle1_floor/(0, 10, 24, 0)	jungle1,jungle2,jungle3
+3be9a5ef7edd990a32ceb4ca84e53893a9ba1f7b8f63759b913a29c9683b52fc	floor	160	79	frozenriver1_floor/(0, 6, 3, 0)	frozenriver1,frozenriver2,frozenriver3
+3bf1dbd557c42b74738f3445419cf50222a8ed156729c3a2700a87cfce6487c0	floor	160	79	jungle1_floor/(0, 10, 47, 0)	jungle1,jungle2,jungle3
+3c0171927f011af0304136d71ac7af059390f64f090344a9b0e4c974173b78a6	floor	160	79	jungle1_floor/(0, 14, 12, 0)	jungle1,jungle2,jungle3
+3c2e46cc91a8b3b55f19e8d8d2fe2b0acd37064e3114def4b25ed7fddecc5f02	floor	160	79	ruinedcistern_floor/(0, 40, 55, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3c31f944c08adc6e94a4611d068fdb563914a7f3169047f022880b3510a7b0da	wall	156	176	act2-sewer-chamb-a2/wall_6_2_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3c5df2c2b2d18721d873d26d4918fcb21a85140798ba4322ceaa5caf7e59c5fc	floor	160	79	jungle1_floor/(0, 11, 30, 0)	jungle1,jungle2,jungle3
+3c73395d5eece0a54c235d8faf566cf060e80177f506a4b8aea2626b80f26555	floor	160	79	jungle1_floor/(0, 14, 18, 0)	jungle1,jungle2,jungle3
+3cc8a889b603249eefcd501b8687af9ead99eec94a0505b8672fa0defc9ca76a	floor	160	79	ruinedcistern_floor/(0, 40, 2, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3cd19d9577e11b1cc2f5c12a31d3efc5f09d6db17074d575b8a7b2be8ebdcbc4	floor	160	79	jungle1_floor/(0, 10, 35, 0)	jungle1,jungle2,jungle3
+3cdd2dc1cfc77dcce823eea398ea232a3fc53ac7111cf570ac9ce450b91875f6	wall	88	388	act3-jungle-treegrp-a3/wall_2_10_7	jungle1,jungle2,jungle3
+3cff11f4b173ce9f5d92e5bbbe6ae5278f29f3553c81c6852eefcba3d4be0e12	floor	160	79	frozenriver1_floor/(0, 2, 2, 0)	frozenriver1,frozenriver2,frozenriver3
+3d872570c412f499784022cefebbf13ef1c74e2254dc67b05f20c05f0a0d2319	floor	160	79	jungle1_floor/(0, 1, 17, 0)	jungle1,jungle2,jungle3
+3d8d36f81da459f5588a4a32b6e6fcaa62d1016af2cac918e6f46976b8525a8a	wall	158	406	act3-jungle-treegrp-a3/wall_6_10_0	jungle1,jungle2,jungle3
+3db96f0aa0e49cac28434cef812fb88380751552c96f5edcba4461b9f11d2b17	wall	102	226	act3-jungle-trees-a3/wall_1_10_32	jungle1,jungle2,jungle3
+3dc334ba5d33e538067efbb8881f196ec59ca4dde4655a6faa8a2d40de5677ce	wall	140	170	act3-jungle-trees-a3/wall_1_10_34	jungle1,jungle2,jungle3
+3e05217a470d9ca9a808be5b18f924cc38bf70d592f258f7812ae8a5ac74205a	floor	160	79	jungle1_floor/(0, 16, 7, 0)	jungle1,jungle2,jungle3
+3e500288a6a02a7867a39f334cc7db260a3732014cb61a3db0234c41b4182b8e	floor	160	79	frozenriver1_floor/(0, 2, 19, 1)	frozenriver1,frozenriver2,frozenriver3
+3e8ec02e8016631bd9a17234e5a22c06b1313ad4f3ef32cda867aa105416d292	floor	160	79	jungle2_floor/(0, 14, 8, 0)	jungle2,jungle3
+3e90f02a52825acf695b03cae0ee5f14a4190041ae8e20fdd5f2b3df1473b55f	floor	160	79	jungle1_floor/(0, 13, 44, 0)	jungle1,jungle2,jungle3
+3ea530481e9546fcc9a63d51c84c2d00878545ceb3848c6117547164a2291432	floor	160	79	frozenriver1_floor/(0, 7, 35, 0)	frozenriver1,frozenriver2,frozenriver3
+3ee597fb3e9ac67177aa7f2ebeb4c8474966a196d04bf4a20175b3eadca60949	floor	160	79	frozenriver1_floor/(0, 1, 5, 1)	frozenriver1,frozenriver2,frozenriver3
+3f8688f6cb5416ef7ea2a3b6042a79ab9ab82a6d06fbfbdd722adaead0dd83f2	floor	160	79	ruinedcistern_floor/(0, 40, 11, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3fb61a9dd19774cf6d666903f1bba28ccf49d42542bc2f15d2655361f70e064e	floor	160	79	ruinedcistern_floor/(0, 40, 14, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+3fbb2a6f1ea9ec7fff3e4e61ee62e04897586a1b383e1f0312448a41df76ca00	floor	160	79	jungle1_floor/(0, 11, 22, 0)	jungle1,jungle2,jungle3
+40a12e22e325775799c4f0c731a0a54d50a2ddd2d09faf4de3ad95c7382dddb2	floor	160	79	jungle1_floor/(0, 10, 29, 0)	jungle1,jungle2,jungle3
+40aae790a5542edd0a1741573b4e9155a426bf6b383ea69c5bc01d7479b4942a	wall	146	183	act2-sewer-walls-a2/wall_5_0_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+40cd9f7985c6282f6b3665f48f1387f19b839a433176de0c256ff7e064f88a1d	floor	160	79	ruinedcistern_floor/(0, 38, 59, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+40d6dd54b6dfc6d0328925308bea517ca77d078f7caf893039361497c497d3e4	floor	160	79	jungle1_floor/(0, 10, 45, 0)	jungle1,jungle2,jungle3
+410b11ce6c198257a21ce21d31e482ef09db87d6562663ee47c54dd5eae6f5e6	prop	99	178	act3-jungle-ruin-a3/prop_12_16_3	jungle2
+4157b701d26c429e06b55d48abedbf6d26a6546821f3b7855a9cc97f9ef5079a	floor	160	79	ruinedcistern_floor/(0, 38, 28, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4191554f8e07f50dd50c3d8e1c1689dfa96c946dd0da588ddf1e060985bf3806	wall	80	219	act3-jungle-trees-a3/wall_1_10_11	jungle1,jungle2,jungle3
+41cc8c4c0752f2c90362e8b5869e3cdd83ac66888519b3d6dda0b6d960872dbb	floor	160	79	jungle1_floor/(0, 16, 10, 0)	jungle1,jungle2,jungle3
+43247def44d680e5970ec5e76d0fd5c3f9588421a4461bd20a6f4da7a9912387	floor	160	79	jungle1_floor/(0, 12, 12, 0)	jungle1,jungle2,jungle3
+43502a09c4576c15f1bea031706d0772ba824503d831089618009ed7c00d2cac	floor	160	79	frozenriver1_floor/(0, 2, 19, 2)	frozenriver1,frozenriver2,frozenriver3
+4402f3b8963f3d6e652b99af1fc7b5afac75902a393aae5d93fc243c6f45a439	floor	160	79	jungle1_floor/(0, 1, 27, 0)	jungle1,jungle2
+44321f00dd69b67f249e16fa859ed7a48452a961b047203535127d7263cbf51c	floor	160	79	jungle1_floor/(0, 11, 0, 0)	jungle1,jungle2,jungle3
+4457985d26fbc0625079e3686260beee434ae8882aeb55a0e332f32a19b553b2	floor	160	79	jungle1_floor/(0, 16, 38, 0)	jungle1,jungle2,jungle3
+446ded4862ea033d24a51cc280b009e6a2b46aeccecfd68cee50be30e18c5cef	floor	160	79	ruinedcistern_floor/(0, 4, 3, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+448f5a3367dfcd723ffaf3534b530a246aa56ac2e4ee9f6a30a7a1e0399ea8fc	floor	160	79	ruinedcistern_floor/(0, 39, 26, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+44cb2270351ccfe05be4d2b4d7319f381940cfa36dd17d036e0aaf21e15a0259	floor	160	79	ruinedcistern_floor/(0, 39, 46, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+44d40e6bea7389becd00853ccc24d1b4389eb63e7f28f99daac5ef425deea5e7	floor	160	79	frozenriver1_floor/(0, 2, 20, 0)	frozenriver1,frozenriver2,frozenriver3
+44ed86d230bb02691a884b7777be902ffe8e23ba617ba86d6d3ab533149f5f5f	floor	160	79	jungle1_floor/(0, 13, 43, 0)	jungle1,jungle2,jungle3
+45029d7911988c88aab0cbc46d1dd6152eb5fae276fe72e9712f6c6c8b91385b	floor	160	79	ruinedcistern_floor/(0, 38, 15, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+45401a04cb8ab41780708b48c21314fa013e54cd498e84da109abbe56384d16d	wall	88	157	expansion-icecave-interior-a5/wall_1_0_12	frozenriver1
+45c300660b84fc95732d92db1de1d161575668e4af6a6c423dd996dc88d9b06f	wall	120	45	act3-jungle-trees-a3/wall_7_10_28	jungle1,jungle2,jungle3
+45eedd93b033fb5a3f908830685a1e3650b99a0ea37558f856dcbe8747f2de5e	wall	80	158	expansion-icecave-interior-a5/wall_3_0_1	frozenriver1,frozenriver3
+46242490e3d0c1c7772c5163b562cbe8c4134da76c150c846d33b2eb800463ce	floor	160	79	jungle1_floor/(0, 13, 21, 0)	jungle1,jungle2,jungle3
+464e3c6e0b7cd1acf1157ac79ccc5d8b6973cf68316d647bc2c7c0fb2cc4c33f	floor	160	79	jungle1_floor/(0, 1, 0, 4)	jungle1,jungle2,jungle3
+46c2e8d99350132623ee297daa4701be2a7bd6e08c95be67de3618c6784c199e	floor	160	79	jungle1_floor/(0, 11, 18, 0)	jungle1,jungle2,jungle3
+46d37a581a80929b199c367d45c2066ea3e269cb3ae26cae208b1e7cbb8a0516	floor	160	79	jungle1_floor/(0, 14, 17, 0)	jungle1,jungle2,jungle3
+46f685992ad637ca2434eb0d471515b376697851c35c81d39c13948df86cc978	floor	160	79	frozenriver1_floor/(0, 7, 2, 0)	frozenriver1,frozenriver2,frozenriver3
+47218a0fd74becf5aeafa79bd1a09ba472a91c7105ab4dd788fb89e1ea568f8a	floor	160	79	jungle1_floor/(0, 13, 46, 0)	jungle1,jungle2,jungle3
+4776a4f932e0e822db2d983553e8c5191184ee230edfd40c78b08c7ac98e659e	floor	160	79	jungle1_floor/(0, 16, 39, 0)	jungle1,jungle2,jungle3
+47a255bf24b1cfa3c053cf648cc6a7f79d7e9a1e903dace3e5d2655a16a6ba80	floor	160	79	jungle1_floor/(0, 11, 17, 0)	jungle1,jungle2,jungle3
+47c79e1b46d2dd92ae65a9ad620b980902a3b6c5b3ad032c1b6731b31546f552	floor	160	79	ruinedcistern_floor/(0, 40, 29, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+47dc73cef3c0a7a48605dbdc1d6aedde529ffae54917e6c2e5504a3317a131a0	floor	160	79	jungle1_floor/(0, 12, 17, 0)	jungle1,jungle2,jungle3
+47ee6881a339101adc24b93929fe2a60796a2d9f208a59c34dfc59a0f24aa638	floor	160	79	jungle1_floor/(0, 10, 61, 0)	jungle1,jungle2,jungle3
+485387e432a68bb6582ad36d0863b183d2fd38ec17637ac2ad5130de9930ea75	wall	117	474	act3-jungle-treegrp-a3/wall_1_10_2	jungle1,jungle2,jungle3
+485540e3d0298d63aed0638ddfd1dbfaa0ce8df4b142707850f557afbb9f7216	floor	160	79	jungle1_floor/(0, 13, 15, 0)	jungle1,jungle2,jungle3
+48ee922386badb1436961e5db281a0a0d8bb116fff247846e3889e3f00dd0171	floor	160	79	jungle1_floor/(0, 16, 11, 0)	jungle1,jungle2,jungle3
+48fcdd4bd949ec643633a261ab390d173a71a1dfd77e6e129f121e87bad3c6b3	floor	160	79	jungle1_floor/(0, 10, 10, 0)	jungle1,jungle2,jungle3
+49238ad0faed99000256e8f57972b1b1cd8e87937f0bf086e39205c1227a05e4	floor	160	79	frozenriver1_floor/(0, 6, 5, 0)	frozenriver1,frozenriver2,frozenriver3
+49307578cf5ce29d3e27923c7722a4436553d26da5d85a7b78512b28800e769e	wall	80	111	act2-sewer-walls-a2/wall_4_0_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4aa796d26b86ab0394640f3934ca736dd8847aa6bbdd932bfd19344f1b9fca4c	floor	160	79	jungle1_floor/(0, 14, 52, 0)	jungle1
+4acb5d28fc4c0cf9577da4e944f65713498e89f98f7c518b395a808276299386	floor	160	79	jungle1_floor/(0, 12, 58, 0)	jungle1,jungle2,jungle3
+4aee13bf30bf24338cfef11ab8bbf0f48a3a9ffbabf841cce522d43ddb308244	floor	160	79	ruinedcistern_floor/(0, 40, 33, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4af9fa3091ebe6a676ba966201593075922d734e2b15fffad17e95e13ff10a4e	floor	160	79	frozenriver1_floor/(0, 1, 1, 11)	frozenriver1,frozenriver2,frozenriver3
+4b2359971fa52826a82aead2dbe5c2a7c116b0303828fe8762e6798707972221	wall	115	431	act3-jungle-treegrp-a3/wall_1_10_1	jungle1,jungle2,jungle3
+4b782c9415168871a2b1a090e592c68ea48c85f21bfb6ec63cfb9f575537c0c6	floor	160	79	ruinedcistern_floor/(0, 0, 2, 2)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4b7e33c6e5aced92b4f1e74e70efe58b466dde8838b80be67930f7e4035279b7	floor	160	79	ruinedcistern_floor/(0, 38, 44, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4b8118afcbc53dc2872097ac5b67974d5910fa037e441024833dd939ad67d4e0	floor	160	79	frozenriver1_floor/(0, 6, 22, 0)	frozenriver1,frozenriver2,frozenriver3
+4b9581bfd1236d7e68ffc7d14c908e87eab3eb904ba4dd702c404ad2119c0cbe	prop	89	147	act2-sewer-chamb-a2/prop_12_2_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4cca5435e218b026e6d84e8eb5bb8da953e722fc3a9853b4586a6bfff024cb22	wall	99	125	act3-jungle-ruin-a3/wall_1_14_17	jungle1,jungle2,jungle3
+4cea7e04ace1a2f7d8edc895aacedb185237f6f4aa3b880ffdc1fbd7066b305f	wall	102	382	act3-jungle-treegrp-a3/wall_2_10_4	jungle1,jungle2,jungle3
+4d1774c700cd301c59b82ccdb36258640749256a84171b28752ca57c67becc58	floor	160	79	jungle1_floor/(0, 14, 40, 0)	jungle1,jungle2,jungle3
+4d2e0eba8900b745776785eb6ff21f9ce0255c64dbadecc3a8c88eac47ea1dab	floor	160	79	frozenriver1_floor/(0, 2, 2, 1)	frozenriver1,frozenriver2,frozenriver3
+4d77f1b1229d237e3ee58e31d87a7e835019579a9a4ebd9bdb9fbe7d4f163883	wall	92	428	act3-jungle-treegrp-a3/wall_1_10_3	jungle1,jungle2,jungle3
+4e57ce0c02ecabedb7ed1c2af5c0123ef27e8f0a6767fbd8f9b576d0624b8003	floor	160	79	frozenriver1_floor/(0, 7, 13, 3)	frozenriver1,frozenriver2,frozenriver3
+4e82ce8d1ad9e3d0a484c8b2fbda97ea5c1d0238d0c1b269aba64ba949d94b45	floor	160	79	jungle1_floor/(0, 16, 49, 0)	jungle1,jungle2,jungle3
+4ea40ed71f7ebef5c8f29191478697e3454b13eeec9257fd1ff946293d34d828	wall	92	385	act3-jungle-treegrp-a3/wall_2_10_6	jungle1,jungle2,jungle3
+4ef44ff7b245cff28104bfc1421fb87e1173797c6d5b0aa70588e9609fb06c7c	wall	80	163	act3-jungle-ruin-a3/wall_2_14_27	jungle1,jungle2
+4f50aa3c92dea03177c9d1808820ed29ba1bed87891eb817b4457997a2ebaf57	floor	160	79	frozenriver1_floor/(0, 2, 5, 1)	frozenriver1,frozenriver2,frozenriver3
+4f56f000faf167e8fff457f7f1cf51d2c23ab03d7f5fd89b1169f88a236f9a48	floor	160	79	frozenriver1_floor/(0, 2, 3, 1)	frozenriver1,frozenriver2,frozenriver3
+4f626da6bed368e1d63e76cade79116f624a9d53765553c7289274b39fc91b1e	floor	81	58	ruinedcistern_floor/(0, 1, 9, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+4fbb78979ffb13b51f788a699d8f1bdca90140cd1c61c4f790eef25f52d72623	prop	67	80	expansion-icecave-interior-a5/prop_12_2_1	frozenriver1,frozenriver2,frozenriver3
+5132622dfc50309a9a087a920e340a8bdbf0c57b8c45952360db39113066b65a	wall	102	212	act3-jungle-dungent-a3/wall_1_15_0	jungle2
+516b30eec78e34873e7429a1e017b1af5fda8b37bb5588f07b5aa5db4641abfe	floor	160	79	jungle1_floor/(0, 11, 15, 0)	jungle1,jungle2,jungle3
+51c330f77fae3f5bf7bfea4b43b08c2784779d4938cb138a28429099b499c214	floor	160	79	jungle1_floor/(0, 1, 6, 0)	jungle1,jungle2,jungle3
+532781c9feb010e9e162fc7fbd9115f7b5a84c65f4fa0981a89dfae30f018bb8	floor	160	79	jungle1_floor/(0, 13, 50, 0)	jungle1,jungle2,jungle3
+533632c147e6435a77e8092ff0590124e3be1bdc2c10c11f6208c2a68888b434	wall	115	208	act3-jungle-pygmy-a3/wall_1_16_0	jungle1,jungle2,jungle3
+5384be81c51bbc37bd66ed791c06c6fea79d087f28de810a345767495989e1a2	floor	160	79	jungle1_floor/(0, 12, 1, 0)	jungle1,jungle2,jungle3
+53bb7502498a5ec135e477f5da2d9b8efd36ee66b44b593a184c38f99d6b6f93	floor	160	79	frozenriver1_floor/(0, 1, 1, 6)	frozenriver1,frozenriver2,frozenriver3
+53bf176fb0cfc9c84c02d6be9806307477420d43bd8c8abad177c37e87897291	floor	160	79	jungle1_floor/(0, 12, 23, 0)	jungle1,jungle2,jungle3
+53de8895727a83070c554523c76c73c99b0a823bbd0d8918cea20a720fbdda24	floor	160	79	frozenriver1_floor/(0, 7, 10, 1)	frozenriver1,frozenriver2,frozenriver3
+53eec6e5df4dcf34fc269d3382c5726b24434e794854b87feb2f1841d4ea7792	floor	160	79	jungle1_floor/(0, 14, 35, 0)	jungle1,jungle2,jungle3
+54244e394e4f14fde5e9fa42f4410c319457f037f6a74d833078b5585600bdd6	prop	95	194	expansion-icecave-interior-a5/prop_12_5_5	frozenriver1,frozenriver2,frozenriver3
+5476c82db59b68fe740dc3cef2f2f22d3aa797ad9f2959cb2e8db60cbc71cae0	floor	160	79	ruinedcistern_floor/(0, 3, 1, 3)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5489e4ab1dff9d312d418631cee6d6f64759d927f340d5478dc4327e55a84d0f	floor	160	79	jungle1_floor/(0, 10, 23, 0)	jungle1,jungle2,jungle3
+548b31e61ee7f73ee7f530fdf5b44e5e835fbcbc3feafb957c3fdea463fa12b3	floor	160	79	jungle1_floor/(0, 12, 27, 0)	jungle1,jungle2,jungle3
+548c88699340efb82c695f3d91c58f1f5e8cec91d082fe8d733fe2c86104b0e9	wall	102	173	expansion-icecave-interior-a5/wall_1_0_21	frozenriver1,frozenriver2,frozenriver3
+549106e7021d5e3d7d7f45241ec99b818673d27793e0e23c2a1a32c48a6b6610	wall	90	189	expansion-icecave-interior-a5/wall_2_0_17	frozenriver1,frozenriver2,frozenriver3
+54b9040c22fc84ce760c3893f66db6e227b1902b5954f99ecf3cd374faa15ee3	floor	160	79	jungle1_floor/(0, 11, 7, 0)	jungle1,jungle2,jungle3
+54cbbaaf24dae5fb11c72acda3f1a14407282d1d15ca13f1f2c043a537e77013	wall	80	104	expansion-icecave-interior-a5/wall_4_1_3	frozenriver1,frozenriver2,frozenriver3
+557401db5a8014a66d6c0f892d2bb52e89aced963dd0ed97fae743fa5dfce79c	floor	160	79	jungle1_floor/(0, 13, 41, 0)	jungle1,jungle2,jungle3
+5576a60c552e0559c9c9d718390bd4dd49e3d4ed542dcf4cbb36efa2f5e30c81	floor	160	79	frozenriver2_floor/(0, 2, 7, 1)	frozenriver2,frozenriver3
+55935aad014d213d105ef8641290f7adcefc041503916984940868f3b81d74a6	wall	52	67	act3-jungle-trees-a3/wall_2_10_33	jungle1,jungle2,jungle3
+55d4a4f7c08e05c032a300875f958b6b4a68d27ba63a1492cf0e99654d0c5026	tree	58	131	act3-jungle-trees-a3/tree_14_0_1	jungle1,jungle2,jungle3
+562aedb7e074fc36a3eeb601bc85f3dd1d1e993f968a3719146b4e844b89f99c	floor	160	79	frozenriver1_floor/(0, 1, 6, 2)	frozenriver1,frozenriver2,frozenriver3
+5643c7958de6883611d36bb8d0360dd513e7b7ed627fc50d4fa35d1e7b528aca	floor	160	79	frozenriver1_floor/(0, 7, 40, 0)	frozenriver1,frozenriver2,frozenriver3
+569e24f4390bed89819b1fba987c142f0e2e9628f763185362bb493b2144152c	floor	160	79	jungle1_floor/(0, 10, 21, 0)	jungle1,jungle2,jungle3
+56d3bceb94ec226f4fa42144d561b00024ea4b4c842b239981c17ee3dd0dbb0a	floor	160	79	ruinedcistern_floor/(0, 38, 47, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+56dc47059d1963fc53e5aea5326467d9906bb41064092d6b0779b31009f36ecc	floor	160	79	ruinedcistern_floor/(0, 0, 2, 4)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+56ff7d3d73c66535a28e994712e5da7e6298f5d9d6849d79a5cc9051c235597c	wall	80	97	act3-jungle-ruin-a3/wall_3_14_12	jungle1,jungle2,jungle3
+578ea95e7aa412a7f078cf1aed45ab056adbd65128cfa91f986d3c5726a24b08	floor	160	79	jungle1_floor/(0, 10, 9, 0)	jungle1,jungle2,jungle3
+57a6a15b5ec6a653c38e897356dd4524eaaf06e4e5c2867f565ef1ffd50e76ef	floor	160	79	jungle1_floor/(0, 13, 3, 0)	jungle1,jungle2,jungle3
+57b0434aa3c5889d5eae703193c2529aa461e5386c94d9206f241378463f7a1c	floor	160	79	jungle1_floor/(0, 10, 25, 0)	jungle1,jungle2,jungle3
+57b3632e0f293f17fc2cc2042a9e71599c3609c68b67b5e535babc4a76f01317	floor	160	79	ruinedcistern_floor/(0, 38, 3, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+57be7dfec16072b3c6974ea3e919088942f509e0feb4dd603005f4f4681f14b2	floor	160	79	frozenriver1_floor/(0, 7, 17, 1)	frozenriver1,frozenriver2,frozenriver3
+58010c94dabeb28c1ca8353f52004e8009ff3ddafd3cff83b9e9f9b611ab5b20	wall	124	170	expansion-icecave-interior-a5/wall_5_1_3	frozenriver1,frozenriver2,frozenriver3
+5831641c4a7ffbbc65961c498ff239c93b09c57615592b1cdc07a54dd9600039	floor	160	79	ruinedcistern_floor/(0, 39, 34, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+583cf213a344f622ec2b01f0ec89423fe951ce8fe0565756d72152506d337629	floor	160	79	ruinedcistern_floor/(0, 39, 47, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+585529fac117cfd9eaab0bc90fc6e7fc2fac4cb926924ebffc9ab3c66d399eb9	floor	160	79	frozenriver1_floor/(0, 7, 8, 0)	frozenriver1,frozenriver2,frozenriver3
+58a6450f86db6e2b9c1b30ae193472afae9e55983fd04145a5a5c9edeb1c8e2b	wall	80	120	act3-jungle-ruin-a3/wall_4_14_10	jungle1
+58e1a27ce64e6d85c421113e697e5757d45763cab20b8d872732358112a25444	floor	160	79	jungle1_floor/(0, 12, 38, 0)	jungle1,jungle2,jungle3
+5987b7f7bd13b71643bf3638c3ee789ac1cd3217a9d70b74b3ac9306ebab8dd9	floor	160	79	jungle1_floor/(0, 0, 0, 10)	jungle1,jungle2,jungle3
+59c79d07595ab98187078c637b9ac786f0df8393918678f1c8ff24acbe25ad8a	floor	160	79	jungle1_floor/(0, 10, 22, 0)	jungle1,jungle2,jungle3
+59df94257c9a7f28ab17b217dbd579387c4d442d5ae56d283b900e0e0540e4ad	floor	160	79	jungle1_floor/(0, 1, 0, 2)	jungle1,jungle2,jungle3
+59ea9ad8779fa634346b92245c4ebf939c9a371f615e38ad4ef2b4448b5ca01a	floor	160	79	jungle1_floor/(0, 29, 5, 0)	jungle1,jungle2,jungle3
+59ec0b86090caa70a1f41dd4ef5098bef71e51c21213d30cf52e1b715c735fa4	floor	160	79	frozenriver1_floor/(0, 2, 8, 1)	frozenriver1,frozenriver2,frozenriver3
+5a2a8c3b80659604a6a69757e3e0b21d401a496fb21148b53da4fb541348b0d1	floor	160	79	frozenriver1_floor/(0, 7, 41, 0)	frozenriver1,frozenriver2,frozenriver3
+5a603ead66f4bf3a927cdddab02e75f666331ad9c9104c2f14e00d04f0ce36f1	floor	160	79	jungle1_floor/(0, 11, 37, 0)	jungle1,jungle2,jungle3
+5a63d39f61501cc01b8002f5dd24f72bec77b019c3493b7472581ba4e558ed08	floor	160	79	jungle1_floor/(0, 13, 1, 0)	jungle1,jungle2,jungle3
+5a76821886c581b9442f3fad2b3cc895349f0f7872f610b382b2157f096761cb	floor	160	79	ruinedcistern_floor/(0, 40, 17, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5b315730f89dd07f9c5c665420fd835b8b84a87f9363c891359fe4a2ca4b3ec9	floor	160	79	jungle1_floor/(0, 11, 35, 0)	jungle1,jungle2,jungle3
+5b36747add7cd45c2c11c4bdaed78fca28abebcafdfbc804ec5b48f24cd85328	floor	160	79	ruinedcistern_floor/(0, 38, 2, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5b5f416b959da1407cc65f936bb794f8de0c9b2b73b03aa086036a2e6e2c0071	floor	160	79	ruinedcistern_floor/(0, 30, 2, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5bad7bf6cc77d8d539e212a56145f7be68c7ccda62fbc77110d370c56f52eb96	floor	160	79	frozenriver1_floor/(0, 2, 18, 0)	frozenriver1,frozenriver2,frozenriver3
+5c125f5b36a953b568ef9115e1cabeb6b0ba2cecc771e52c6835bbf53453c68b	floor	160	79	ruinedcistern_floor/(0, 38, 30, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5c2bc6ca076972a8869727e51de231c2dbc8b8f454ebeba68be6222cd9570f66	floor	160	79	jungle1_floor/(0, 10, 31, 0)	jungle1,jungle2,jungle3
+5c903f769a7462cb8dd7beb71e84f6c6a55eed36633269737774afbfb0fab6b7	floor	160	79	ruinedcistern_floor/(0, 40, 20, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5d4a74e5fbe6452cc91aab105b3a0ece31dbee7ccfb7fbab4b036ab7d0821d33	wall	24	73	act3-jungle-trees-a3/wall_1_10_10	jungle1,jungle2,jungle3
+5d5ec553f814c95b913929b82bfbbb1370f3a9e215aa51c8e77e9833b84139db	floor	160	79	jungle1_floor/(0, 11, 45, 0)	jungle1,jungle2,jungle3
+5dd97d3f14ed6eb21e4e83b97962549e49a9ad2a5f4f5821d580822313c140f2	floor	160	79	jungle1_floor/(0, 1, 9, 0)	jungle1,jungle2,jungle3
+5e474d2ee9cedbd2e9619624b6867277469bff251114f886b8a1af734c1a1006	wall	50	75	act3-jungle-trees-a3/wall_2_10_27	jungle1,jungle2,jungle3
+5e97089481e885b9af14dada6a4ed1be60c6df7d2ca042c5ddac38c0143051a4	floor	160	79	jungle1_floor/(0, 16, 51, 0)	jungle1,jungle2,jungle3
+5f213e2046b05081d1cad61e2415e69630c309e1916ec9d60a3fb44a86f3e78e	wall	128	134	act2-sewer-walls-a2/wall_7_0_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5f5e1bcb06dfe90eed19d2fa62632108ac93dfbbdaf5b9371e53ea28321776e4	floor	160	79	jungle1_floor/(0, 0, 0, 1)	jungle1,jungle2,jungle3
+5f857bc8e25f85efa5d9b5f5cc0fd9cf6151f99dac49efcde954dc436a53a43f	floor	160	79	jungle1_floor/(0, 14, 5, 0)	jungle1,jungle2,jungle3
+5fe51d809208e437955c85907acf2038ee2bcdcbd6b639742f531855f5b859f2	floor	160	79	jungle1_floor/(0, 1, 12, 0)	jungle1,jungle2,jungle3
+60027d924dde3949249c6688847bec88e7003da3de4061eaea9ca919ba83cfb5	floor	160	79	jungle1_floor/(0, 12, 49, 0)	jungle1,jungle2,jungle3
+60158e730c2e0c15d0b4d9241a3bc918c522eb87a732e09b789a2703fa1516b4	tree	104	249	act3-jungle-trees-a3/tree_14_1_4	jungle1,jungle2,jungle3
+6054824f1805268fe5102d53c04f0e291f8918db5212973060e96eb0be77fc1a	floor	160	79	jungle1_floor/(0, 18, 13, 0)	jungle1,jungle2,jungle3
+609443cf6ebd0883045ffa1606069bd12ec89fd6523c0f81452fdc318a47fb96	floor	160	79	jungle1_floor/(0, 1, 4, 0)	jungle1,jungle2,jungle3
+60a489fd91686fb48c8f192152befd79e2d231c32c5f2adf4acf6fa7c58d2a7a	wall	97	106	act3-jungle-ruin-a3/wall_2_14_15	jungle1
+60a5442ef14c7d374c7b53a6339646048859b2c5d5abf561a468d021a62f2371	floor	160	79	ruinedcistern_floor/(0, 38, 52, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6134e431c24f44befe5c821b696d906657522eb242165b8023684711798bc0b0	wall	156	84	act2-sewer-walls-a2/wall_1_1_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+61429fc38842253e824e0cc57975fd13fcf27508a5edc87ea6479cde47b00650	floor	160	79	jungle1_floor/(0, 13, 33, 0)	jungle1,jungle2,jungle3
+616dbd7c4744510138420079e0da726f1d3dd5ead38ea7d3c2420eb4c2659e8b	floor	160	79	jungle1_floor/(0, 12, 56, 0)	jungle1,jungle2,jungle3
+61877fba8aa86da11612c3cb576ce349d5f1a5c73356b878fec7eef0f43b4c61	wall	67	199	act3-jungle-trees-a3/wall_2_10_21	jungle1,jungle2,jungle3
+61dafacddcaac1e7f32c660ced60b76578ea8ae7997a09dea4382cd3bcc15668	floor	160	79	ruinedcistern_floor/(0, 38, 7, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+62434daec8ae189b3eee7655b2702dd533d5cbce0d486f8f938e6e6bc507aaba	floor	160	79	ruinedcistern_floor/(0, 39, 38, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+627722a420d00bb384476a2005b62167cdc4281c9f78deba79ea27631a9c9407	wall	90	190	expansion-icecave-interior-a5/wall_2_0_6	frozenriver1,frozenriver2,frozenriver3
+6289837c4c9a5b02e2e9ee24988a88998a03af0b2faa6e81e681220987b29f78	floor	160	79	jungle1_floor/(0, 10, 13, 0)	jungle1,jungle2,jungle3
+6313b80e476d2359ae214707bb177000b7131c189d0f920900f302385186f060	floor	160	79	jungle1_floor/(0, 11, 13, 0)	jungle1,jungle2,jungle3
+6324e26de050a8f7d7933bed860e7696c80aba4402aa9c98754c05d4928ebea0	floor	160	79	ruinedcistern_floor/(0, 38, 39, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+63449eea9461f7e008fce275655a5ee4cc242ce2908a3867bbe2d48df06f6a23	floor	160	79	ruinedcistern_floor/(0, 4, 14, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+635aa67b3f553d71cd473ce50dcf2f936c66eadbd70a75320b47ab7112b855ec	floor	160	79	ruinedcistern_floor/(0, 38, 32, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+63c5cab5e1bfa4809b849d20092cbefdb8e6676837fb807249e343d68bac0266	floor	160	79	frozenriver1_floor/(0, 1, 5, 0)	frozenriver1,frozenriver2,frozenriver3
+63e51f19429a1a6dda7ce71f2f58dfb79c4cbbac3d66a0dbf8df3252640b06d2	wall	80	154	expansion-icecave-interior-a5/wall_4_0_5	frozenriver1,frozenriver2,frozenriver3
+63fe1d63d39e5ed737059042c56773a9e0e07271abaa102f52e4793c6952df7f	wall	97	94	act3-jungle-trees-a3/wall_2_10_11	jungle1,jungle2,jungle3
+6400781ea1c29cecab6fd818c895c5cfd127aaa19b227754aaa4f50094827a75	wall	141	496	act3-jungle-treegrp-a3/wall_2_10_0	jungle1,jungle2,jungle3
+643e4e8161cde2f14a887b174a02140f5546bbe24792b0c4905d2e7ef4b099fd	wall	84	171	expansion-icecave-interior-a5/wall_2_0_9	frozenriver2
+6462951d4dd34b34da772178d1b853b99919337a2c3afdd87df00a16d47ee8cd	wall	92	103	act3-jungle-ruin-a3/wall_1_14_11	jungle1,jungle2
+6483c957e5e73786307c270d64336af56ffb537cf09ebe58a08cfcbcf52ff2ce	floor	160	79	ruinedcistern_floor/(0, 40, 57, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+66381ca8dcc94d19959943dd3a4fbafe4b7230c61139f09a7212186a8856cad0	floor	160	79	jungle1_floor/(0, 16, 25, 0)	jungle1,jungle2,jungle3
+6650c4c1fbd10f038243d13b9cb66a3948bb6910f50544da2132e9a18bb12a27	floor	160	79	ruinedcistern_floor/(0, 40, 24, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+66b4e1469534cefdf4d93c0d1dc16db17ce77737e3976696d26c727468259d58	floor	160	79	jungle1_floor/(0, 13, 51, 0)	jungle1,jungle2,jungle3
+66e8fafa2a28ca52912904b9d486db3f9f03a65fd4e618aa672288e6548609ab	tree	84	315	act3-jungle-trees-a3/tree_14_0_23	jungle1,jungle2,jungle3
+66f3a04c22b0b9d3a3eb11d6c756ef0bbd4f1f6dc34866ee740d43806012e051	floor	160	79	jungle1_floor/(0, 1, 14, 0)	jungle1,jungle2,jungle3
+677922d6a948ab14ca91de71837a4d183afa48e538d64f59b16a6a3c5c73f710	floor	160	79	ruinedcistern_floor/(0, 3, 0, 1)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6793ed9f95ff8c7f37e03e2bcc61391095fc8159535683962c1fa231f5f3664a	floor	160	79	jungle1_floor/(0, 11, 38, 0)	jungle1,jungle2,jungle3
+6798655bda95847d6a48b3a7ebb93a9a88d4bc84a361d09ff4970678f7ef4d47	floor	160	79	frozenriver1_floor/(0, 1, 1, 4)	frozenriver1,frozenriver2,frozenriver3
+6909a3557f38fd25426c184d305036bb68a991f26ebab915f80ea8002c2dcb6d	floor	160	79	frozenriver2_floor/(0, 2, 12, 0)	frozenriver2
+692efc9ed90e56802d8d505f434ab568200469cb0ea43419ea1db69e7c9917a1	floor	160	79	frozenriver1_floor/(0, 7, 9, 0)	frozenriver1,frozenriver2,frozenriver3
+698f77dd5628f03b8eb4777053f268b2fb1085d8852e4f06e0161750e64a1984	floor	160	79	frozenriver1_floor/(0, 1, 1, 9)	frozenriver1,frozenriver2,frozenriver3
+69c2596e81429f598b7f9804a24eb5ec26efeed683832711ccdb71083b96a4d2	floor	160	79	ruinedcistern_floor/(0, 4, 0, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+69dbdcdf2f62ea0829879831378b08199507c230ded2c7b1ea52e5fd4862c5aa	floor	160	79	ruinedcistern_floor/(0, 40, 42, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6a0d684910a8c0f47f96d2f882b86debed2c4e3879cad0e8883e79c9b5449080	floor	160	79	ruinedcistern_floor/(0, 38, 1, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6a1304ab3e6ce250e9337eae80e87ab766d4610ed6009dc69611adcbe34c5274	floor	160	79	jungle1_floor/(0, 0, 31, 0)	jungle1,jungle2,jungle3
+6b7f586abd089e530ed860ea43ba296e5f5a92a49a130cd3c186210f4548c117	floor	160	79	frozenriver1_floor/(0, 7, 7, 0)	frozenriver1,frozenriver2,frozenriver3
+6baa59fbe9eb28dcb0034e659bdd013398b88a99bc0f52f3d558b42420bde378	floor	160	79	ruinedcistern_floor/(0, 39, 45, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6bbab4b7e54fddf1d08db78c7fe974b8d464501f525d081df68f04d6ff0750ec	floor	160	79	jungle1_floor/(0, 10, 20, 0)	jungle1,jungle2,jungle3
+6ccade7341f17ef158829346fc047a58d453e95af08bdfaa7c9daf42570ccca9	floor	160	79	ruinedcistern_floor/(0, 38, 13, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6d70215ab8d358bf0a3eff4b0a8e00abb2d287ede821177b4bfea7b6f3de0017	floor	160	79	jungle1_floor/(0, 14, 50, 0)	jungle1
+6da4036016020a3af15a9c0e357d708a5b41b152b9006cd7375a34b98462f5dc	floor	160	79	jungle1_floor/(0, 16, 5, 0)	jungle1,jungle2,jungle3
+6dbb99cd4e17f1bf372cd096a284903e9eaae5dbe21e8389b754e2780448a75e	floor	160	79	jungle1_floor/(0, 12, 7, 0)	jungle1,jungle2,jungle3
+6e2a9f152686472eaf148bdf2132873168ef4a9a2a1822694f930eb2fe4c10af	wall	158	160	act2-sewer-chamb-a2/wall_5_2_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+6e2bfb7c3dfed5a44c6da39b3bead2077a0928095e5b9b0f6ef982a7518673e5	prop	102	188	expansion-icecave-interior-a5/prop_12_5_6	frozenriver1,frozenriver2,frozenriver3
+6e2c4d0571ce6f86f655fec370b350d39bec07b0c95732d6099032f6aafdaddf	floor	160	79	frozenriver1_floor/(0, 7, 11, 1)	frozenriver1,frozenriver2,frozenriver3
+6e2d8a416055c874e2c7e7fe159ed6d65ede6f844d241a76b296958487a066f9	floor	160	79	jungle1_floor/(0, 18, 14, 0)	jungle1,jungle2,jungle3
+6ea9cab067d03fa66f8ce5bf1f3ecc7b01663c95758841b6e739ef0a05673dec	floor	160	79	jungle1_floor/(0, 1, 0, 13)	jungle1,jungle2,jungle3
+6f20fae53f22d3a9725af6f75a6d9184a923cd59158cd7adac1c63cbcfb79357	floor	160	79	jungle1_floor/(0, 1, 0, 3)	jungle1,jungle2,jungle3
+6f2a1e11b2064d8bddf0f7777c1a4bba891cc74848d789a20945b3649a3402c1	floor	160	79	frozenriver1_floor/(0, 6, 11, 0)	frozenriver1,frozenriver2,frozenriver3
+6f36f03e101ce2220a1e04326dabcfa4d2cb72ec61ba0dbcb88d36e8b03b6701	floor	160	79	jungle1_floor/(0, 1, 0, 1)	jungle1,jungle2,jungle3
+7027a272805818f1e56532111ad76255acc0aeb0f4d349309de71e0928ae63d1	floor	160	79	jungle1_floor/(0, 16, 12, 0)	jungle1,jungle2,jungle3
+7047b7264332d760f17758428545c852552a198ffdfbf22438893a7f8da80da6	wall	100	211	act3-jungle-pygmy-a3/wall_2_16_1	jungle1,jungle2,jungle3
+704ad29a6072748325f58eb0f7e273242c8dbb197424a6c3e6c6a0d71c15b988	wall	41	141	act3-jungle-dungent-a3/wall_1_15_1	jungle2
+70545d5fce162de3fbc05debfbb31cf29e1f1641f0725d5afd6ff598b302ce71	floor	160	79	jungle1_floor/(0, 29, 7, 1)	jungle1,jungle3
+70710d5273f1fec0d9fcee158cbb212ab719d68838283993a693ec5b598dc412	floor	160	79	ruinedcistern_floor/(0, 39, 19, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+70a69c9c240bbc87f49e3ee96e9dea9c93ea2fcf547e00c00e71d5e6c3a36a84	tree	160	230	act3-jungle-trees-a3/tree_14_0_0	jungle1,jungle2,jungle3
+70df5f0a5af1769ea302bb887c8acc1818017e1a5dfd498f5890f447c1f65f2e	floor	160	79	jungle1_floor/(0, 11, 40, 0)	jungle1,jungle2,jungle3
+713121ca35f2a5e5b714cf43e9b4a31b20a3e1fb44300a68e8527b7c74f53fb4	floor	160	79	jungle1_floor/(0, 0, 26, 0)	jungle1,jungle2,jungle3
+71cddf064b25127149a79cbe0402181c1118fb23756610d5e454cffe9160651f	wall	90	189	expansion-icecave-interior-a5/wall_2_0_20	frozenriver1,frozenriver2,frozenriver3
+71e2f3f3d6a8145f80c1c809d181254d9e6ce406f24d79cce028e3fff3c5f7db	floor	160	79	jungle1_floor/(0, 1, 18, 1)	jungle1,jungle2
+7217319262731d455e578d0313002fceff865c526d938ef8d1819492db62b6c1	floor	160	79	frozenriver1_floor/(0, 1, 6, 0)	frozenriver1,frozenriver2,frozenriver3
+7223ad220e361796e4f7735db84e51046ddc54f5967b052d1c53c927f942c736	floor	160	79	jungle1_floor/(0, 11, 62, 0)	jungle1,jungle2,jungle3
+7228971daf7fdeb1352a47ce840d5f63f43b79f6e207ba8bf56410aa3c04f20e	floor	160	79	ruinedcistern_floor/(0, 40, 23, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+72583263a29a004b8e7707e55b1e921144170a55a738822670d47f1ea134740f	floor	160	79	jungle1_floor/(0, 12, 43, 0)	jungle1,jungle2,jungle3
+725d64ef8cea94b738ddb6a242ba82e8b34c26a43b2de128eedb388c30fc8ab5	floor	160	79	jungle1_floor/(0, 0, 0, 11)	jungle1,jungle2,jungle3
+72ba054e6dc50f598f60ee058e197773d096aa4df85d8be0be8e2d964c6e69c5	wall	96	195	expansion-icecave-interior-a5/wall_2_0_22	frozenriver1,frozenriver2,frozenriver3
+72c96a501e79f400c7fff2c48dc50a5b4d972cd158dbed94d92b18be5d49dda1	floor	160	79	jungle1_floor/(0, 13, 39, 0)	jungle1,jungle2,jungle3
+72dfc723945ad96c5ce9e9ea8795ad76dd178e4f4a7f3bc2ad2d862733e932aa	floor	160	79	jungle1_floor/(0, 1, 0, 10)	jungle1,jungle2,jungle3
+7356bb7b6eec1553ad8a59f755852ed16c4d9e532072fd24501d96501590bc31	floor	160	79	frozenriver1_floor/(0, 1, 1, 3)	frozenriver1,frozenriver2,frozenriver3
+73d15c742d57163fdb1440c275e124a86476ca8539917b8547ce4ccbed6ab9e9	floor	160	79	jungle1_floor/(0, 1, 15, 0)	jungle1,jungle2
+743859282fdc8303c6403e226da3de72dd6864cde5689a4f505ba271785da494	floor	160	79	frozenriver1_floor/(0, 2, 8, 0)	frozenriver1,frozenriver2,frozenriver3
+74733fe134f14532856fcf821a97b783f47a4b2c87ccfc0909b31af094c6bb40	wall	133	175	expansion-icecave-interior-a5/wall_6_1_0	frozenriver1,frozenriver2,frozenriver3
+74a5fade65de59704f9364dcf844c5a46eb98a888589f2a6c86565751e399b71	floor	160	79	frozenriver1_floor/(0, 7, 11, 3)	frozenriver1,frozenriver2,frozenriver3
+74b2ed49408f6cb7c3775bfa68a4fb905501a43a1835784f6a947ac780ee138a	floor	160	79	jungle1_floor/(0, 14, 26, 0)	jungle1,jungle2,jungle3
+74f02f1fa3028852fa7ad5f5ca93cea57448825d882b2b4e3bae45d8dfd3ab8e	floor	160	79	ruinedcistern_floor/(0, 38, 55, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+754a79b723b36d127fadf0f041d99f444f8346bc73229681d0c614210a09c3d4	floor	160	79	jungle1_floor/(0, 12, 10, 0)	jungle1,jungle2,jungle3
+755aef96f099145b32b05f55d0b4f5f445f6500b1daefd36dbfae8b311c1bc38	floor	160	79	jungle1_floor/(0, 29, 6, 1)	jungle1,jungle2,jungle3
+758fd2e88a97856ec43a052a5abb92e0646d2319e16ea7b713fcf6c12dc8c22f	tree	120	205	act3-jungle-trees-a3/tree_14_0_10	jungle1,jungle2,jungle3
+75d6bfc8e577d2ae5e26376339dcd496a1402c01f457149684a50be588d6ef52	floor	160	79	ruinedcistern_floor/(0, 38, 43, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+75ed15f07889387f2d7325728917f98ae11788d56f4a2708fb95c3c5b5025cec	floor	160	79	jungle1_floor/(0, 13, 30, 0)	jungle1,jungle2,jungle3
+75fa5758d6c2ea5f91b39f962fd5d6a1c3efdf4fcc92ce75f397174f584a767f	floor	160	79	ruinedcistern_floor/(0, 38, 25, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+76e0800ec496c72dc53343280dfb10112e04e724c9c4e18c0f38007ba8255274	floor	160	79	frozenriver1_floor/(0, 6, 0, 3)	frozenriver1,frozenriver2,frozenriver3
+770ee567f3d7d6a770159c6a8fac07c797b6b9a9a38ae0c3effddb3e1807cef4	wall	90	123	act3-jungle-ruin-a3/wall_2_14_14	jungle1
+7729438cba440f347d930b3b042477908e23b6d8066626498a2d908e01d243d2	floor	160	79	ruinedcistern_floor/(0, 39, 28, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+772fccb0b9ecfe2acddcb50c2ac3794ebd01fe375fe25d4a9abee1648f49b031	floor	160	79	jungle1_floor/(0, 1, 18, 0)	jungle1,jungle3
+77613712b30ee25025ff0348ce47898030f9c4e781e7a04b5d87cbc0affbdd42	floor	160	79	jungle1_floor/(0, 14, 2, 0)	jungle1,jungle2,jungle3
+777b69450ed0cac033ef1231a33cbf2b2116ed488f4fcbc54f62a6d62614a3a1	floor	160	79	ruinedcistern_floor/(0, 40, 52, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+7797693e5370fa179a5ef5ef11e64cb0d17ea8e8bf3de2d0c2a215d8a81b58e9	wall	80	173	expansion-icecave-interior-a5/wall_4_1_1	frozenriver2,frozenriver3
+7802c7f5748d8f7b5f53aa843bc69669b4d1f3798caacd2c461e9b9b41a7f424	wall	117	163	expansion-icecave-interior-a5/wall_5_0_0	frozenriver1,frozenriver2,frozenriver3
+7803018dd2bb7a42c6917673fd047df05cb56ef2a4aa3e9e55b18643bebe562c	floor	160	79	ruinedcistern_floor/(0, 39, 10, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+78188051bcf41d610b43e4c62cc4f634a2b5d611a3f9f98397a3649b03a4f5f5	wall	80	160	expansion-icecave-interior-a5/wall_3_1_4	frozenriver1,frozenriver2,frozenriver3
+783ea9e80a9433f821555896907251641aeb6e1fbc7f1cdb29471a0e2cdab395	wall	102	90	expansion-icecave-interior-a5/wall_1_1_6	frozenriver1,frozenriver2,frozenriver3
+78617e17e84aae208deeff8d10780943021f1907a5587eeca31f0d239abc46f3	prop	91	134	expansion-icecave-interior-a5/prop_12_2_0	frozenriver1,frozenriver2,frozenriver3
+786daf1f15238c15515c3494e401ef98f83b097fe654592cc64cf9c18e066274	floor	160	79	jungle1_floor/(0, 13, 54, 0)	jungle1,jungle2,jungle3
+78a57570c5ce145aa64b035501e9c585feadbad25f0ea96fae82cd8a33053add	floor	160	79	jungle1_floor/(0, 12, 44, 0)	jungle1,jungle2,jungle3
+78dce89d83f35c61912819fbcdbe0226b050d7ab6ef6aa1c07465a623256486b	wall	107	106	act3-jungle-ruin-a3/wall_1_14_15	jungle1
+795dd1d334d949be3bfd9fc12da7fe1e3015c1a3ef161b379106f94cf5b343cf	floor	160	79	jungle1_floor/(0, 0, 25, 0)	jungle1,jungle2,jungle3
+79b742f8d366bca443d11a43e4871baf35a76091920b721c95135e8fe82e6fc2	floor	160	79	jungle1_floor/(0, 11, 36, 0)	jungle1,jungle2,jungle3
+79cdda9330e0786717c7d986adc134c6da8aa8f0d29987747a75d792e3d93ee0	floor	160	79	jungle1_floor/(0, 29, 9, 1)	jungle1,jungle2,jungle3
+7a381b878ba28617130d5b5b4792be6ae91597fcf1725ddfda325a6ee772f1c3	floor	160	79	jungle1_floor/(0, 14, 51, 0)	jungle1,jungle2,jungle3
+7a97b800cc371147f67bd234e9e88ea3561e561984a4c753f775531bd9c69a5d	floor	160	79	jungle1_floor/(0, 10, 57, 0)	jungle1,jungle2,jungle3
+7c17f454da54e1da69e39a56f1037b3feb502115e030154f2df10cb463da1702	floor	160	79	jungle1_floor/(0, 29, 2, 0)	jungle1,jungle3
+7ca096926ead8bebbe9bbd0a42fc8808165e85e6c8afd350ec423f2584d55ef3	floor	160	79	ruinedcistern_floor/(0, 38, 16, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+7ce157682d86a62592b0db1c7c07300300cf2dabd340b765ff70337b62fcb0b4	floor	160	79	ruinedcistern_floor/(0, 40, 5, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+7ce49a08aca4b9ecb4f6d52da183e153f9a513b3f37ae6bf9b213fcfee77305d	wall	88	66	act2-sewer-radament-a2/wall_2_4_3	ruinedcisternv2,ruinedcisternv3
+7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5	floor	160	79	frozenriver1_floor/(0, 7, 0, 2)	frozenriver1,frozenriver2,frozenriver3
+7d9f07409d151a3ec954349dcb2ef397c0589d6d180a19c83da5913fa108f109	floor	160	79	jungle1_floor/(0, 11, 44, 0)	jungle1,jungle2,jungle3
+7e1348b27f3baa45cc4e64818e8c2e875eb19fa2604ef731e22ec715ff20354e	floor	160	79	ruinedcistern_floor/(0, 39, 32, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+7e14fd60008a439c349f781cf325701f2970265a81102be33df4b29d990c6bf3	floor	160	79	jungle1_floor/(0, 0, 20, 0)	jungle1,jungle2,jungle3
+7e3c7212c7ba8993c23480157f0779c3d1eaca9cc4ba9be85f2f71b90485cc98	floor	160	79	frozenriver1_floor/(0, 2, 20, 3)	frozenriver1,frozenriver2,frozenriver3
+7e999f0b1f2ef4230dba5b2b1dcfddf5957c3347b43b15d2991d87a7db9c7ee5	floor	160	79	ruinedcistern_floor/(0, 39, 41, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+7ea26d4ba684efe12d5ae4effdf6613f438a9b0e77884456f30a78fb2fbcffe0	floor	160	79	jungle1_floor/(0, 12, 53, 0)	jungle1,jungle2,jungle3
+7f33a468a8550e81318f79f6a563f3738c3bb8cd12e9fe5e339cbcf156371bda	floor	160	79	ruinedcistern_floor/(0, 40, 10, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+7f3c9f91a83d3d3b606a94e9d8edf9a1f1878b54f178ee0d2379d4d7841c3c7b	floor	160	79	frozenriver1_floor/(0, 6, 9, 0)	frozenriver1,frozenriver2,frozenriver3
+7f75f849290517404fba19df7645a9d055f83b60b1ba487b13f0ff47aabaeed6	floor	160	79	jungle1_floor/(0, 12, 59, 0)	jungle1,jungle2,jungle3
+802d6f804d5f652ed004e27256200edd952838620c41cc22dee653cde2270349	floor	160	79	ruinedcistern_floor/(0, 38, 4, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+804b802f1cd91a5e82da4f3e9ece14ae1336519b096a1129cc8c41f8772cd364	prop	119	78	act3-jungle-pygmy-a3/prop_12_16_0	jungle2
+80591d2cd7f3b7537a0dbb6c86cc6f9161d939554a4f62ba274f345cb9df9f4b	wall	71	102	act3-jungle-ruin-a3/wall_4_14_12	jungle1,jungle2,jungle3
+80b8de76d5b8ba25020adc85c70fb4573b14965c2204cc9ae4574c974fad4140	floor	160	79	jungle1_floor/(0, 13, 52, 0)	jungle1,jungle2,jungle3
+80e089e18a75335450e1363e8a02cd80434052b951ace61ddedb2b9b10abc9bf	floor	160	79	jungle1_floor/(0, 1, 16, 1)	jungle1,jungle2,jungle3
+80f688371be1a13af4a2028ae8d55219af7a1a523d042ec5acce18718e254c16	floor	160	79	frozenriver1_floor/(0, 2, 1, 0)	frozenriver1,frozenriver2,frozenriver3
+810150de46fca9a3d61c7ebf18d58cd9188e6c5aac74c51098436d8ae585a9cc	floor	160	79	jungle1_floor/(0, 1, 11, 0)	jungle1,jungle2
+8104e2d31ab869ec55a7eab869891a55de8bc1e229128b9b8e5728512775470e	floor	160	79	jungle1_floor/(0, 16, 53, 0)	jungle1,jungle2,jungle3
+814a7e38c849a974c01f00e170609e9b6da0664a8a70d420209b020be61569f9	floor	160	79	jungle1_floor/(0, 29, 1, 1)	jungle1,jungle2
+8161a8e998bbfb72647707dc4c33658759c9af0fa3b99108d74625ee178ef331	floor	160	79	jungle1_floor/(0, 14, 3, 0)	jungle1,jungle2,jungle3
+8166fdc4948507010744816afe5332a480d7e781bb3f50c540090def943e3f71	floor	160	79	jungle1_floor/(0, 16, 24, 0)	jungle1,jungle2,jungle3
+81a53c4e0ddcd5b4ae681a6b79fa672b0fd1e0c6a7b926cd8d15b587cf494dbc	floor	160	79	ruinedcistern_floor/(0, 40, 6, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+81aed7571f55bd3b07703e002cae162492eababaf938fe6765c0bc031a4c207a	wall	100	197	act2-outdoors-prickly-a2/wall_2_3_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+81d0d8bbeaeb710e4929376d621f435d65d67ed604fc69c6d0f2ab688e303ca5	floor	160	79	jungle1_floor/(0, 10, 54, 0)	jungle1,jungle2,jungle3
+820ab0a8cdd0d200045e89e93f50d332f9b27338f9696f8921fed39a4f894a25	floor	160	79	frozenriver1_floor/(0, 6, 4, 0)	frozenriver1,frozenriver2,frozenriver3
+8228c2017b7938c3038329440d487e69aae7c2f4cfb5f551630c720b350fc188	floor	160	79	ruinedcistern_floor/(0, 38, 34, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+82b69419177653721777718a65c38159fadca52891af329cdf0af3a7dd87a0bb	floor	160	79	jungle1_floor/(0, 12, 11, 0)	jungle1,jungle2,jungle3
+82cd754df3ffafcba755f6a8458052eaba036131e23665628c527dedde6b7023	floor	160	79	ruinedcistern_floor/(0, 40, 0, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+82e65c17dc2579d5fa9c48895b37632524463c8398dcb9feff079e098a82a4bd	wall	104	121	act3-jungle-ruin-a3/wall_2_14_12	jungle1,jungle2,jungle3
+82eb36a70796f386a03110056bd1ec0d55056fd9bc0534edc555f4c309f045a0	floor	160	79	jungle1_floor/(0, 10, 56, 0)	jungle1,jungle2,jungle3
+831f705430adca5b51cd44c2d187db08e61b44d1f8ef5f2189cc37ac2fb0c0e3	wall	80	130	act3-jungle-ruin-a3/wall_4_14_13	jungle1,jungle2
+83489f2243761ee6ea750d4148a2685665ff70f1d99f9bb07e5ad3c338a80b49	floor	160	79	jungle1_floor/(0, 10, 14, 0)	jungle1,jungle2,jungle3
+83c1e49e08bed299ceb66e8c5f23a2ce2e8f8db0dd0e0c11dbf1822b60fbf1fb	floor	160	79	jungle1_floor/(0, 10, 37, 0)	jungle1,jungle2,jungle3
+846f040c6954db309dd834bcc3a4bb1d99565cfa200038add2345b4e0be4c073	floor	160	79	jungle1_floor/(0, 12, 28, 0)	jungle1,jungle2,jungle3
+8498cc6d5a4ad25cddc72e5e33d31e4f8a64e00a402e754e70dd3beec2a0ea1f	floor	160	79	jungle1_floor/(0, 10, 12, 0)	jungle1,jungle2,jungle3
+84fd0b3ad58f26558c11b5e98c6d67abe81caab19476270655d8a03e2c1bf617	floor	160	79	frozenriver1_floor/(0, 6, 13, 0)	frozenriver1,frozenriver2,frozenriver3
+854ee745e3ab7f58829e92e61453204e26b60573c92da3d495d98cfbc42c1b90	floor	160	79	jungle1_floor/(0, 10, 42, 0)	jungle1,jungle2,jungle3
+8589729d6aee251f50b9782aa5bdf885801bd4a49ca44fd5450db3646bc08e08	floor	160	79	jungle1_floor/(0, 11, 19, 0)	jungle1,jungle2,jungle3
+85f19515fdefa46a772fd8880220a7e705f5b3e1611b2d11c8dd7fea74b961d8	floor	160	79	ruinedcistern_floor/(0, 38, 35, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8618a0d4b50813427c2c0fbf3c0072e5fa19d6abf1dc084daac0d0b128ed711c	floor	160	79	jungle1_floor/(0, 0, 0, 4)	jungle1,jungle2,jungle3
+863b63c3245bec7ac0e7ced4ff8b0624ebd628bcf31729cabf43a4bdcb9bb44b	wall	99	214	act3-jungle-dungent-a3/wall_2_15_1	jungle2
+86ca04e1c8c380ebee062e2083a93b26226bd4e7897bbf78f0b9925214943f23	floor	160	79	ruinedcistern_floor/(0, 38, 41, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+87832ac58e273fbffa98be5fb6ab6968e1ee0a03789d142378548403079a63d9	floor	160	79	jungle1_floor/(0, 13, 8, 0)	jungle1,jungle2,jungle3
+87aee6581c14f31749b74509a5dc9dce0e46027ed0409f6773afbef92825646e	wall	102	89	expansion-icecave-interior-a5/wall_1_1_0	frozenriver1,frozenriver2,frozenriver3
+88430b4ab56b8074cd830e4cd0841a0a00554b213e68a4423de93902da4fbca7	tree	127	143	act2-outdoors-prickly-a2/tree_14_3_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8867b4d577417fdd27981ba3354c5d44ee731e8051c2d9b75987c3719647fb0b	floor	160	79	jungle1_floor/(0, 13, 5, 0)	jungle1,jungle2,jungle3
+889f313d129edb6b233a6b2ea9ef0aa83c2b41ce63f083a35c495eb851b00d9b	floor	160	79	frozenriver1_floor/(0, 7, 11, 2)	frozenriver1,frozenriver2,frozenriver3
+88b0ed5548891fded206284b18202d55422de202f27984e930ecd8fadec1ed5e	floor	160	79	ruinedcistern_floor/(0, 4, 7, 1)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+88b5ac8e067fec8e8db2c149f5cd4352c70912caf8f3a3943e2a8ab2ea556b1b	floor	160	79	jungle1_floor/(0, 11, 53, 0)	jungle1,jungle2,jungle3
+88bb3b238ca57d8e22e2a791e3c8aa16c05beff4683f3b70c96cefdef13a853a	wall	92	174	expansion-icecave-interior-a5/wall_1_0_7	frozenriver1,frozenriver2,frozenriver3
+88ec34dec784bca753ad5e20e640ad887d1754c7c09a5c60fc5e5fc4f32f8d53	floor	160	79	jungle1_floor/(0, 10, 36, 0)	jungle1,jungle2,jungle3
+8900de7bf2d082d8355f62ad2d662c42bd3281126ce49fa337654eca0a5328c8	floor	160	79	ruinedcistern_floor/(0, 40, 36, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+89c434e19b209e8e8d12a0d0439d22736a4b2ea91b3057ece0a2dd365d56f34e	floor	160	79	frozenriver1_floor/(0, 7, 17, 3)	frozenriver1,frozenriver2,frozenriver3
+8a505f9c5d18e06ea00a6b2308d6fa86fe46d649aa91e05488a0b52504fe109d	floor	160	79	jungle1_floor/(0, 13, 29, 0)	jungle1,jungle2,jungle3
+8a60dca08fea5d36e028aafb14c0b8ec2d75dfd1dbbc6f5f2abd20560001e169	floor	160	79	jungle1_floor/(0, 12, 31, 0)	jungle1,jungle2,jungle3
+8a9a2901887240bd556d32ffc49571f86f5d4f28a6870b367ecdb7d12f8d3565	wall	80	111	expansion-icecave-interior-a5/wall_3_1_3	frozenriver1,frozenriver2,frozenriver3
+8aede6b9f92d4a6ecee543144fd6a87477b2966b152b258c7f79397bd8b5dc5e	floor	160	79	jungle1_floor/(0, 18, 12, 0)	jungle1,jungle2,jungle3
+8aef60e48eafc21f6fc16b1db71848c39bda4a1a503222a3b01b2f48070cc954	floor	160	79	ruinedcistern_floor/(0, 40, 43, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8b3385facc803d5ac27125b716e3b4ebdf24c2f965794b27c0ce739c9d245481	tree	134	122	act3-jungle-trees-a3/tree_14_0_14	jungle1,jungle2,jungle3
+8b90590c821311e9431bc918d7c596bf56c2a5cc2b3eb16c005dabd9328b3fe7	floor	160	79	jungle1_floor/(0, 11, 42, 0)	jungle1,jungle2,jungle3
+8bbf23ec93c051e17f7bc3a7672c0761f9abe5ace5b7f013dc07fcc7af3b8254	floor	160	79	jungle1_floor/(0, 1, 8, 0)	jungle1,jungle2,jungle3
+8bcc022df5a6554deb47474e6b52961e3b6513fbd33428c777d323fec8e4c444	wall	94	278	act3-jungle-treegrp-a3/wall_6_10_1	jungle1,jungle2,jungle3
+8bee3e860f6f836d08908145bcca208031d978b83a3c7e7381e9aac024ef34e6	floor	160	79	jungle2_floor/(0, 14, 20, 0)	jungle2,jungle3
+8bf213904e38027b71ffd1e6fe861d0a8f1267743900751643f98b40aa62f842	tree	129	165	act2-outdoors-palm-a2/tree_14_0_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8c3f5dba7b711b702649c8a59d365451956b48d8f390b68896804ab489eaf0ad	floor	160	79	jungle1_floor/(0, 12, 9, 0)	jungle1,jungle2,jungle3
+8cbe4546c027dc5756258b50ce4b98a521581a266a33403b095530c8444c2251	floor	160	79	ruinedcistern_floor/(0, 39, 9, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8cd924e12c60431d88bf092ae094f17995c922ffd17b5c38f170bee0631a00e9	floor	160	79	jungle1_floor/(0, 10, 41, 0)	jungle1,jungle2,jungle3
+8cfe5882b779fd1907778b1357b27a598e1db5705cd5d4eabd48bf7212473cef	floor	160	79	jungle1_floor/(0, 13, 56, 0)	jungle1,jungle2,jungle3
+8d1195ac2b17e63103c4a3a5ca20b53b6a29edcd3feb398d69d6bb45bff1595c	floor	160	79	jungle1_floor/(0, 13, 34, 0)	jungle1,jungle2,jungle3
+8d23994081c460ac21d99b70b2a8870df10745c4f408517e78b3508c82689f86	floor	160	79	ruinedcistern_floor/(0, 4, 7, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8de68ef7ef97bbcc6d0db7c1711efb1ec9f494648254c76c41fa817cc94b6e59	floor	160	79	frozenriver1_floor/(0, 1, 1, 1)	frozenriver1,frozenriver2,frozenriver3
+8df4ae6e889e3944fc374474bbb0f7594312810db2259a9e5900e4cb6aa94fca	floor	160	79	jungle1_floor/(0, 12, 63, 0)	jungle1,jungle2,jungle3
+8e0ed79d3f56bc1b65ed13a5af76a2dca5ffd257612261dec053c9649fa80e43	floor	160	79	jungle1_floor/(0, 12, 45, 0)	jungle1,jungle2,jungle3
+8e1c864d4cfb9341f3fed30321c8e903362d6ced00273f241cf061e124ad04c3	floor	160	79	jungle1_floor/(0, 10, 19, 0)	jungle1,jungle2,jungle3
+8e471635b592e7b27d8605b2aad81fb60c7744aaec90f0eac59faf127e6f116a	floor	160	79	ruinedcistern_floor/(0, 38, 21, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8e6b9cc1ce258fd821d138fbac2701c37a010ea152461fd9dc0431acbb4f5d49	floor	160	79	ruinedcistern_floor/(0, 40, 32, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8e96a96a9c626d7175ccd596791f50d5d025ce9c006ef60f6fe393a663103ef5	floor	160	79	frozenriver1_floor/(0, 2, 3, 0)	frozenriver1,frozenriver2,frozenriver3
+8eaa010e274f0143b482a44ca3bb4c96baac1fb4c004f6a10addef5742aeb144	floor	160	79	jungle1_floor/(0, 11, 6, 0)	jungle1,jungle2,jungle3
+8ee467c6ae09d434b518f6ab0b8b6843c921f3b37104668b8de760026f19b8e3	floor	160	79	jungle1_floor/(0, 12, 61, 0)	jungle1,jungle2,jungle3
+8f4041ed9790be445eefb030098838acb58493d6d717a309d20094e947e94cc6	floor	160	79	ruinedcistern_floor/(0, 39, 11, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8f43cce49f2b249b5c905639b6ccbd8dedb6804314965ccaf87ff66ae95351c7	floor	160	79	jungle1_floor/(0, 1, 0, 11)	jungle1,jungle2,jungle3
+8fa7e0bf6feca416006f1edb985d90e6e2d2319cf566875c3460a87bc2f20962	wall	98	105	expansion-icecave-interior-a5/wall_2_1_0	frozenriver1,frozenriver2,frozenriver3
+8fd7cff2f8a4e081142e3a672056f09bc902e01222c62d9dcbc053f005461b52	wall	140	111	act2-sewer-walls-a2/wall_1_1_3	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8ff84982f7c414f33afd0bd794838f984e71eb6961c41bd2ec3fc605c5e613f5	floor	160	79	ruinedcistern_floor/(0, 40, 27, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+8fff2e8ac67b22b4beefe65e8a3a5cae5ef0497340e11f3a2cabfddf691ad4f4	floor	160	79	frozenriver1_floor/(0, 2, 19, 0)	frozenriver1,frozenriver2,frozenriver3
+902a5eec5cb1f2c6abef5064fdec3116266a5ad1e28b6c5a0555bdb004ef7239	wall	90	120	act3-jungle-ruin-a3/wall_2_14_17	jungle1,jungle2,jungle3
+9063c3ef8a5cf76c7e201cd65e03c7a86e098e6d057d0a80881c8afdb0ee7483	floor	160	79	jungle1_floor/(0, 12, 29, 0)	jungle1,jungle2,jungle3
+907247471bd6a65a52f33734961b8a9f2b87311a7fb36331da6e1103bf824eaa	floor	160	79	ruinedcistern_floor/(0, 39, 23, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9081b0343502ff1e1fc8a8272edb6e465123270ffef51c602341e8c90021064c	floor	160	79	frozenriver1_floor/(0, 1, 1, 7)	frozenriver1,frozenriver2,frozenriver3
+90838bc7416a64f6c539fbe92d90e58637e46352cd2194057d3807281ffd2441	floor	160	79	jungle1_floor/(0, 13, 40, 0)	jungle1,jungle2,jungle3
+9090eba66e30eff89b78c3db39c75a1996c7bc2cfc346ef6b530bc973809aa8d	floor	160	79	frozenriver1_floor/(0, 7, 6, 1)	frozenriver1,frozenriver2,frozenriver3
+90942da60ab07f4037d4f9b739ae45fa9d3ba111ffd0a5d219aa7fe5c8b28e8c	floor	160	79	ruinedcistern_floor/(0, 38, 57, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+90dee43ff045f5dfcbaf37147904cfdf68cf0adf2379c5840463845d82852bb4	tree	140	129	act2-outdoors-prickly-a2/tree_14_3_5	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9105f3341efc75bffd2dd29f4eebc7cdc02c3540705cdc76a5d1c8f442897407	floor	160	79	jungle1_floor/(0, 10, 5, 0)	jungle1,jungle2,jungle3
+912e4e004576da1b72152cc037ce22b32b794c64116e38f70ccde24a895278fd	floor	160	79	jungle1_floor/(0, 14, 15, 0)	jungle1,jungle2,jungle3
+9139802e3134974257ea9498b1a129ef297b71cfbbaeb9971382a81294b1286b	wall	62	173	act3-jungle-trees-a3/wall_1_10_29	jungle1,jungle2,jungle3
+91c3df81c9704ae89c0e26ac89036d38f613c65f95215f357c8c65a6b1d15d82	floor	160	79	jungle1_floor/(0, 12, 24, 0)	jungle1,jungle2,jungle3
+91de9490b5dc78e5f446ef752306eeb06401896b2090eda30bd2dbdea635acda	floor	160	79	jungle1_floor/(0, 12, 0, 0)	jungle1,jungle2,jungle3
+91ef2b1c3e4ac7a7c50f797411f61ce048ca4fe01f049578a9cf5e7fe3a94333	tree	131	172	act3-jungle-trees-a3/tree_14_1_0	jungle1,jungle2,jungle3
+91f6df958a38bf303cd208171dae1848a503fe947415cc042fd637ada2d6847a	floor	160	79	frozenriver1_floor/(0, 2, 18, 3)	frozenriver1,frozenriver2,frozenriver3
+9205485d546a60de275b8ea996270555951135fa458e6293eb15edd5d33f70b7	floor	160	79	jungle1_floor/(0, 13, 27, 0)	jungle1,jungle2,jungle3
+92344fd3d41bb9917211b2c33aa9de0b0ade76cb190c54cae072ea8987ecfb1c	wall	89	80	act3-jungle-ruin-a3/wall_1_14_20	jungle1,jungle2,jungle3
+9244c8120f8084e86c054af63bf22692966dece3643c9d9deea557578d782ab2	floor	160	79	frozenriver1_floor/(0, 6, 14, 0)	frozenriver1,frozenriver2,frozenriver3
+926c6684aeca5ea6ae21cbf3a79d526bb135d0088f1089b5d4f21c472e85323c	wall	140	110	act2-sewer-chamb-a2/wall_1_2_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9273f7fe8468296e2d0ff9e2d93fe949fbc23e01daeb77624dbc1509d1eab643	floor	160	79	jungle1_floor/(0, 11, 11, 0)	jungle1,jungle2,jungle3
+9274703c59436c0a0fcc2721f7f0bf946f883c3f24d7a2f3e72c75d907e372a9	floor	160	79	jungle1_floor/(0, 14, 48, 0)	jungle1,jungle2,jungle3
+92784db5e64b552f5bcc1bf750ae64015ecb8b882ce98aa10fc876d5a8ee4553	floor	160	79	jungle1_floor/(0, 12, 34, 0)	jungle1,jungle2,jungle3
+92d9da1f45b9146a903243764a159a2a1eb03ff259d98644b2df3c84ce4800a6	floor	160	79	jungle1_floor/(0, 0, 1, 6)	jungle1,jungle2,jungle3
+9346620e8d4beb4872868c59024aed44eef71fc33bd9c984e21495db148a856b	floor	160	79	jungle1_floor/(0, 0, 0, 7)	jungle1,jungle2,jungle3
+93897485ad31884715ebb34ee54d084f283908b1916d8cccb4f2e1b4014a7fb9	floor	160	79	jungle1_floor/(0, 13, 45, 0)	jungle1,jungle2,jungle3
+93975738009c1fe63f8ee804dbf64dcc6149e0a403721a089e0e0e09f424aef6	wall	93	189	expansion-icecave-interior-a5/wall_2_0_14	frozenriver1,frozenriver2,frozenriver3
+941cc88c833eb8275e41f546b3a75c2677166f4581f9c154d42e35420ec01f31	wall	115	207	act3-jungle-pygmy-a3/wall_2_16_3	jungle1,jungle2,jungle3
+941de5b2466f87aa887f94172dfa61c68559eaadaa8b06e55eac5a846bcb9aa7	floor	160	79	jungle1_floor/(0, 0, 37, 0)	jungle1,jungle2,jungle3
+94200e5247f28983862fcbc580cb7d7a683628245e0db58d9ae19cb1f87d475f	wall	80	162	expansion-icecave-interior-a5/wall_3_0_6	frozenriver1,frozenriver2,frozenriver3
+942fbcd558ef5f6a59d419268982b1687ec19c9c9c23a3af94ecf64e482c07eb	floor	160	79	jungle1_floor/(0, 11, 4, 0)	jungle1,jungle2,jungle3
+944063f0a70133ecc2ceef858de4d0717d4006a030a350084abb0493a3273623	floor	160	79	jungle2_floor/(0, 29, 8, 0)	jungle2
+946589e9d2f76900752ae1bb734ecb3e65e73cc235ffded7382806c4dc2a4235	floor	160	79	frozenriver1_floor/(0, 6, 2, 0)	frozenriver1,frozenriver2,frozenriver3
+9498d269a1584a1a05ecfcd485730503b79a499be6d3937a8e343763bfbc0a08	floor	160	79	jungle1_floor/(0, 12, 37, 0)	jungle1,jungle2,jungle3
+94bcaa61f59b163b9d2e18707c0e1601ca4a0248b2c51e4e2f68264d7488c060	floor	160	79	ruinedcistern_floor/(0, 39, 49, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+94c641de9c091add2734695c66249345413544670c79f38ab5a662f7ce201d3d	floor	160	79	ruinedcistern_floor/(0, 4, 2, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9560a976d250cbe0b51ef5f910ac7d3b25cb9ab978172482569354cb932d1389	tree	145	221	act3-jungle-trees-a3/tree_14_0_6	jungle1,jungle2,jungle3
+956dbd0eedab51682545e660c8902860326ff98cbfc8396e545fdcba8d1c30c7	floor	160	79	jungle1_floor/(0, 10, 1, 0)	jungle1,jungle2,jungle3
+95c33518fa188e7e4b559250ac7e890a4b4a92668455ea918eaf17bcab5f99d3	floor	160	79	ruinedcistern_floor/(0, 38, 20, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+961d5fdac32a12bbf86db4affc356ad2a36efd5d353efa19c6d25a5379242290	floor	160	79	jungle1_floor/(0, 13, 48, 0)	jungle1,jungle2,jungle3
+964d5964da7c9efdda9fba6f388482783fb02b42dd37a2a6e202d74e7eabc7f3	tree	109	111	act2-outdoors-prickly-a2/tree_14_3_7	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+972b57013244987a10e5137a7d31994c4b6025fca42bd7d68b53d45b0a9002af	wall	80	69	act3-jungle-ruin-a3/wall_3_14_11	jungle1,jungle2
+97777ba9e19e3622a67eb79a9adeb5e76f7e5d1de7638cc208c016bff273cd97	floor	160	79	jungle1_floor/(0, 0, 0, 8)	jungle1,jungle2,jungle3
+97f22000aeac6e6e3c8f7cc3b3f503fae3c441421b001cc33dd4c92e04dacf9e	floor	160	79	jungle1_floor/(0, 10, 18, 0)	jungle1,jungle2,jungle3
+981c61391561bf6cc3618bf4ebe25305e5ded66941ecb3a57f8f73bf6d717999	floor	160	79	frozenriver2_floor/(0, 2, 10, 0)	frozenriver2
+9845eeeecbe4a946449e97ef880931cea7e180193784d8f26b781a738c8f66ba	floor	160	79	ruinedcistern_floor/(0, 1, 4, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+984bdf5be9513fabcb04d7b95f88f347a9607c0f9a3fef2a81b179457e73f8f6	wall	128	57	act3-jungle-trees-a3/wall_7_10_26	jungle1,jungle2,jungle3
+996792fe06a8caadb2be0b3b86593b8746fbf786107c681fa624e328715879d8	floor	160	79	jungle1_floor/(0, 12, 41, 0)	jungle1,jungle2,jungle3
+998fbfae4f8e9326fe39ee290f1d06e5bf56a0fb3a3ea62bb34724336f96919d	wall	98	105	expansion-icecave-interior-a5/wall_2_1_4	frozenriver1,frozenriver2,frozenriver3
+99de1dd1828cb06c6ba9aa9fadf3c3c727fa1e48ea40969c05bc3a444342e1fa	wall	100	177	expansion-icecave-interior-a5/wall_1_0_14	frozenriver1,frozenriver2,frozenriver3
+99f94a30ff04a3523244aa6995af5ba662dcb41233d255d77bf25612931385ac	wall	87	157	expansion-icecave-interior-a5/wall_1_0_11	frozenriver1,frozenriver2,frozenriver3
+9a5c6b632974b39faa952d0393e95c4165ac62100e2b15f794f6a3265d6d4b1c	wall	98	107	act3-jungle-ruin-a3/wall_1_14_13	jungle1
+9a973fdc325543a34e64f600e12b4af7111016abab74d943e85d43521e68c247	wall	143	352	act3-jungle-trees-a3/wall_1_10_13	jungle1,jungle2,jungle3
+9ac1d8f3e5a0283d452a2085bf92314ac50ed4e51efef8a217ac5ecadcfb8f99	wall	91	374	act3-jungle-treegrp-a3/wall_1_10_6	jungle1,jungle2,jungle3
+9b153daa0742ffaf48fd34ae1493ab6340f33176c1858b595f1bfedec8a89f7e	wall	102	89	expansion-icecave-interior-a5/wall_1_1_2	frozenriver1,frozenriver2,frozenriver3
+9b544647a1621e0e93dd1d0671ffa748bb0150416ea24fe71eb14cae9f51ee61	wall	80	160	expansion-icecave-interior-a5/wall_3_0_2	frozenriver1,frozenriver2,frozenriver3
+9b5d035fa604edbe910c04fbb4f72f3a45f7e4cbaa61946f51d6f022a30e313a	floor	160	79	ruinedcistern_floor/(0, 40, 26, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9b933a9617c7e35a4a63c1e56de29e8ad4c11b9722d0d9d7883ad345a8e0a0b7	floor	160	79	jungle1_floor/(0, 14, 29, 0)	jungle1,jungle2,jungle3
+9bf2d8ef22ac0ec38d0e4ebf55b8ad920dea3527688abc53d212d06c54593ac1	floor	160	79	jungle1_floor/(0, 11, 57, 0)	jungle1,jungle2,jungle3
+9c37d74b335f4c351ff3c34f0974d60204ab8346607fec78177c9037be8d2478	floor	160	79	jungle1_floor/(0, 14, 37, 0)	jungle1,jungle2,jungle3
+9c49c57f239811f2396248fdbb183a6479efdde7de5aa9a6257f8d5bc4ebd9f6	floor	160	79	frozenriver1_floor/(0, 5, 12, 0)	frozenriver1,frozenriver2,frozenriver3
+9c99d5f15bdca78080f635514a86ec5b0210957ab8324d84ad424891ff936d3f	floor	160	79	jungle1_floor/(0, 14, 39, 0)	jungle1,jungle2,jungle3
+9d0adbd7e06cb75e05653a9f112700e3519a5cfa00315a513997081c289287a8	tree	75	77	act2-outdoors-prickly-a2/tree_14_3_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9d5f873cff7635d4500037cee2bb49bf22546daa7d6c1923ec43e1a7e144012a	floor	160	79	frozenriver1_floor/(0, 2, 7, 0)	frozenriver1,frozenriver2,frozenriver3
+9d653fe1127dcd8ef2d1148aa155fa84ff6265e52f8513fd0065197784e6555f	floor	160	79	jungle1_floor/(0, 12, 3, 0)	jungle1,jungle2,jungle3
+9d68d975a58a5f81fa332dff75585663690ecf65297da93d2b0abf0584431a45	floor	160	79	jungle1_floor/(0, 12, 52, 0)	jungle1,jungle2,jungle3
+9daccbd200bfadaa01938beb6c670592c7587b26ed02a5bca0ac36f97377568f	floor	160	79	frozenriver2_floor/(0, 2, 13, 0)	frozenriver2
+9e56fc1c41fae0bf5d7756b635d6bc6f44e084aa44b4416eb9c0cc43ae429fbe	floor	160	79	jungle1_floor/(0, 12, 46, 0)	jungle1,jungle2,jungle3
+9e8875c21988565d0557a897913ad00b77d408243e1368e62a9e560c668eb4ef	floor	160	79	jungle1_floor/(0, 16, 52, 0)	jungle1,jungle2,jungle3
+9e9b2730120de9eb222bd5d68ed5ab592cc1ac882715ffb163d2c820ddad1013	wall	80	119	act3-jungle-ruin-a3/wall_3_14_10	jungle1
+9ed8309d2afd9fb580e4a9e5dbe1a7c6dd3bb86fa426027612d9c0fc4600107f	floor	160	79	jungle1_floor/(0, 11, 12, 0)	jungle1,jungle2,jungle3
+9f2f6aa387e7adfa7c9f5f5509992ae7dbe4806f3dadc5f7965b1db0c2f31dc2	floor	160	79	ruinedcistern_floor/(0, 38, 5, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+9f456822a0d95c3f3e236ab07a365d0e48f97c8104d53e59ad3ee035f886f200	floor	160	79	ruinedcistern_floor/(0, 1, 3, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+a01a6ed125a7563398f90a2b93da456b5fd5d2a03afddccc4cdd3530384adf25	floor	160	79	jungle1_floor/(0, 12, 40, 0)	jungle1,jungle2,jungle3
+a0736d3f0153d73c5fdb6f28f3c9cbde4cf6adf20de03de8f0c8f8833fe7ac22	floor	160	79	frozenriver1_floor/(0, 7, 4, 0)	frozenriver1,frozenriver2,frozenriver3
+a0a1c22fd8359e23d997548877945c1c51a9ac644bfce306629287f7c0382880	floor	160	79	jungle1_floor/(0, 13, 59, 0)	jungle1,jungle2,jungle3
+a0af85167ac0e8f09f0f550af99d63b89cc2dcb596b0e01b441c450422f82a2e	floor	160	79	frozenriver1_floor/(0, 7, 31, 0)	frozenriver1,frozenriver2,frozenriver3
+a0b0fe3a7b5002ebc4f0a75b111909756f5f06a7a012d64f35a0a6bf29da86da	floor	160	79	jungle1_floor/(0, 10, 16, 0)	jungle1,jungle2,jungle3
+a11c593b97aaf737f0a09bd82361455b03583c5e1d4d4c23c20064aa55eb32b4	floor	160	79	jungle1_floor/(0, 12, 14, 0)	jungle1,jungle2,jungle3
+a1512cf3c5a1b28e7dd194bb3c8a2650313bd0a1b1c19d66b96ff854753eadbb	floor	160	79	ruinedcistern_floor/(0, 38, 22, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+a1d260e9ff0fdbefc14d2e2cab235be51215b1238610e70154e8b497053b17a3	wall	158	77	act2-sewer-walls-a2/wall_2_1_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+a1f16d84e3778f04101fb071e27a3fd848dea54267b7e96c2190b22823563b43	wall	110	39	act3-jungle-trees-a3/wall_7_10_27	jungle1,jungle2,jungle3
+a1fcd64e09adab00120fdfb7d11ec25e216bc498e9b48c6d11748df097badcb1	floor	160	79	jungle1_floor/(0, 10, 8, 0)	jungle1,jungle2,jungle3
+a2327f4bd74c7d0d16c7c07832634e9f18148c325b22978c1d2e0c0b0101959c	floor	160	79	jungle1_floor/(0, 29, 4, 0)	jungle1,jungle3
+a2b3429bdd8ab46e4ed4c42b44dc71e8e256da1006569d8771f692ab29f7c171	floor	160	79	jungle1_floor/(0, 18, 10, 0)	jungle1,jungle2,jungle3
+a2cbd758e7a68c4e21a6b7c533c9562194810552ddbb3d9568bbecac2a044adf	floor	160	79	jungle1_floor/(0, 11, 49, 0)	jungle1,jungle2,jungle3
+a33b1604546e1e50242deb5f50fb59b61b5c2c7ab1c33056212c570655904320	floor	160	79	jungle2_floor/(0, 29, 7, 0)	jungle2
+a3531c6727909b3c172b6c6fa1346062cf7ec2dcb512608b32a549757ebf8a9f	floor	160	79	frozenriver2_floor/(0, 2, 11, 0)	frozenriver2
+a39fa49c911164459b6825e9b5409e1823a14f7f37651778eb215f3839cc8b3b	floor	160	79	frozenriver1_floor/(0, 7, 3, 1)	frozenriver1,frozenriver2,frozenriver3
+a3bc059192d0c43e8205cf2aa7a6b231eb46fec8b64480027557c6a07ac0bd39	floor	160	79	ruinedcistern_floor/(0, 40, 12, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+a414bacec521a13199390888edd39a5e8d3e34d6218f04e3c622bc9395e3f866	floor	160	79	ruinedcistern_floor/(0, 39, 33, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+a451dcf87939521a3770425ffdc1231b8c18c7ae5ee2c5a265e7cf5840ee981d	floor	160	79	jungle1_floor/(0, 1, 17, 1)	jungle1,jungle2
+a4c4ea4e6d09a970c064727b038e3ffa7f3b49e877bddf01a88248d0f378c45a	floor	160	79	jungle1_floor/(0, 11, 21, 0)	jungle1,jungle2,jungle3
+a4f8051b414a9bd3c8bf4093da215f90093a21170c7ae01104b95b3f8ff5a595	floor	160	79	jungle1_floor/(0, 12, 35, 0)	jungle1,jungle2,jungle3
+a50fa7b8e0d033daa62e54b778c8acbf02ae3d75516464a54ebf8dd9236aac4a	floor	160	79	frozenriver1_floor/(0, 6, 0, 1)	frozenriver1,frozenriver2,frozenriver3
+a51247d5e3e0935eb23c0f5876cef2a9d6e9fc481273eb97bbc7166b490b759f	wall	51	90	act3-jungle-ruin-a3/wall_7_14_10	jungle1,jungle2,jungle3
+a524079a61d80acae974b4d14bdb15320ae12dbd1e683cef579b442133ac8516	floor	160	79	jungle1_floor/(0, 11, 31, 0)	jungle1,jungle2,jungle3
+a541cd3d0864078341c12a3e728628abb2688da62f1bb2aac3f8282581eaa1b4	floor	160	79	jungle1_floor/(0, 14, 47, 0)	jungle1,jungle2,jungle3
+a563f9dfbe9020c0ae5b2683db51341f407c30983b09fa37022c60750a8499dd	floor	160	79	jungle1_floor/(0, 29, 4, 1)	jungle1,jungle2,jungle3
+a5769e2ca80033f00440ce86c78ba0fabf34cd61dea804ecbaea5dce60a90812	floor	160	79	jungle1_floor/(0, 10, 51, 0)	jungle1,jungle2,jungle3
+a5ff1fcea4fe76126a6e8e4176eaa6e753436f9a4ef1702a7099f6d30726751e	floor	160	79	jungle1_floor/(0, 12, 60, 0)	jungle1,jungle2,jungle3
+a5ff7ae06417a907c13dba90fcf9450a8a77a8050b04d5ca0df973c4bc53bc70	floor	160	79	jungle1_floor/(0, 14, 34, 0)	jungle1,jungle2,jungle3
+a664cba7d968212f1f21250e146265cccfda9c7d2fa652abf6a218e6285b78af	floor	160	79	jungle1_floor/(0, 11, 24, 0)	jungle1,jungle2,jungle3
+a6d49f5f4803188010f2bd755f4a877d73f8b01dff725967624c993a004da540	floor	160	79	jungle1_floor/(0, 12, 42, 0)	jungle1,jungle2,jungle3
+a6ea8b4a8d05de05783fd11b6050f51ecfaa755f9cb3126ffff328999f9a64dd	wall	130	175	expansion-icecave-interior-a5/wall_6_1_3	frozenriver1,frozenriver2,frozenriver3
+a7026bb9dbc1f41be7fe59906a6fe6efaf24d4a2f24f3a9979a4f1680e34e228	floor	160	79	ruinedcistern_floor/(0, 38, 24, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+a712279eb5a33620e12302ed081474a3c237c7fc48bcbc7f7d91e5d84bf58cee	floor	160	79	jungle1_floor/(0, 13, 28, 0)	jungle1,jungle2,jungle3
+a72e03c865a0f2decba04aa90cbd5d896d1b102df4a693b15fa94cd85618ba92	floor	160	79	frozenriver1_floor/(0, 6, 31, 0)	frozenriver1,frozenriver2,frozenriver3
+a81c2eb1dca0f80f3bcd665597efe998f8426afbb0588a3dbe5a280b41124888	wall	122	292	act3-jungle-trees-a3/wall_1_10_14	jungle1,jungle2,jungle3
+a82f58aa5a0dec0f1648a0086078473b4357c6c614e8d5ffa06b043acfe037b9	floor	160	79	frozenriver1_floor/(0, 1, 1, 10)	frozenriver1,frozenriver2,frozenriver3
+a87ee3819ed8e6c93791db897adfb45385f9c398b2de3f43af24d7960357ff35	floor	160	79	jungle1_floor/(0, 14, 27, 0)	jungle1,jungle2,jungle3
+a8c6469106913981224e17d2bde24380c5e93e1011dab670b799fbe70301ed58	floor	160	79	jungle1_floor/(0, 11, 34, 0)	jungle1,jungle2,jungle3
+a8d3f5f9775746c8c0d3b206a3519488102c50a2891076a5ab6bc2638186265d	tree	154	119	act3-jungle-trees-a3/tree_14_1_8	jungle1,jungle2
+a8e7e909874faad5497369f9f8ff6afe705e94f87ad5a4c85d4632437f10dd02	floor	160	79	frozenriver1_floor/(0, 2, 20, 2)	frozenriver1,frozenriver2,frozenriver3
+a9105774f50564c3709501d74202f5ca3684cda8e2a94a567cd2521801de3721	floor	160	79	frozenriver1_floor/(0, 5, 6, 0)	frozenriver1,frozenriver2,frozenriver3
+a9b67b5d21da10d42f26f4094902795a7bb7c7778159235887d95e999cb01032	floor	160	79	jungle1_floor/(0, 13, 6, 0)	jungle1,jungle2,jungle3
+a9ffc5946c55e8673063591a684ddea8d575140059a8802332325a362b90719c	floor	160	79	ruinedcistern_floor/(0, 41, 7, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+aa6666161a5f6bd28ec333bae3b69883e1c499702ee7ca3062e64f9a6357491d	wall	110	97	act2-sewer-radament-a2/wall_2_4_2	ruinedcisternv2,ruinedcisternv3
+aa8249f41790681de178edf43f0a61e9effdffe1000088a882d91f59ba362204	floor	160	79	jungle1_floor/(0, 14, 36, 0)	jungle1,jungle2,jungle3
+aaac7ddcab8311998d4e65fc25f5d1e1102ae5fbb4c9292f887b6b96dad42d02	floor	160	79	jungle1_floor/(0, 16, 23, 0)	jungle1,jungle2,jungle3
+aabd3f359ba8247bd77a227fb7f86f347713d362962cc32a4566be91a463bcf2	floor	160	79	frozenriver1_floor/(0, 2, 4, 1)	frozenriver1,frozenriver2
+aaeef446ed749ca9a6f26ee4a9dacecd016104e2ebd72fbc57f04a58380690f9	tree	62	142	act2-outdoors-prickly-a2/tree_14_3_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ab1e7c063a730d8eb0c9ef1a50caba32c1f44eebfa96346b92d94288ac1ff063	wall	140	466	act3-jungle-treegrp-a3/wall_1_10_0	jungle1,jungle2,jungle3
+ab96c4bee7d107220459f307ed2a6aea3568fd54773c1fa01a76020dd2178fea	floor	160	79	jungle1_floor/(0, 14, 0, 0)	jungle1,jungle2,jungle3
+abb12b21fd6abba8da99c2a0a39ba1450f22b407bdaaa832352e332ecf0bc0f5	floor	160	79	jungle1_floor/(0, 13, 58, 0)	jungle1,jungle2,jungle3
+abbf828c3a86bfd81f4e147a1606e45501735b2cb63a5c4631168fe23461921a	floor	160	79	jungle1_floor/(0, 10, 49, 0)	jungle1,jungle2,jungle3
+ac02def43555c57e597595d5de13b90b49587a9267ac067917a6e60a83a0b239	floor	160	79	jungle1_floor/(0, 12, 62, 0)	jungle1,jungle2,jungle3
+ac133cd16303f61c6bc8e7d2d2894e8aac287869a06ad260df7b80ac4c7d1a50	floor	160	79	jungle1_floor/(0, 10, 30, 0)	jungle1,jungle2,jungle3
+ac2c90b39c7cb6f3f3284bda2f284733bc980c79c3e54d9bfe069e1a37322341	floor	160	79	jungle1_floor/(0, 12, 5, 0)	jungle1,jungle2,jungle3
+ac698936a0ad834bb999fc63218ad8834194a6b2170068e4055ad6a68f4620cc	wall	93	212	act3-jungle-pygmy-a3/wall_1_16_2	jungle1,jungle2,jungle3
+acb5ab48e77281ccb2f2580b270bd6b2318d161ab3c215897fdd9361f5b53b99	floor	160	79	jungle1_floor/(0, 12, 26, 0)	jungle1,jungle2,jungle3
+ace246d823cbfe8cc764f5bfe5ba10272f9da04a868b329ce4ac5c91f8bbb26e	wall	124	173	expansion-icecave-interior-a5/wall_5_1_0	frozenriver1,frozenriver2,frozenriver3
+ad1697675dd84fa4b92a325726b8fa99847194e188b398f12e3bbcbbb08363cf	floor	160	79	ruinedcistern_floor/(0, 39, 17, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ad3dcfb65ad1ff4b98ae3a9cf3022c36263fe0ac7e6810b1db2bf629d50bc5eb	wall	160	125	act2-sewer-chamb-a2/wall_7_2_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ad4dd3d30b2c5425b850a95e5d316f193037cb8d60796ec8f63d229a477d15b2	wall	80	159	expansion-icecave-interior-a5/wall_3_0_4	frozenriver1,frozenriver2,frozenriver3
+adb328bcfe59fb419ea20dd2ba910c8c1b3e8597ec99e8614bbded97398d884c	floor	160	79	ruinedcistern_floor/(0, 40, 49, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+adb8bf065b3fd14fdf9d00559e2811b8e31834219b2a52d245f80c5154470ee5	wall	157	182	act2-sewer-walls-a2/wall_6_0_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+adde795daeeb4d351cbd78222cb3a6c12c4583fb0f69e1ab08f092da84c73459	prop	52	143	act3-jungle-treegrp-a3/prop_12_20_2	jungle1,jungle2,jungle3
+ae7165549d1a6f35dd305d4f6df7a8a5b6b1058dca18250744af255a50927c1a	floor	160	79	jungle1_floor/(0, 29, 6, 0)	jungle1,jungle2,jungle3
+ae772e822eeecca1274e5c8fb055fac38743a38a5261a564548af0e7ac71e8f6	floor	160	79	jungle1_floor/(0, 0, 23, 0)	jungle1,jungle2,jungle3
+af05b7cc40df4eff9db1e31e624a1f8aca3c977e966c256c7912eefc2465447f	wall	83	103	act3-jungle-ruin-a3/wall_2_14_25	jungle2
+af2fe2ae21e2f1c26e33687b5e9580c35e8ae541ab080aa58cc548e856e5c886	wall	93	189	expansion-icecave-interior-a5/wall_2_0_5	frozenriver1,frozenriver2,frozenriver3
+afb704d828292f2ca0142510ec90c03fc3e6cd9d8a65ab237774dbea25e93e26	floor	160	79	jungle1_floor/(0, 14, 31, 0)	jungle1,jungle2,jungle3
+afc5feea4b54d4042a14c0317459f30adb6abe8736ab5af5950ffcbae072c1fd	wall	154	391	act3-jungle-treegrp-a3/wall_5_10_0	jungle1,jungle2,jungle3
+b00b7dfede3c4db5ecf5b16f106180e7dd7e7a35724b8903bbece346a1180545	floor	160	79	jungle1_floor/(0, 0, 0, 0)	jungle1,jungle2,jungle3
+b055a354153766cd9255197d44d447887d706dd2a87dfe1cda58dc6fd521aa19	floor	160	79	ruinedcistern_floor/(0, 0, 1, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b09f6be22440a4b6277b503ba1a5ce53601f3439321be28d9d7f2a1642a53150	wall	80	355	act3-jungle-treegrp-a3/wall_1_10_4	jungle1,jungle2,jungle3
+b0d8401f73b19b2b82843fbffee3121502efc7312a738cb205515f256bfd15fa	floor	160	79	jungle1_floor/(0, 13, 38, 0)	jungle1,jungle2,jungle3
+b0f1da0a3a4c8d2d1a376e53593c46d9c07c4a909ef0ef8002b4d0888970a33d	floor	160	79	jungle1_floor/(0, 16, 9, 0)	jungle1,jungle2,jungle3
+b150f2d7e8b7274c8d7982843325b48a29e56b23256b8b32561832dd3007402b	floor	160	79	jungle1_floor/(0, 10, 27, 0)	jungle1,jungle2,jungle3
+b172f148477df3e36124c2c79b65c61e955db7586154ef445cb59448a53f7d0c	floor	160	79	jungle1_floor/(0, 13, 35, 0)	jungle1,jungle2,jungle3
+b1eadf5a3229649e44c00d776dfaeafa1ab772ff30f1fd14a11b89dd3cee00fd	wall	160	336	act3-jungle-treegrp-a3/wall_6_10_2	jungle1,jungle2,jungle3
+b1fe3c1f6e354ebfcf4b1efe051080ab8330f8303eecdc3d1a86f251aad3f615	tree	160	225	act2-outdoors-palm-a2/tree_14_0_4	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b27f05b7fc121015620dc1071a7bad85f360be4f0d05652dbc6522ef28514131	floor	160	79	ruinedcistern_floor/(0, 0, 2, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b2c216c3b63f39470ff5e04a97bd14bf6c787f07d78b7ae4f8ec56128d1dacca	floor	160	79	frozenriver1_floor/(0, 7, 15, 0)	frozenriver1,frozenriver2,frozenriver3
+b2ed79ff8f893f98fd996c5535bae381e69193e0517590d5fe2f9dab30872ff2	floor	160	79	jungle1_floor/(0, 16, 28, 0)	jungle1,jungle2,jungle3
+b3b24d93f8b3e5ceaf0fae1867d6204eb67a9ad90b0cac7a93f368cbb9a5682b	floor	160	79	ruinedcistern_floor/(0, 40, 30, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b3f741a32cfcdd7c3dd040f37f34f19bd76d4725fdc9bd9c3de96dcb2b2f995e	wall	108	312	act3-jungle-trees-a3/wall_1_10_12	jungle1,jungle2,jungle3
+b47232cc806807d2a233a0f0d50688d48401ed22237b8696016dc7319bca2780	floor	160	79	ruinedcistern_floor/(0, 38, 46, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b4d79a443f4d7c4f7c854bc364f796af9551ff948bfbe0f478977ce6b36b6d01	floor	160	79	jungle1_floor/(0, 0, 0, 6)	jungle1,jungle2,jungle3
+b50d3d56ccc63270ac5ede5796b242c219d4bf64a9df77bcb6a32a03aff8933a	floor	160	79	ruinedcistern_floor/(0, 38, 42, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b58beba48935c4edefaa4b41e929563670353457ccc7ea4a2d5b7370c3646bd5	tree	155	200	act3-jungle-trees-a3/tree_14_0_4	jungle1,jungle2,jungle3
+b592f3c096e45cb65fd7b32cbf860e396554e178627dfa989a0ed96a8859b855	floor	160	79	jungle1_floor/(0, 13, 32, 0)	jungle1,jungle2,jungle3
+b5996a1f033e2d8ad74d7eeb57ba8d6f774833eda36d222f46f4b4dc643f06e6	wall	80	160	expansion-icecave-interior-a5/wall_3_1_1	frozenriver2,frozenriver3
+b5df391e68a48388bb0ac39f974b86093bf3de125ee496087d94c9cda727bd36	floor	160	79	ruinedcistern_floor/(0, 39, 14, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b62c5386379ccf786eb4729b29ecba729e57eefa438e04273b138ff3f77aad59	floor	160	79	jungle1_floor/(0, 0, 35, 0)	jungle1,jungle2,jungle3
+b641cc36557d91a3fb2d3491bda70c0f489e4a594598ae050baa110b6dbecb13	floor	160	79	jungle1_floor/(0, 10, 15, 0)	jungle1,jungle2,jungle3
+b669a0a53a2eb50a48ad9b2f46e39a9000d261c04a1ef613ca43a6b0fb08130e	wall	98	172	expansion-icecave-interior-a5/wall_1_0_0	frozenriver1,frozenriver2,frozenriver3
+b6a01baba4f679aced0521096279524411912a5a7c375e13a2cf128659506218	floor	160	79	jungle2_floor/(0, 14, 9, 0)	jungle2,jungle3
+b7172e0366754b0b0560c44ba00fe22da943d4f8114b3c64a9004ceffc43a5f5	floor	160	79	jungle1_floor/(0, 11, 56, 0)	jungle1,jungle2,jungle3
+b789e9b512e6df4b7b1049e763fb1d824ce5cd7f94c070315f474c96202448d9	floor	160	79	frozenriver1_floor/(0, 2, 6, 0)	frozenriver1,frozenriver2,frozenriver3
+b7df562133d04e4b316c70c8206e1b359f7e6c52e73ff62d71e0c6c175114cf7	floor	160	79	frozenriver1_floor/(0, 5, 7, 0)	frozenriver1,frozenriver2,frozenriver3
+b8642ee3b3c0e80ab0005bc885be7c89ec2b23af54dfebcf04f31939957dfa5f	floor	160	79	jungle1_floor/(0, 29, 0, 0)	jungle1,jungle2,jungle3
+b8696f3d8b45d5e83bcfc2d8376f8c06a8a53cbd46eb626d5f8860b25dd205b8	wall	102	89	expansion-icecave-interior-a5/wall_1_1_4	frozenriver1,frozenriver2,frozenriver3
+b89c720f45a12d36ae4ffe161dee9ac576810b6b01304fe7d70c0515ad125754	floor	160	79	frozenriver1_floor/(0, 5, 0, 2)	frozenriver1,frozenriver2,frozenriver3
+b89f0d9b2b496045e7c81c3a7242834cc3bf5f976911504466a9070651f59d8e	floor	160	79	frozenriver1_floor/(0, 1, 1, 0)	frozenriver1,frozenriver2,frozenriver3
+b945fa5a02a176a0aaa55731e92a07311653a18a0833a967ade85171136558c3	floor	160	79	ruinedcistern_floor/(0, 40, 56, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b9c304fd4fe653258424b57356918b91d39ff51424624a7edf280d635c8c11d4	floor	160	79	jungle1_floor/(0, 12, 55, 0)	jungle1,jungle2,jungle3
+b9e6c723ccb21817b915d46e4deff57d45dddc965605ca43bbaa06d987be28c1	floor	160	79	ruinedcistern_floor/(0, 39, 40, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+b9f079c94ecb0e4548b0f2bad897ff291b92b323f579e05e3baeaadaa797072b	floor	160	79	frozenriver1_floor/(0, 5, 0, 3)	frozenriver1,frozenriver2,frozenriver3
+b9f5e7da3171ec7a714052e69e823393f6c44f1b3573803488290905e0162025	floor	160	79	frozenriver1_floor/(0, 7, 34, 0)	frozenriver1,frozenriver2,frozenriver3
+ba0fa3b64bcad9b4e224ddfa8ecb01038f4c171c3434b95347ccc33b41cb1c57	floor	160	79	frozenriver1_floor/(0, 7, 17, 0)	frozenriver1,frozenriver2,frozenriver3
+ba22f87175f5ea1a9c40b55658f9a3a10914cff4e035d8e8569bd5d0ac23cf3e	floor	160	79	jungle1_floor/(0, 16, 26, 0)	jungle1,jungle2,jungle3
+bafffd73cb0246f32652df49cc1dab08877aac093d2a1393522304bd82eb7f04	floor	160	79	jungle1_floor/(0, 18, 9, 0)	jungle1,jungle2,jungle3
+bba7967196ea1dc7364e6d1648945e5341b7cd4763c554e352f45fe66ebd13c9	wall	72	138	act2-sewer-radament-a2/wall_2_4_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+bba7f40a70cbb3d64a087068b5f256cc41148912366983e61873c85e43100b41	floor	160	79	jungle1_floor/(0, 11, 5, 0)	jungle1,jungle2,jungle3
+bbaa3e20e7530980e1b0b974228eb6e705e010ca8c66a9abff271205ebf99e77	wall	80	67	act3-jungle-ruin-a3/wall_4_14_11	jungle1,jungle2
+bbb8f52913a9de69812422fe1647f286b80e719d286f8e6febf8a14af0db4b0c	floor	160	79	jungle1_floor/(0, 14, 1, 0)	jungle1,jungle2,jungle3
+bbfd41723c4a4c675878e9d1e5c18f95e8fe5e97a77f4a68d02a28ee42bf20a9	floor	160	79	jungle1_floor/(0, 1, 0, 5)	jungle1,jungle2,jungle3
+bc048c096fea61979d49270edd0299b57f1be1618e1be035e5a9c1137c2cec93	floor	160	79	jungle1_floor/(0, 11, 55, 0)	jungle1,jungle2,jungle3
+bc4e90fcdf49af413c1a9dd43e5f3aa098aced7ea403ae11b2d8b5b79592afed	wall	86	97	act3-jungle-trees-a3/wall_2_10_10	jungle1,jungle2,jungle3
+bc79317cb4a34e216f05fe45332f14bc8f82e2cde0d4b62a10d68e45e1c41d2c	floor	160	79	ruinedcistern_floor/(0, 39, 4, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+bcf865a266784f8ff13ef856b338fec90ba03f794255d113140092fa893c5d5f	floor	160	79	jungle1_floor/(0, 1, 15, 1)	jungle1,jungle3
+bd1f4f018cccda2297829eff56d2a25a992e64a4c3bbd7abd4d77655857d75b9	tree	27	31	act3-jungle-trees-a3/tree_14_0_2	jungle1,jungle2,jungle3
+bd57fc1d48e2bf6fbe143e74e49d33c0063b9031c4f0d612e9ba79d0fa2554e9	floor	160	79	jungle1_floor/(0, 11, 39, 0)	jungle1,jungle2,jungle3
+bd7593d24e8808120cdd4c036a251f1447f24ea83070cca2b62099393b48482c	floor	160	79	ruinedcistern_floor/(0, 39, 44, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+bdc8aae1532f0f70b782a67c641fae4b28400f180b3edc984e76b9090f11c945	floor	160	79	frozenriver1_floor/(0, 1, 1, 5)	frozenriver1,frozenriver2,frozenriver3
+bdceb5403b8c9aa4a594a70aee8e6a741e636c8189e5ba94fa4964c32ac9b0f7	floor	160	79	jungle1_floor/(0, 11, 8, 0)	jungle1,jungle2,jungle3
+be88117417a66d7afd752d66d500ef9c1dcf7b1599322cb45fbd839aa2535147	floor	160	79	jungle1_floor/(0, 18, 11, 0)	jungle1,jungle2,jungle3
+be897c4414b97126c8d1af72a8cc568354f9a4687b9d5b0685591b0b82b6d1c7	floor	160	79	jungle1_floor/(0, 16, 16, 0)	jungle1,jungle2,jungle3
+bedd05ff388c9bb4c84555f54dd248a19732e1e9240f7bc67583c69e0b2c1cf8	wall	98	99	expansion-icecave-interior-a5/wall_2_1_5	frozenriver1,frozenriver2,frozenriver3
+bf199aeb90469e3e7bffa8ae55a9f7ba82960b5dc139e037c147a4269801e14e	floor	160	79	ruinedcistern_floor/(0, 39, 29, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+bf218787f8d2d4ea4daca3b877401d75f149aa9ae78fe8a48324ddb50bf9b591	floor	160	79	ruinedcistern_floor/(0, 38, 49, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+bfd614f359edb0741b5336ec5aa41939dd7b93a33017c0d78e6a03d0da149b3d	floor	160	79	jungle1_floor/(0, 15, 56, 0)	jungle1,jungle2,jungle3
+bff69e6be9eff1e22530e78e873f62d06d2559fd18cddefa0087192b449eb21b	floor	160	79	jungle1_floor/(0, 10, 26, 0)	jungle1,jungle2,jungle3
+c021e7c34a13352d9de62f6046b073799dc31e4e5b4359e26d524f75050ecf44	floor	160	79	frozenriver1_floor/(0, 5, 2, 0)	frozenriver1,frozenriver2,frozenriver3
+c029eaf87a0fa4a3c0439c0ff130ab2fe908fe11df3f545d54d10ae9a0f9964e	floor	160	79	jungle1_floor/(0, 13, 19, 0)	jungle1,jungle2,jungle3
+c0327e39cc08b11458d4543c7ae3ea72f3b61e1d700336e2ea4fb6cafe1ad934	floor	160	79	ruinedcistern_floor/(0, 39, 6, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c0608de068e2b9ebd67309d6942ddcb3bfa20072851a646720d998187933d2e3	floor	160	79	jungle1_floor/(0, 10, 7, 0)	jungle1,jungle2,jungle3
+c062d14721eae3aa758ab7adb3c27dd96dedaaa677b0ad77ad779ea1b4609975	floor	160	79	jungle1_floor/(0, 12, 57, 0)	jungle1,jungle2,jungle3
+c06f820996bf3645110a0a50363a067e5dd121131a4519ebd26f6e7b96a3b25e	wall	80	155	expansion-icecave-interior-a5/wall_4_0_0	frozenriver1,frozenriver2,frozenriver3
+c0e7d7584d4fe50128b90b0890c76093b8757b31c4511bb72881c7235a76b508	floor	160	79	ruinedcistern_floor/(0, 38, 58, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c150c994b1231d1ba384091787f3a8950e9c96f19be927f9454fa998db609d70	floor	160	79	jungle1_floor/(0, 12, 22, 0)	jungle1,jungle2,jungle3
+c155e8f4b4b50101e07c76c8c3434312d977dea76f2eb0ec07a6801a5f5fa6a3	floor	160	79	ruinedcistern_floor/(0, 4, 11, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c158984507f0087e5f8f1d105e28ddabb88d8e9f34baf1a114882f1b0ade5440	wall	98	174	expansion-icecave-interior-a5/wall_1_0_20	frozenriver1,frozenriver2,frozenriver3
+c18aa5ebff6d485daa4cffa999b678c0c78f0571f7f52376c3229f68fc1260c2	floor	160	79	ruinedcistern_floor/(0, 39, 7, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c2213fc914a92ecb1326e29f9132e89b1a2776974f1d05412b2290bc32b23518	floor	160	79	ruinedcistern_floor/(0, 39, 24, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c282279affdde4d819767080d1429ba521db8b8fc263fc3f9d362d3c4c95f767	wall	90	105	act3-jungle-ruin-a3/wall_2_14_10	jungle1
+c2b45caeb92fb8ce77eeb8fd8b1c17f72e5b0d5370fc9844b92935373d77c625	floor	160	79	ruinedcistern_floor/(0, 3, 0, 3)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c3d06697a12a01cab4574104070e214cc38393de99133295206d6486f7cffd69	floor	160	79	frozenriver1_floor/(0, 5, 11, 0)	frozenriver1,frozenriver2,frozenriver3
+c438edbea6f9e1566d750ea8a66133c862a664ecc00a68c24d12ec936c5d341c	wall	80	156	expansion-icecave-interior-a5/wall_4_0_4	frozenriver1,frozenriver2,frozenriver3
+c50a69f558e724ffd3b3bef0934ff08cd8535df74417979d8d2835e7a13e97a1	floor	160	79	ruinedcistern_floor/(0, 38, 56, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f	floor	160	79	frozenriver1_floor/(0, 7, 1, 0)	frozenriver1,frozenriver2,frozenriver3
+c54cf7fd06158eb3b2d9d914a65b0cc6fb1f90faf29f096111a7723fdcf1af53	tree	77	79	act2-outdoors-prickly-a2/tree_14_3_3	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c5888fb0e6937b7d36e827edaa92a9aca6824c2f3318bc1a13e9d88db644a847	floor	160	79	jungle2_floor/(0, 29, 2, 1)	jungle2
+c5928bb1b2b1b08e82a438c5e68be5b78533ff78e753db774fcc88b734658371	wall	138	228	act3-jungle-trees-a3/wall_2_10_29	jungle1,jungle2,jungle3
+c5b8ade7b539e1495b5d0f603eab6635c99d99d65caabd8d9d4a051f93d0ab2a	floor	160	79	ruinedcistern_floor/(0, 39, 48, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c5d7145fb76662e73a4badf5c0afbc969a655dd5c222a8dde326c8c8ccf2387c	floor	160	79	jungle1_floor/(0, 14, 44, 0)	jungle1,jungle2,jungle3
+c5deca8d16c32bd1cb1cbea9602c6888624d17d18c3f5b45228544da3c03513b	floor	160	79	jungle1_floor/(0, 0, 1, 2)	jungle1,jungle2,jungle3
+c5ed634bca595599d223b1091174d52e6a45b75fa1cdaa6d6f5318ef0fe9c497	floor	160	79	frozenriver1_floor/(0, 5, 14, 0)	frozenriver1,frozenriver2,frozenriver3
+c67791e809a225ee0fbf89349b60fbb955e8454f2d98cfa349c5c3721f79f50a	floor	160	79	frozenriver1_floor/(0, 7, 30, 0)	frozenriver1,frozenriver2,frozenriver3
+c686ca8cd3a2d6d3f7169c11ea8e058db7e5e15b84cf9a9062e13d1a39513ff6	floor	160	79	frozenriver1_floor/(0, 6, 7, 0)	frozenriver1,frozenriver2,frozenriver3
+c6a070635fa1871966f09439761edc927160c39c9da7e8bd895c4d59a4fb00fe	floor	160	79	jungle1_floor/(0, 16, 6, 0)	jungle1,jungle2,jungle3
+c6b6290aeaa61280de661cd19a8774812f4c29e24c796b9c0ff53a18b46f9746	floor	160	79	jungle1_floor/(0, 12, 20, 0)	jungle1,jungle2,jungle3
+c6fe3a80051f25090263bc3b08b09b32979d8d6b6302d3ea687d7ae623092ab9	floor	160	79	ruinedcistern_floor/(0, 39, 31, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c7fe5b251b44f62db61d8b9e4039b4911f19305341fff48e5241f7d59bdbc09c	floor	160	79	jungle1_floor/(0, 0, 38, 0)	jungle1,jungle2,jungle3
+c85a066a916b1d75908e80277fe11dd3a20cec8711487f2fde715a68162dbb15	wall	90	189	expansion-icecave-interior-a5/wall_2_0_0	frozenriver1,frozenriver2,frozenriver3
+c8849b17a7ff21a5fe1c49abfcdafe8c3ad152cd94a41ebd8118df3bafaa6264	floor	160	79	jungle1_floor/(0, 16, 29, 0)	jungle1,jungle2,jungle3
+c89e09c1ea391bf7d84c9c1b0b8616b2a0060025678cd1bf53416e6b3c3d3734	floor	160	79	ruinedcistern_floor/(0, 38, 37, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c8b6fdfd4b16cfac37cfbf3310f8c6a390086ac0886c45d44fae8469d725a809	floor	160	79	jungle1_floor/(0, 29, 8, 1)	jungle1,jungle3
+c8c691f856ad899476f0e20a526c6d3e800495fb3821a1928eab80152e788707	floor	160	79	ruinedcistern_floor/(0, 38, 26, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c8e95edf0fecdfd345baaa8dde2e36c06de14e7e82c4e77eb7c2d1d5f60580e0	floor	160	79	jungle1_floor/(0, 16, 35, 0)	jungle1,jungle2,jungle3
+c9b647c86a42c0b36bef7221e0cf03f12656c5dce2f995476e7c80d01a7ebcf2	floor	160	79	ruinedcistern_floor/(0, 40, 53, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ca5058e3a1d28bc10e8ed3dcb84512bc33b14c1ffaaed85e76809c45f95b86b2	floor	160	79	ruinedcistern_floor/(0, 39, 37, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+cb48e18570786df675814785aa8d6d0ec0e54b4fa7702abd511256aa04b67e26	floor	160	79	ruinedcistern_floor/(0, 40, 40, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+cb9ca2a298387a9617bff1556a58f7db38a36a82c56f0aae68cfd1785d576329	floor	160	79	jungle3_floor/(0, 29, 1, 0)	jungle3
+cbe665a1ef9fd164de5bed12b4f89d128f7a64d516627d8d57d848f72e4a6e2e	floor	160	79	jungle1_floor/(0, 16, 37, 0)	jungle1,jungle2,jungle3
+cc6f9ad347a29b8f2b44379bf32e2f723324eff0c9488ca918d477b6fe25afc4	floor	160	79	ruinedcistern_floor/(0, 39, 13, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+cc99d37f7affdb7183864c4d6dc4c8d38725d7c909e0460d1f4d699fe3b23665	wall	93	182	expansion-icecave-interior-a5/wall_1_0_24	frozenriver2,frozenriver3
+ccbe6a5f7c0abb63fed51baf175ea430b963d90f663008bcd7debe3a00b255bf	wall	93	179	expansion-icecave-interior-a5/wall_1_0_22	frozenriver1,frozenriver2,frozenriver3
+cce8ae6285a68c5b5b3d302dfb3857a1366d9abf4a386f43ce9683b096a17109	floor	160	79	frozenriver1_floor/(0, 5, 0, 0)	frozenriver1,frozenriver2,frozenriver3
+cd1dc4eb7fde01ef7b111f87a29294e91e31523ee4193dfc9f85fe929ad91d92	floor	160	79	jungle2_floor/(0, 14, 10, 0)	jungle2,jungle3
+cdcbf78e9253e72ff10f96995b854883067b55005df1d3154fd21087b97fcdde	floor	160	79	ruinedcistern_floor/(0, 39, 12, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ce42e7206e4802142105c166c8c9d439acf51dc2b461c2bfbbcc6044410c3672	floor	160	79	jungle1_floor/(0, 11, 28, 0)	jungle1,jungle2,jungle3
+ce718dd0c2237095853ad719ba158a229962280904ac7749d7b6068994405f16	floor	160	79	jungle1_floor/(0, 0, 0, 5)	jungle1,jungle2,jungle3
+ce811a97383cdb0f24e832e8c8a4d9ccb05da9f48caef91f540192c198ca01db	floor	160	79	ruinedcistern_floor/(0, 39, 1, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+cebe6a25df9208f5b431bf1f15aca2e8e23947ab2c12fa782095bf5e4dc9faf4	floor	160	79	jungle1_floor/(0, 1, 5, 0)	jungle1,jungle2,jungle3
+d0b25f25ef93d47ba98d366ee99bfc94391ef4f11a1bbeb43ee6257b09e8c5af	floor	73	41	jungle1_floor/(0, 16, 58, 0)	jungle1
+d0e1c72ea58a3f555ef62a51a6d499ad807f5e8a04da3ffccaa600768f492b26	floor	160	79	jungle2_floor/(0, 14, 11, 0)	jungle2,jungle3
+d0e2949ce178e87b1f93fb088b5ee8f3ad00ebecba621deccb8a7c8d82fac512	wall	79	84	act3-jungle-ruin-a3/wall_1_14_18	jungle1,jungle2,jungle3
+d265315f80ae547ed221272f2505cc71a00aa141b48f0620017d162427c06667	floor	160	79	ruinedcistern_floor/(0, 39, 36, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d2773627a4b06a6af82a0fa5fcee0c511133d25259b567d128bbc51847808ce7	wall	44	92	act3-jungle-pygmy-a3/wall_1_16_1	jungle1,jungle2,jungle3
+d2d330b7b3f79673ea5ec630e43b371190a6f4afbe9bfcd73d2e973cb181a7cb	floor	160	79	jungle1_floor/(0, 11, 59, 0)	jungle1,jungle2,jungle3
+d305c881747d2a8852f5c7ecba8a9a1a9ba402cad7eb934708d5388c038f674b	floor	160	79	jungle1_floor/(0, 15, 53, 0)	jungle1,jungle2,jungle3
+d37391178c71c507c29ff630a6f30c76f171d3ba78e8cb1f245ee385e883c857	floor	160	79	jungle1_floor/(0, 13, 17, 0)	jungle1,jungle2,jungle3
+d39aa1815118ebae06fd6f821d6c4c83ebc23bf82981646285ac9e87b61a3a4a	wall	99	277	act3-jungle-treegrp-a3/wall_5_10_1	jungle1,jungle2,jungle3
+d3d9190613919ac7daf0a369529bd6a33e7cdc0c712e94dba13f18b81a40855f	floor	160	79	jungle1_floor/(0, 15, 57, 0)	jungle1,jungle2,jungle3
+d495c17ce9e0b24fd7901331ddaea2e4fcdfb94663a29aca6e662f1a790547ab	floor	160	79	jungle1_floor/(0, 0, 1, 7)	jungle1,jungle2,jungle3
+d4d7e9302206f2f6a27abb5e2c096bd8712fd34820715e707fc4668fceb68e44	floor	160	79	jungle1_floor/(0, 0, 0, 2)	jungle1,jungle2,jungle3
+d4ea3c39cc705fe16988ee26fefe15dbf6dc6e4914d4d1cb333b57d00f1399bf	floor	160	79	frozenriver1_floor/(0, 7, 32, 0)	frozenriver1,frozenriver2,frozenriver3
+d538935649f5ab66c91c96a39497c07cc88490f3feb54d04d7685bd7c7ef63de	floor	160	79	jungle1_floor/(0, 12, 33, 0)	jungle1,jungle2,jungle3
+d54bacc913d36b9993d3597afbd9bfdca239e205947aaa6dcab0e51de57ca1c2	floor	160	79	ruinedcistern_floor/(0, 38, 27, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d5551b00cff2a9a55fa652e624531fa9a5d3d60d011c3d67eab10674dbcf11d2	floor	160	79	frozenriver1_floor/(0, 2, 20, 1)	frozenriver1,frozenriver2,frozenriver3
+d561753f0f3726cd03e066d1bf61a229810d493092ac35642f95bc3de6fa8ef4	floor	160	79	frozenriver1_floor/(0, 2, 5, 0)	frozenriver1,frozenriver2,frozenriver3
+d56d334a24c63a6ca1ab2ce8d71c8a8fd9255869a3bf9f49866a1396ae09a385	floor	160	79	ruinedcistern_floor/(0, 38, 40, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d62c3088469749ef1cf55f244fa4b8ce31510859294a0ec2dafa82b51afd770a	floor	160	79	frozenriver1_floor/(0, 5, 1, 0)	frozenriver1,frozenriver2,frozenriver3
+d62cc24dd5b4f54d68992b9c605576298a8922aab0c4b9065f4af3d293ee1cf3	floor	160	79	jungle1_floor/(0, 18, 19, 0)	jungle1,jungle2,jungle3
+d62d947cc364aef054865790ad709058a2a0713a6b631fc2f543f3a702b35c09	floor	160	79	ruinedcistern_floor/(0, 0, 2, 3)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d657c172b23132383716fb221233dada359051f40d2478a9b7922a8e8220d064	floor	160	79	ruinedcistern_floor/(0, 40, 54, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d68bbee25f0a35e286ef44b7e0ffbaf8b583943590509be0819d913c422bafdb	floor	160	79	frozenriver1_floor/(0, 1, 1, 2)	frozenriver1,frozenriver2,frozenriver3
+d6b38f6b16cb07bdcb7d34f8230453f6fafc72e9ffa7aa28f8752266679677d2	floor	160	79	frozenriver1_floor/(0, 7, 8, 1)	frozenriver1,frozenriver2,frozenriver3
+d6d67a6e161e1a8ee2ce8e47ca3726c74307a382231706288842b4463902c9c8	floor	160	79	ruinedcistern_floor/(0, 39, 15, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d6dc0fc7c38ab3966fcea7a4f685c15dcf1f7c7d029abfbec474f9c4f94bb00e	floor	160	79	jungle2_floor/(0, 14, 6, 0)	jungle2,jungle3
+d6dc5802b5c25ff53c5ee3e5147ccc9f8dd137d7f42bd08a2eb2964a691c6a03	floor	160	79	frozenriver1_floor/(0, 6, 20, 0)	frozenriver1,frozenriver2,frozenriver3
+d6f5c4d56579d1d0d9ae5cb08429c6b4c548877a3799a4ee2ad29a8c70a64f30	floor	160	79	jungle1_floor/(0, 11, 58, 0)	jungle1,jungle2,jungle3
+d7feedc600cff1cee841631d56a359655a51275203bf61da7b0fd4aee064f41d	floor	160	79	frozenriver1_floor/(0, 5, 0, 1)	frozenriver1,frozenriver2,frozenriver3
+d8a7b9abeeea5e3d63253af11f1f34952af3d9ce9fd854daa147d9d0c37c0d9f	floor	160	79	frozenriver1_floor/(0, 7, 6, 0)	frozenriver1,frozenriver2,frozenriver3
+d8f84e751f3e410410bb708544593bfca61a68018f3cf693e59ff3cf1f1adb29	floor	160	79	jungle1_floor/(0, 11, 54, 0)	jungle1,jungle2,jungle3
+d902165f3139780282f6d88a3a5a292b742f6c8877bb962f5e7a577461027ec6	floor	160	79	jungle1_floor/(0, 14, 49, 0)	jungle1,jungle2,jungle3
+d9547892b32a25d1a8f4b54dba7d46c4aa1aeb78a9a66a0aebb70f6e8f0e95a6	floor	160	79	ruinedcistern_floor/(0, 38, 50, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d96c453664acb9364247510615eff226e29c4d117709ff314c1a423b856fb78d	floor	160	79	ruinedcistern_floor/(0, 38, 54, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+d9d788ef5c80452bfb01a732900a4c32b63e7a5e063cec22d4d966110acfffbb	floor	160	79	frozenriver1_floor/(0, 5, 8, 0)	frozenriver1,frozenriver2,frozenriver3
+d9df50c6d0e19b1bfbec54d32e4bf2b612411a149d4926124c248940cf4a6092	floor	160	79	jungle1_floor/(0, 13, 55, 0)	jungle1,jungle2,jungle3
+d9eca5200faee6f7eaa8ce615fe49b2069ef45538bb25c7b2a5e373ce114668c	floor	160	79	frozenriver1_floor/(0, 7, 33, 0)	frozenriver1,frozenriver2,frozenriver3
+da2091661066f973a8935a8beed146cf23910afe73b5144dc37eb736b1791624	floor	160	79	jungle1_floor/(0, 13, 16, 0)	jungle1,jungle2,jungle3
+da84333f55bbdcfdf7d2643433893cf96bba663d98600aea87a7cd9d3ad02399	wall	102	93	expansion-icecave-interior-a5/wall_2_1_6	frozenriver1,frozenriver2,frozenriver3
+dab878cec75090bbff885c6fe9e9daa8c25aa58778f9820cc5111517c76c88c0	floor	160	79	jungle1_floor/(0, 14, 4, 0)	jungle1,jungle2,jungle3
+db3b1808467bce5348f84c4477a6b9f6263d694778e1caaf401e8d20415d041e	wall	70	133	act3-jungle-trees-a3/wall_2_10_30	jungle1,jungle2,jungle3
+db976fae374fbfbf18e12ece3e060bcc6947c0bba122173726725fee85b13d9f	floor	160	79	jungle1_floor/(0, 16, 14, 0)	jungle1,jungle2,jungle3
+dbf52a3f3fe810cdab7f78e0dd109835613251467ef1c3d9dfe659fa304dc940	floor	160	79	jungle1_floor/(0, 15, 51, 0)	jungle1,jungle2,jungle3
+dc2f7aaa17e3cc267f0744392ec9b7c707dbeab3d7b219efeda3cefb7827977a	floor	160	79	jungle1_floor/(0, 1, 0, 8)	jungle1,jungle2,jungle3
+dc6e19ac4e96d0e8307327eb04a99122fcc438935928c861a6c76f1986756fde	wall	90	31	act3-jungle-pygmy-a3/wall_7_16_0	jungle1,jungle2,jungle3
+dc7d3863396ea80ee60bd0cc9cf5ded4dbbcb5b6762b2186960fc084657eb631	tree	89	72	act2-outdoors-prickly-a2/tree_14_3_4	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+dd384f8a730536fa203688021bf7b7663913ec1d4ddecbffb616d94e69b0a134	floor	160	79	jungle1_floor/(0, 1, 0, 7)	jungle1,jungle2,jungle3
+de272d3e8855d429794587e3ef38b3d57c771f9fb0b664aebfc0572eae0e9a84	floor	160	79	jungle1_floor/(0, 16, 54, 0)	jungle1,jungle2,jungle3
+de3aa34e205db86066e6573f4b4eef7de6f66f7042acb4ad81ce275cd2572c17	floor	160	79	frozenriver1_floor/(0, 6, 6, 0)	frozenriver1,frozenriver2,frozenriver3
+de5d08c13f17d5145b461f746a1d54ee994aba0e8abddfe3aa9bcdae6ad22e8f	floor	160	79	jungle1_floor/(0, 12, 47, 0)	jungle1,jungle2,jungle3
+de5f0b66e13830236587d2c29d525993f97c4188f3e2e78ba86616b9a6a944d3	floor	160	79	ruinedcistern_floor/(0, 40, 39, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+de992f01d32dd7cd5dc5e6a32dcf66256cd73da779c7ff273768a55e87b87061	floor	160	79	ruinedcistern_floor/(0, 39, 0, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ded122fe7743d1f67e498108a8eca5349282a98ae796b3dbaaf83a55bcd7e55b	floor	160	79	frozenriver1_floor/(0, 7, 7, 1)	frozenriver1,frozenriver2,frozenriver3
+ded3795762b1183ad453fe23e9d36f00d71d7dfc8aceb590fc0e3f3e8b5fbb6e	floor	160	79	ruinedcistern_floor/(0, 40, 47, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ded672fa4ae156095d06a342c82417b8f06322cf47ed2b7228fee4f45a2dda2f	wall	122	181	act3-jungle-trees-a3/wall_2_10_32	jungle1,jungle2,jungle3
+def63e83acbbd49b562ef0096d11534e216bd883e6d79b3e194a0d74a48cb863	wall	80	165	act3-jungle-ruin-a3/wall_1_14_26	jungle1,jungle2,jungle3
+df065ac834458d5f8831f0a6f4023f1c7a93c8c67b2d031412fbdd5052fc8dcd	wall	69	126	act3-jungle-ruin-a3/wall_2_14_26	jungle1,jungle2
+df2fed6c60838c9ffa3c71dd02140374ac911df26767c24e04ecf8d2c8e20520	floor	160	79	ruinedcistern_floor/(0, 3, 1, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+df8051b105437585edef725e44b0f3b41bcf68ede61233d331e88ac700671829	floor	160	79	jungle1_floor/(0, 13, 61, 0)	jungle1,jungle2,jungle3
+dfa4fb1accfec5ff20835969cd05eb141893df260b6ed6d022891d6b6773ba3f	floor	160	79	ruinedcistern_floor/(0, 40, 18, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+dfac61e6c7effc123d660d3bfe324ddb582b8b9a9067284422dbb9b3e5768690	floor	160	79	jungle1_floor/(0, 16, 27, 0)	jungle1,jungle2
+dfb37201dd9f536877e0089066d53029dc69302df2351bdac5cd097f4c765d74	floor	160	79	jungle1_floor/(0, 16, 8, 0)	jungle1,jungle2,jungle3
+dfc21600a8e5d024b549d0174e23eaf1d94cb1fd0be278cd7e92e52befc00c28	wall	93	192	expansion-icecave-interior-a5/wall_2_0_18	frozenriver1,frozenriver2,frozenriver3
+dfd050137e3de1d087525d4802e3b719e8e0710540779b3e0ea9e8a768ac336d	wall	73	238	act2-outdoors-prickly-a2/wall_1_3_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e0018e4a10dad2897d5268a4936ec7557a278ef689fa5ef6474a8a1db0e29b15	floor	160	79	frozenriver1_floor/(0, 5, 4, 0)	frozenriver1,frozenriver2,frozenriver3
+e008ab9ba88ed92141d51fc641e7e1a375d81e3456735e21b7f243b23e9f8d6d	floor	160	79	jungle1_floor/(0, 0, 1, 3)	jungle1,jungle2,jungle3
+e030e373bcd82d97a7b5a4d7e977b6951db476ca80f7d39a5ce741391acef625	floor	160	79	frozenriver1_floor/(0, 1, 1, 12)	frozenriver1,frozenriver2,frozenriver3
+e07f30c3f420f2e4ee2956ddd86a6f4953b745b4ea833dda6d2e8d43595ab7a7	floor	160	79	ruinedcistern_floor/(0, 38, 33, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e088faeb36ab8281c75d4b886f7581bcd19e1fd6161f7a8d282f80484fc6c82c	floor	160	79	ruinedcistern_floor/(0, 39, 5, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e0dd5f46456e67a65b246db296d9d8f2256d3482d64766792d117daf1ac058be	floor	160	79	jungle1_floor/(0, 1, 13, 1)	jungle1,jungle2
+e11a8484d8b083c2825ebdd0f9d743e546589a3cff7e03a2a0f4736d8fa207ed	floor	160	79	jungle1_floor/(0, 12, 18, 0)	jungle1,jungle2,jungle3
+e123292c952b7ed58151afeaea5c074b150b69aa88325ac0c512b84748fdc0b0	wall	80	158	expansion-icecave-interior-a5/wall_3_0_5	frozenriver1,frozenriver2,frozenriver3
+e144aae051f28b4de67598d556387a8cf95ee82d4e245a944746daf9aa99558b	floor	160	79	frozenriver1_floor/(0, 2, 17, 0)	frozenriver1,frozenriver2,frozenriver3
+e1731020e10c7e6a8272557a053df569f6b9f9d2591207003963b1b8c1004d8a	floor	160	79	jungle1_floor/(0, 13, 10, 0)	jungle1,jungle2,jungle3
+e19be596800d52b054e5959b317bf4c7cf3477527be9ea182a90035fae04f483	floor	160	79	jungle1_floor/(0, 13, 42, 0)	jungle1,jungle2,jungle3
+e1c13d6d0c7288ac5d49f0f79676a4fe0d55922a2e970c32d8802c07735fc8e2	floor	160	79	jungle1_floor/(0, 0, 0, 3)	jungle1,jungle2,jungle3
+e1c364269b1b203181bcf2cf10f55c138f5380f76620845c6f847bcfff279aac	floor	160	79	jungle1_floor/(0, 12, 4, 0)	jungle1,jungle2,jungle3
+e1f604e05aab45d13654441ac429626842c898eeea771651ec6707d1e5e49bc4	floor	160	79	ruinedcistern_floor/(0, 38, 51, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e2522eb07f3b05c844b8647d01809f4dbda01fd28e4b05972d04ee677cc6421f	prop	101	170	act3-jungle-ruin-a3/prop_12_16_4	jungle2
+e254698d5fb8c4e1045857d9f61c624ad77c2a92398436c97540c6e069376079	wall	114	49	act2-outdoors-prickly-a2/wall_7_3_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e2957a53c7f529d8e5fa0a64476e135f6708d95322f6348027c35219f29e170e	floor	160	79	jungle1_floor/(0, 13, 7, 0)	jungle1,jungle2,jungle3
+e2d8733ec2cd7c3a8c2a4d51f5253b5da023839a67d52f670456690f16b70391	wall	94	444	act3-jungle-treegrp-a3/wall_2_10_3	jungle1,jungle2,jungle3
+e310feb8c349e18d4c26a597f8c420f09209bcc6cdefb21af04542331f99cff0	floor	160	79	frozenriver1_floor/(0, 6, 1, 0)	frozenriver1,frozenriver2,frozenriver3
+e317eef9015edf3048453487e78da1baf9e4764ae6819d7ccfe1f12b38fb1733	floor	160	79	jungle1_floor/(0, 1, 0, 0)	jungle1,jungle2,jungle3
+e3743d434f1af411c6561763d491022517797fd689117ef7cd4fd74416c50cdb	floor	160	79	jungle1_floor/(0, 1, 11, 1)	jungle1,jungle3
+e37d3af62295b9f38bd5fdec1566a46838a33621e5ca17a629277e37a506ab52	floor	160	79	jungle1_floor/(0, 11, 51, 0)	jungle1,jungle2,jungle3
+e3b05e5df527ad751524b9b39e3ccda1a712c95c63bc3bff231de94901a9a680	floor	160	79	jungle1_floor/(0, 11, 10, 0)	jungle1,jungle2,jungle3
+e3b8eb7d71f46ca0d86d6b3b2194ec5d159518a323f132178905534d97c5e16d	floor	160	79	ruinedcistern_floor/(0, 39, 21, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e3bcc267e23d5bc9dbbaec2c973ec3e709e99bd32279bcfc87f15a686720a98d	wall	93	127	act3-jungle-ruin-a3/wall_1_14_14	jungle1
+e450a8ed7e6e9c7b407cb88d923d5e0a4f9eb75c3cd127526b59afd56a97d8ca	floor	160	79	ruinedcistern_floor/(0, 0, 2, 5)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e459bf4eadf6b2f3ac529f22629fc28d5d786562895218bb496b5b021caa399c	floor	160	79	jungle2_floor/(0, 29, 10, 0)	jungle2
+e46ea2cf5a8c4b7487e9b4f07ba4779f8e88fa062b13eba7d2c4e28dfcf37e7d	floor	160	79	frozenriver1_floor/(0, 6, 0, 4)	frozenriver1,frozenriver2,frozenriver3
+e537a6c809256b1d6c8c775f0708a5ccf4ed8e6f81abb5848301fbb782e12df2	floor	160	79	frozenriver1_floor/(0, 2, 20, 5)	frozenriver1,frozenriver2,frozenriver3
+e588125a005bbcac057253121005c92e4d4be64a979dacb00b545e7dd486ea1b	floor	160	79	frozenriver1_floor/(0, 7, 5, 1)	frozenriver1,frozenriver2,frozenriver3
+e5a631637d32d5fc0a0333badc8c35e0a8e2cab8dee1457af021f368728c8c89	floor	160	79	ruinedcistern_floor/(0, 38, 23, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e5a94b9382c66add24857a49c83ec7210a8f67cacd016f6922bcd2d054c48384	tree	144	383	act3-jungle-trees-a3/tree_14_0_19	jungle1,jungle2,jungle3
+e5e9a0de2174b8a0f67a302da57e2cc641bf731a63564f42bb61fbfd54b925f9	floor	160	79	jungle1_floor/(0, 1, 0, 6)	jungle1,jungle2,jungle3
+e5edcb1459892e09c4565f41ff9f33a0d1df01f10a227a9abaeaa166c9f565be	wall	96	80	act3-jungle-ruin-a3/wall_2_14_20	jungle1,jungle2
+e62dd6b737c20a600647237ed005b6f1913dc98b1ae56f03c00a8853b9618cdf	floor	160	79	frozenriver1_floor/(0, 2, 18, 1)	frozenriver1,frozenriver2,frozenriver3
+e66452d06582006bc389e5a49d54c191f11ed5b918c13118e5d368820dbe60a6	floor	160	79	jungle1_floor/(0, 10, 43, 0)	jungle1,jungle2,jungle3
+e6779039fbc75f3cbb0f6a7cf46fb9713a8cd7e05577aa089420a0af0cf0d61c	floor	160	79	jungle1_floor/(0, 0, 34, 0)	jungle1,jungle2,jungle3
+e6a88ec5d367f4a026db7c206a6bc431c10d6d65834cc032dbf1cea9061d5419	floor	160	79	frozenriver1_floor/(0, 6, 12, 0)	frozenriver1,frozenriver2,frozenriver3
+e78c4ecab707f191cf7068e2f6faa7b00c825329efc16b3293010a4b36e5ab70	floor	160	79	jungle1_floor/(0, 0, 36, 0)	jungle1,jungle2,jungle3
+e7e6af7fd68aed326a8a5152cd385e33750fc0fe3ebb3b70e9a9989f2c58549f	floor	160	79	jungle1_floor/(0, 11, 23, 0)	jungle1,jungle2,jungle3
+e7e999fbca93412c0a247480680a57c7b5b7825332eb68a6f7fbd7dc0445967e	floor	160	79	jungle1_floor/(0, 11, 61, 0)	jungle1,jungle2,jungle3
+e85b4a001cb490c0f604ba90510cfef60366718eddf2efedc0ba52a4ebe5335f	wall	105	60	act2-sewer-chamb-a2/wall_2_2_4	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e8b1b00bf066e88b0523d7593dbfb74b55d82dd5d270041e59a9c958c8741054	wall	56	53	act3-jungle-ruin-a3/wall_2_14_24	jungle1,jungle2,jungle3
+e955c94c704d12ed264b50ea7eb675fcd4d7143d64da33c3b3d9ab7e236dabe5	floor	160	79	jungle1_floor/(0, 11, 2, 0)	jungle1,jungle2,jungle3
+e97b107df05b9283d0292b08775c7e871659ff372699f1a3cfa83246b86aea83	floor	160	79	ruinedcistern_floor/(0, 40, 25, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+e9b563974636ff093074d6b47fbdcc79fc74d6044a7a75361734a863afa854f6	floor	160	79	jungle1_floor/(0, 13, 12, 0)	jungle1,jungle2,jungle3
+e9e69b75a22d4c80a23fd5b0a22e6a7f20c812ee337f8b21b15606ff5765e1c3	wall	80	109	act3-jungle-ruin-a3/wall_3_14_13	jungle1,jungle2
+e9e7ca6e9b9b9ede95f17a860cf0d1a3ee1877500c3ba56262e2b9e562deedc0	floor	160	79	ruinedcistern_floor/(0, 40, 21, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+eafb8d611d3f0c2a71f277252b64b6318ac383adefc1d9283807dc76b3900806	floor	160	79	jungle1_floor/(0, 14, 38, 0)	jungle1,jungle2,jungle3
+eb23c37e9a97d4c0e5e042281cebe50dec28dafe693fb1c4163ebfc0e184ee5b	floor	160	79	jungle1_floor/(0, 11, 41, 0)	jungle1,jungle2,jungle3
+eb33e44c26a9648611e6ec0f4d8b677d1389e1f717b604deecd8c601d2303c2f	floor	160	79	ruinedcistern_floor/(0, 40, 38, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+eb8c3de23a9c627b864c5d38177aca634cca261503537dba4af0e63f2a3c1ef3	floor	160	79	jungle1_floor/(0, 11, 32, 0)	jungle1,jungle2,jungle3
+eb987a0e7d40292e580dd3cfdb44c5d283758978b0c42da83d523802de455863	floor	160	79	jungle1_floor/(0, 10, 2, 0)	jungle1,jungle2,jungle3
+ebc147ccfa9df19959de59f31a17ecae6f733fa145f644befc3adfde0082f130	floor	160	79	jungle1_floor/(0, 1, 0, 9)	jungle1,jungle2,jungle3
+ecaaddd1d1f7c73fef5c7daddf3f5c66ed48d0811ca3fd5c2207cca2e3e41f8f	wall	84	171	expansion-icecave-interior-a5/wall_2_0_10	frozenriver1,frozenriver2,frozenriver3
+eccc9e0bf6de9e79e296a716e60e5b24df43051007159e56e3857dfdfc64bd40	floor	160	79	ruinedcistern_floor/(0, 38, 48, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ed02da0a01441cf17efd1c60d642e36f31ffcc1ba215516433a42207ee17c18f	floor	160	79	ruinedcistern_floor/(0, 38, 9, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+ee03662b78128413e1571a26217cdcf1d252f13a878c7b241edca14870e8d98f	floor	160	79	jungle1_floor/(0, 16, 34, 0)	jungle1,jungle2,jungle3
+ee092123ad5ea8aa0fa2114b5f645dfaa5929d847a6891de36a9f8f804b080f3	floor	160	79	frozenriver1_floor/(0, 7, 37, 0)	frozenriver1,frozenriver2,frozenriver3
+ee4d7d1e0a7ff76dba863a8d80123011dbe98fb45799560fdc60be510dd57b19	floor	160	79	jungle1_floor/(0, 0, 1, 4)	jungle1,jungle2,jungle3
+ef83106ba2e0395d396e2bab39d19b4a266c3f7fc04607f03c1db52875758e2b	floor	160	79	jungle1_floor/(0, 10, 40, 0)	jungle1,jungle2,jungle3
+ef8f9ea8de80c8589a7dbde69f55ae1daea28102244d074e69f452009057623a	wall	80	182	expansion-icecave-interior-a5/wall_4_0_3	frozenriver1,frozenriver3
+f03743a25871298be1e8eb6cf0bf3ce3a373f1e462a3a9c5d37e80cdaa063d60	wall	46	47	act3-jungle-pygmy-a3/wall_2_16_0	jungle1,jungle2,jungle3
+f0af40746033b40356d207229d949f725812830b177e49654464eabe3e0f01c7	floor	160	79	jungle1_floor/(0, 1, 14, 1)	jungle1,jungle2
+f0f7b83d9d90cfdfc68d2b2866718cd7603ccc560537eb702d10dc4cca1ca491	wall	126	173	expansion-icecave-interior-a5/wall_1_0_18	frozenriver1,frozenriver2,frozenriver3
+f11a20f0749c270c9d2b51954aae6b653dd034e67316efbf9d9fbb4d2d408a03	floor	160	79	ruinedcistern_floor/(0, 40, 13, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+f1b382109b3ec192d9246644ee0d759c4550c9628d833b0e4992cdfd066410db	floor	160	79	jungle1_floor/(0, 1, 7, 0)	jungle1,jungle2,jungle3
+f1df24920678ef719be064efc3fd880b7585b06a5118cac6d69de1134dac1a44	floor	160	79	jungle1_floor/(0, 13, 4, 0)	jungle1,jungle2,jungle3
+f1e503121f8fe1faf31f6da049aec10505d6a2265690e95a2b6b932762d2a76e	floor	160	79	jungle1_floor/(0, 10, 3, 0)	jungle1,jungle2,jungle3
+f20cf14c7c8b0546cf6ea5ccc4d8ee14bd34608557543bf827f442e4fa87c0b6	floor	160	79	frozenriver1_floor/(0, 7, 2, 1)	frozenriver1,frozenriver2,frozenriver3
+f3304e39e0c1b2e55429f6c17248deafe580532831fc62c41588944a3bd8a97f	floor	160	79	jungle1_floor/(0, 1, 12, 1)	jungle1,jungle2
+f3c6d396d78cc58e783ed3cd1350599d1489fba0facbe69fe0a230e3bee46881	floor	160	79	frozenriver1_floor/(0, 2, 20, 4)	frozenriver1,frozenriver2,frozenriver3
+f4091af7037bda020b624842ab9184099d84bfe9c2a1b60e8eb50162079cd52d	floor	160	79	jungle2_floor/(0, 14, 7, 0)	jungle2,jungle3
+f428eead8239384f232a435a3907901844cbb5f86901410df1b878e1b9d5f5ac	wall	76	127	act3-jungle-ruin-a3/wall_1_14_27	jungle1,jungle2,jungle3
+f4d454549daf7a8e3eedaad6d63eb0dde29be4cb9230d431443331c2f237ba12	floor	160	79	jungle1_floor/(0, 11, 43, 0)	jungle1,jungle2,jungle3
+f4f58e49d585f0ed63d5353153b6adbc5e0670f7195532bbc718441e806c3668	floor	160	79	frozenriver1_floor/(0, 7, 17, 2)	frozenriver1,frozenriver2,frozenriver3
+f4f68450a74f4f8ba514a8216628fbf4664dac1525af7d73ad09278912920c08	floor	160	79	frozenriver1_floor/(0, 7, 9, 1)	frozenriver1,frozenriver2,frozenriver3
+f573b7238ead702d8dbf6338afebc96c12a883dffb91b7c754849b975c477606	floor	160	79	jungle1_floor/(0, 12, 36, 0)	jungle1,jungle2,jungle3
+f5adf38b07df7ee6e069415bf4bb5f2b936ede4ce19f61f3a4efdc39b74c2555	floor	160	79	jungle1_floor/(0, 10, 44, 0)	jungle1,jungle2,jungle3
+f5f82beed761ec88608c5f181e97e959dd2d351fc26598b2d0a7c85028fb4e47	floor	160	79	frozenriver1_floor/(0, 7, 13, 2)	frozenriver1,frozenriver2,frozenriver3
+f664073784e87892377d4a26b841bc9d7bb4501d4d08b62666e8eb6e0319e27d	floor	160	79	jungle1_floor/(0, 13, 53, 0)	jungle1,jungle2,jungle3
+f67323782f980215f67c104030e2f4974c14e8ed5c25a0eecc9c6ef41b792781	floor	160	79	jungle1_floor/(0, 13, 37, 0)	jungle1,jungle2,jungle3
+f6a1134f89e5b6dae8234db661f426c0cdbec8eb10122be461d243aeaa7db22f	floor	160	79	jungle1_floor/(0, 14, 19, 0)	jungle1,jungle2,jungle3
+f70e290e13c7b162e7fef9b2e0a4b04495a5e1df8f2d279106df6613d44d46d2	prop	81	77	expansion-icecave-interior-a5/prop_12_5_2	frozenriver1,frozenriver2,frozenriver3
+f73b9a79935b84ec6f44bcb924b6d198a3314ddd8e9bf96a5e0ec1b07ad475b9	floor	160	79	ruinedcistern_floor/(0, 38, 19, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+f7764a14b42f92a6c34f7943137e2af91726bc61dbf0eb3bea1eba5ec6a63131	floor	160	79	ruinedcistern_floor/(0, 38, 31, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+f7c58bbeeec11a2317b101b1692dd98bd4d6b4a6a914abaa393ed349863270d0	floor	160	79	jungle1_floor/(0, 10, 48, 0)	jungle1,jungle2,jungle3
+f7e7fb594d1a7e1d5054a2a49abdf2e21af2ba1469d66b627f073d0595f3b7a8	floor	160	79	jungle1_floor/(0, 13, 2, 0)	jungle1,jungle2,jungle3
+f82f2df2c206f02a08bd567dd2437a02da7af5f4c53903e8db87c2cb9e8f7a93	floor	160	79	jungle1_floor/(0, 10, 55, 0)	jungle1,jungle2,jungle3
+f8bfe14dec241de241a577a31c02ad250110751546df243fd3f9848bf5952add	wall	80	104	expansion-icecave-interior-a5/wall_4_1_0	frozenriver1,frozenriver2,frozenriver3
+f9f30ddc8a2a8d73a95bf90d1d4370af6db41c369e64733ee33187af1caeb7ec	wall	88	116	act3-jungle-ruin-a3/wall_1_14_10	jungle1,jungle2,jungle3
+fa5f352e4723881128a459d6fb1dd46d7049b2ba63fb12c2dc774cbd8f8a24de	tree	72	260	act3-jungle-trees-a3/tree_14_1_2	jungle1
+fb0e7a26ced41038a3e60cc097e57d031d1a186c126b3355472995f13ce740ed	tree	148	126	act3-jungle-trees-a3/tree_14_0_12	jungle1,jungle2,jungle3
+fb3b1c683d88474f68e613be528266332590ae40f8be08131d187e3df0072159	wall	93	189	expansion-icecave-interior-a5/wall_2_0_7	frozenriver1,frozenriver2,frozenriver3
+fb63356f7ce2773309d3fb12face02e4cdbe28fca532654e01f18eefe4ad1d46	floor	160	79	jungle1_floor/(0, 12, 51, 0)	jungle1,jungle2,jungle3
+fb949aec5baf35c960bae50880287bb0fb0f176e236f2baa89e1a8cc33b1ca7e	wall	51	107	act3-jungle-pygmy-a3/wall_2_16_2	jungle1,jungle2,jungle3
+fbd484091d4101de9a4efc1c6d0ee962368cd705ff273697e7ab096f8e636db2	floor	160	79	jungle1_floor/(0, 11, 27, 0)	jungle1,jungle2,jungle3
+fbfc23d4d7af759ac88816d87462a484694c2339c1fc98f2441416d108b62030	floor	160	79	jungle1_floor/(0, 14, 13, 0)	jungle1,jungle2,jungle3
+fcb0ad613c6a8feaae6f932e400adf52b6af64cbb8768c180195dfb7f56ae00e	floor	160	79	ruinedcistern_floor/(0, 40, 34, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+fd2c70cdb1655cf4c2d89aa73b1db1ffdfabc78b09c473f6abdb7c45d0705d83	floor	160	79	jungle1_floor/(0, 10, 11, 0)	jungle1,jungle2,jungle3
+fd719e036320c3173d6156374a98fbf85cb0c6dd429086e5c4eb5bf91c49b9a1	floor	160	79	jungle1_floor/(0, 11, 52, 0)	jungle1,jungle2,jungle3
+fd786a83c48a37ed1843375176cdbcbbc64dde3d92aac3288df13a27baf13b6b	floor	160	79	ruinedcistern_floor/(0, 39, 18, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+fd854f39ac235fae2052dd40a08cd7b799a50dcb4ebeae7c07a92d333987aa4f	tree	97	94	act3-jungle-trees-a3/tree_14_1_10	jungle2
+fde3d1817968eca996b1e35b43a2ca15a746c83808ff76f86d665c81d3c46185	floor	160	79	jungle1_floor/(0, 1, 27, 1)	jungle1,jungle2,jungle3
+fdf816af1e8b733b0b71f6dea5db4ce4e3d2bd7520309cc01135d942db3d0b85	floor	160	79	ruinedcistern_floor/(0, 40, 7, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+fe5524d059f8b87d8c04073e45583773c0f8cc1e944782fcab98b66ad96c415b	floor	160	79	jungle1_floor/(0, 18, 18, 0)	jungle1,jungle2,jungle3
+fe92fd3073f9cd284d53d2e401b4727ce6a81987be12854f75aa1a6a6e18ec8b	wall	130	303	act3-jungle-trees-a3/wall_1_10_30	jungle1,jungle2,jungle3
+feeedba5c2b2010f53334bfbc1e4d31acb8d75d11937b9dbe51ab6b15264a924	wall	94	179	expansion-icecave-interior-a5/wall_1_0_15	frozenriver1,frozenriver2,frozenriver3
+ff1e9fdb1a70ed9a604c628741748502f7ab00acf54bf957dd81d74d9638fc7d	floor	160	79	jungle1_floor/(0, 13, 49, 0)	jungle1,jungle2,jungle3
+ffe22e9ee4eed3d0ed0102bac51086c9b00ab15f60272e0d2df51e5a78d0e02e	floor	160	79	jungle1_floor/(0, 11, 47, 0)	jungle1,jungle2,jungle3
+ffe6d14ad2911c7d669bf9b457aeebbf2248ff3db6d5208b956634f2ba0f58b1	floor	160	79	ruinedcistern_floor/(0, 40, 19, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3

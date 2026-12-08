@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data . [-DryRun]
 #
 # Which folders are test slots comes from the toolkit's testing config (MODKIT_TESTING_CONFIG), never from the path, so a
-# slot may live anywhere (#2523). tools\install_target.py decides before anything is written: a slot needs its lock held
+# slot may live anywhere (#2523). The toolkit's testing\install_target.py decides before anything is written: a slot needs its lock held
 # by MODKIT_RUN; the config's install_dir (the source game), a slot of another config and a backup inside -Game are
 # refused. Any other D2R folder is a manual development install. -DryRun prints what would be copied and moved and stops.
 #
@@ -42,7 +42,7 @@ if (-not $Toolkit) {
 $Game = (Resolve-Path $Game).Path.TrimEnd('\')
 if (-not (Test-Path (Join-Path $Game "D2R.exe"))) { throw "$Game is not a D2R folder" }
 # A test slot belongs to one run: refuse before writing anything unless MODKIT_RUN holds its lock (#1241, #2523)
-$gate = @(py -3 (Join-Path $PSScriptRoot "install_target.py") --game $Game --toolkit $Toolkit "--backup-dir=$BackupDir")
+$gate = @(py -3 (Join-Path $Toolkit "testing\install_target.py") --game $Game "--backup-dir=$BackupDir")
 if ($LASTEXITCODE -ne 0) { throw (($gate -join "`n") + "`nnothing written") }
 $slot = ($gate | Where-Object { $_ -like 'slot=*' }) -replace '^slot=', ''
 $backup = ($gate | Where-Object { $_ -like 'backup=*' }) -replace '^backup=', ''
@@ -179,8 +179,12 @@ if ($Data) {
             if ($LASTEXITCODE -ne 0) { throw "modkit install failed ($LASTEXITCODE)" }
         }
         if (Test-Path $maps25d) {
-            py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
-            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install failed ($LASTEXITCODE)" }
+            # Link maps that are already built; building them is pd2_25d_install.py's job (#3054)
+            py -3 (Join-Path $Data "tools\link_maps.py") $modData
+            if ($LASTEXITCODE -eq 2) {   # a first install on this machine: build them once
+                py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
+            }
+            if ($LASTEXITCODE -ne 0) { throw "2.5D maps failed ($LASTEXITCODE)" }
         }
     } finally {
         Pop-Location
@@ -196,9 +200,23 @@ if ($Data) {
 }
 
 if ($companionsInstalled -and -not $KeepExtras) {
-    # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): move, never delete.
-    . (Join-Path $PSScriptRoot "stray_companions.ps1")
-    Move-UnlistedCompanions -Plugins $plugins -Manifest (Join-Path $Data "companions\manifest.json") `
-        -Backup $backup
+    # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): every unlisted DLL that is
+    # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875), never deleted. A dropped
+    # companion's config is named after its plugin id, not its DLL, and the prune may delete the DLL first, so those
+    # configs are listed by the DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
+    $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml" }
+    $m = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
+    $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
+        Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }
+    $stray = @(Get-ChildItem $plugins -Filter *.dll -File -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notlike "core-*" -and $_.Name -ne "aa-settings-host.dll" -and $listed -notcontains $_.Name })
+    $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
+    $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
+    # Never moved (-ne ignores case): the retained Bind And Summon still reads the original BindAndSummon.dll's settings.
+    $rels = @($rels | Where-Object { $_ -ne "d2rloader/config/bindandsummon.toml" })
+    if ($rels) {
+        py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import move_retired; [print('moved unlisted companion ' + m) for m in move_retired(Path(sys.argv[2]), sys.argv[4:], set(), Path(sys.argv[3]))]" $Toolkit (Split-Path (Split-Path $plugins -Parent) -Parent) $backup @rels
+        if ($LASTEXITCODE -ne 0) { throw "moving unlisted companions failed ($LASTEXITCODE)" }
+    }
 }
 if (-not $companionsInstalled) { Write-Warning "companions were not installed or updated: pass -Data <project with companions/manifest.json>" }

@@ -8,10 +8,14 @@ from outside the orphans frees nothing). Live, so never deleted:
   of the testing config (MODKIT_TESTING_CONFIG, with --toolkit) and every checkout's files/data are scanned without
   entering a junction; a junction leading outside the cache is scanned at its target), and the newest
   KEEP_INSTALLED trees whatever points at them (prune_installed's policy: a slot at a path not scanned keeps its tree);
-- the installed key and every map step entry (stage 1x, upscale, stage 4x, light) of each checkout's own
+- the installed key and every map step entry (stage 1x, upscale, art, stage 4x, light) of each checkout's own
   tools/pd2_25d_install.py on its own files/data, with and without PD2R_25D_FINE_KEYS (default: every git worktree);
+- the entries the art tools read whatever their key (#3015): per map the export pd2_art_gen.export_of() picks (the newest
+  by .done, so it may belong to no checkout's key) and the upscale entries holding that export's atlases;
 - anything changed in the last --min-age hours, and a <key>.<pid>.tmp whose process runs. A separate clone (not a git
   worktree of this repository) and its keys are protected only by --min-age, unless named with --checkout.
+- every upscale step entry (out/upscale.json, no out/art.json), whatever its key (#3090): GPU upscales are off, so an
+  upscale entry is never made again.
 Never touched: the Real-ESRGAN tile cache (esrgan/objects, esrgan/tiles), the tool downloads and devices.json.
 --delete refuses while any 2.5D build runs (checked again every CHECK_EVERY removals), while the process list cannot be
 read, while any checkout's keys could not be computed, or while a checkout with maps has keys that match no entry
@@ -33,7 +37,9 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 CHECK_EVERY = 50   # --delete looks for a starting build again after this many removals
 sys.path.insert(0, str(TOOLS))
+import hashlib  # noqa: E402
 import pd2_25d_install as I  # noqa: E402
+import pd2_art_gen as G  # noqa: E402
 
 # Run in each checkout's own tools/ (its key code may differ from this one): -> {"installed": key, "maps": [keys]}.
 # Read only: it never probes the GPU (the stored devices.json keys the steps) and never writes a .sha file.
@@ -72,7 +78,14 @@ if todo:
             out["maps"].append(ku)
             if not (store / ku / ".done").exists():
                 continue
-            k4 = I.step_key(step="stage 4x", stage1=k1, out1=kept(k1, "1x"), atlas=kept(ku))
+            atlas = kept(ku)
+            ka = I.art_key(m["name"], store / k1 / "out" / "export", kept(k1, "export"), atlas, env) if hasattr(I, "art_key") else None
+            if ka:   # #2920: the stage 4x of a map with stored art reads the art step's output
+                out["maps"].append(ka)
+                if not (store / ka / ".done").exists():
+                    continue
+                atlas = kept(ka)
+            k4 = I.step_key(step="stage 4x", stage1=k1, out1=kept(k1, "1x"), atlas=atlas)
             out["maps"].append(k4)
             if (store / k4 / ".done").exists():
                 out["maps"].append(I.light_key(m, data, d2r, kept(k4), env))
@@ -104,6 +117,53 @@ def live_keys(trees: list, game: Path, toolkit: Path | None, cache: Path) -> tup
                 continue   # removed while this ran (a lane's worktree): it references nothing now
             failed[str(t)] = (r.stderr.strip().splitlines() or ["no output"])[-1]
     return keys, failed
+
+
+LEDGER_DAYS = 7   # an art run's ledger rows keep their exports this long (#3017)
+
+
+def ledger_exports(store: Path, now: float, days: float = LEDGER_DAYS) -> set:
+    """maps/ entry names the art ledger's rows of the last DAYS days name in `exports` (pd2_art_gen call rows)."""
+    out = set()
+    try:
+        lines = (store / "ledger.jsonl").read_text("utf-8").splitlines()
+    except OSError:
+        return out
+    for ln in lines:
+        try:
+            row = json.loads(ln)
+            if now - float(row["t"]) <= days * 86400:
+                out.update(str(x) for x in row.get("exports", ()))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return out
+
+
+def art_keep(cache: Path, now: float = None, store: Path = None) -> set:
+    """Names of the maps/ entries pd2_art_gen reads: for each map the export export_of() picks, the exports the art ledger
+    named in the last 7 days (a newer install may have superseded them under a running art run), and the finished upscale
+    entries (not an art step's copy) whose atlases were made from those exports' pictures (Pixels.up)."""
+    import pd2_25d_art
+    store = store or pd2_25d_art.store_root()
+    maps, keep, atlases = cache / "maps", set(), set()
+    names = {p.name[:-len("_floor_atlas.json")] for p in maps.glob("*/out/export/*_floor_atlas.json")}
+    for m in names:
+        try:
+            keep.add(G.export_of(cache, m).parents[1].name)
+        except SystemExit:   # no finished export of m
+            continue
+    keep |= {n for n in ledger_exports(store, time.time() if now is None else now) if (maps / n / ".done").exists()}
+    for n in keep:
+        atlases.update(hashlib.sha256(f.read_bytes()).hexdigest() for f in (maps / n / "out/export").glob("*_atlas.png"))
+    for uj in maps.glob("*/out/upscale.json"):
+        if (uj.parents[1] / ".done").exists() and not (uj.parent / "art.json").exists():
+            try:
+                made = {a.get("in_png") for a in json.loads(uj.read_text("utf-8")).get("atlases", {}).values()}
+            except (OSError, ValueError, AttributeError):
+                continue
+            if made & atlases:
+                keep.add(uj.parents[1].name)
+    return keep
 
 
 def junction_targets(roots: list, cache: Path) -> set:
@@ -195,6 +255,8 @@ def is_live(kind: str, p: Path, keys: set, linked: set, now: float, min_age: flo
         return "newest"
     if kind != "esrgan tmp" and name in keys:
         return "key"
+    if kind == "maps" and (p / "out/upscale.json").is_file() and not (p / "out/art.json").is_file():
+        return "upscale"   # #3090: never made again (GPU upscales are off), so never removed
     if now - newest_mtime(p) < min_age * 3600:
         return "recent"
     return ""
@@ -263,6 +325,8 @@ def main(argv=None) -> int:
         ap.error(f"--slots {a.slots} holds no Slot*/mods: a wrong folder would leave every slot's tree unprotected")
     trees = [Path(c) for c in a.checkout] if a.checkout else checkouts(TOOLS.parent)
     keys, failed = live_keys(trees, game, toolkit, cache)
+    art = art_keep(cache)
+    keys |= art
     roots = [*slots, game / "mods", *(d / "mods" for d in config_slots(toolkit)), *(t / "files/data" for t in trees)]
     linked, newest = junction_targets(roots, cache), newest_installed(cache)
     now, kept, orphans = time.time(), {}, []
@@ -276,7 +340,7 @@ def main(argv=None) -> int:
     by_kind = {}
     for kind, _p in orphans:
         by_kind[kind] = by_kind.get(kind, 0) + 1
-    print(json.dumps({"checkouts": len(trees), "checkouts_failed": failed, "live_keys": len(keys),
+    print(json.dumps({"checkouts": len(trees), "checkouts_failed": failed, "live_keys": len(keys), "art_keep": len(art),
                       "junction_targets": sorted(linked), "kept": kept, "orphans": by_kind,
                       "orphan_bytes": total, "reclaimable_bytes": freed,
                       "reclaimable_gib": round(freed / 2**30, 2)}, indent=1))

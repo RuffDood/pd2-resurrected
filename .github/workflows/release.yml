@@ -64,8 +64,10 @@ jobs:
           if (-not $v) { throw "no version in mod.json" }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Pin the toolkit
-        # the commit toolkit.version names, in its own worktree (tools/ci_toolkit.ps1): the runner's shared checkout is never moved
-        run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
+        # the commit toolkit.version names, in its own worktree (.github/actions/pin-toolkit): the runner's shared checkout is never moved
+        uses: ./.github/actions/pin-toolkit
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
       - name: Python packages
         run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML
       - name: Tool tests
@@ -111,7 +113,7 @@ jobs:
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE" --previous-manifest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$last/release-manifest.json"
             if ($LASTEXITCODE) { throw "stage.py failed" }
             # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
-            py -3 tools/release_validate.py dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
+            py -3 "$env:D2R_TOOLKIT\release\release_validate.py" dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
           }
       - uses: actions/upload-artifact@v4
         with:
@@ -148,7 +150,9 @@ jobs:
           name: release
           path: release-files
       - name: Pin the toolkit
-        run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
+        uses: ./.github/actions/pin-toolkit
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
       - name: GitHub release
         env:
           PACKS: ${{ inputs.packs }}

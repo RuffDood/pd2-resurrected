@@ -4,9 +4,9 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 [Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
 
-**Status: alpha 0.4.1** Â· Single-player and TCP/IP co-op (beta) playable
+**Status: alpha 0.5.0** · Single-player and TCP/IP co-op (beta) playable
 
-[Install](#install) Â· [Roadmap](#roadmap) Â· [Upcoming content](#upcoming-content) Â· [Changelog](CHANGELOG.md) Â· [Known differences](docs/deviations.md)
+[Install](#install) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
 
 **Alpha notice:** Back up characters before updating; save compatibility is not guaranteed. TCP/IP co-op is in beta; bugs and incomplete functionality may remain.
 
@@ -47,38 +47,14 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 ## Roadmap
 
-![Progression roadmap: core gameplay complete; play with friends via TCP/IP co-op playable in beta; endgame expansion and gameplay and content development in progress; Warlock rework planned; original PD2 maps and hosted multiplayer exploratory.](docs/roadmap-art/development-roadmap.svg)
-
-<details>
-<summary>What's playable right now?</summary>
-
-- All seven original PD2 classes and the adapted Warlock.
-- PD2 items, runewords, crafting and corruption.
-- Tier Iâ€“III maps, map events and invaders.
-- Uber Tristram, Diablo Clone, Rathma and Mendeln, and Lucion with Desecration (testing and polish remain).
-- 10Ã—8 inventory, charm rows, 4Ã—4 Cube and dedicated stash tabs.
-- Seven loot filters and controller improvements.
-- TCP/IP co-op (beta).
-
-</details>
-
-## Upcoming content
-
-<p>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1721"><img src="docs/roadmap-art/endgame.svg" width="350" alt="Endgame expansion: IN DEVELOPMENT"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/2127"><img src="docs/roadmap-art/coop-polish.svg" width="350" alt="Co-op improvements: IN DEVELOPMENT"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1545"><img src="docs/roadmap-art/visuals.svg" width="350" alt="Visual improvements: IN DEVELOPMENT"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1644"><img src="docs/roadmap-art/warlock-planned.svg" width="350" alt="Warlock rework: PLANNED"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/339"><img src="docs/roadmap-art/guilds-exploratory.svg" width="350" alt="Guilds: EXPLORATORY"></a>
-<a href="https://github.com/synpoox/pd2-resurrected/issues/1713"><img src="docs/roadmap-art/cosmetics.svg" width="350" alt="Cosmetic rewards: EXPLORATORY"></a>
-</p>
+![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and Original PD2 Maps are marked done in 2026. HD Remaster of PD2 Maps, Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap-guilds.png)
 
 <details>
 <summary>Ongoing polish and known differences</summary>
 
 - Stability, save safety, skill and item accuracy, HD effects, animations, replacement artwork and controller usability remain ongoing priorities.
-- PD2R currently uses D2R-native maps and arenas; restoring original PD2 map layouts in HD is exploratory. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
-- Original PD2 maps, hosted multiplayer, three new Warlock skills, guilds and cosmetics are not guaranteed commitments.
+- The HD remaster of the original PD2 maps is in progress. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
+- Hosted multiplayer, three new Warlock skills, guilds and cosmetics are not guaranteed commitments.
 
 </details>
 

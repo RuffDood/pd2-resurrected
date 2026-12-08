@@ -98,6 +98,15 @@ class PruneTests(unittest.TestCase):
         self.assertEqual((self.outside / "keep/f").read_bytes(), b"outside")
         self.assertTrue((self.cache / "esrgan/tiles/00/x.png").is_file())
 
+    def test_an_upscale_entry_stays_whatever_its_key(self):   # #3090: GPU upscales are off, so it is never made again
+        entry(self.cache / "maps/up", {".done": b"up", "out/upscale.json": b"{}", "out/a_atlas.png": b"u"})
+        entry(self.cache / "maps/art", {".done": b"art", "out/upscale.json": b"{}", "out/art.json": b"{}"})
+        code, r, _ = self.run_main("--delete")
+        self.assertEqual(code, 0)
+        self.assertEqual(r["kept"]["maps upscale"], 1)
+        self.assertIn("maps/up", self.left())
+        self.assertNotIn("maps/art", self.left())   # an art entry is CPU work: an orphan as before
+
     def test_delete_waits_for_running_builds_and_for_every_checkouts_keys(self):
         before = self.left()
         self.assertEqual(self.run_main("--delete", busy=["py -3 tools/pd2_25d_install.py --game x"])[0], 1)
@@ -166,6 +175,29 @@ class LiveKeyTests(unittest.TestCase):
             (broken / "tools/pd2_25d_install.py").write_text("raise SystemExit('old key code')\n", encoding="utf-8")
             keys, failed = P.live_keys([broken, Path(tmp) / "gone"], Path(tmp), None, Path(tmp))
         self.assertEqual((keys, list(failed)), (set(), [str(broken)]))
+
+
+class ArtKeepTests(unittest.TestCase):
+    def test_the_export_art_gen_picks_and_its_upscale_are_kept_whatever_their_key(self):
+        sha = lambda b: __import__("hashlib").sha256(b).hexdigest()   # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp:
+            c = Path(tmp)
+            for name, png, t in (("oldexp", b"old", OLD), ("newexp", b"new", OLD + 100)):   # a key no checkout derives
+                entry(c / "maps" / name, {".done": b"x", "out/export/m_floor_atlas.json": b"{}", "out/export/a_atlas.png": png}, old=False)
+                os.utime(c / "maps" / name / ".done", (t, t))
+            for name, png, extra in (("upnew", b"new", {}), ("upold", b"old", {}), ("upart", b"new", {"out/art.json": b"{}"}),
+                                     ("upother", b"zzz", {})):
+                rec = json.dumps({"atlases": {"a": {"in_png": sha(png)}}}).encode()
+                entry(c / "maps" / name, {".done": b"x", "out/upscale.json": rec, **extra})
+            art = c / "art"   # no ledger yet
+            self.assertEqual(P.art_keep(c, store=art), {"newexp", "upnew"})
+            self.assertEqual(P.art_keep(c / "none", store=art), set())
+            # a ledger row of the last 7 days names the superseded export: it and its upscale stay; an old row's does not
+            art.mkdir()
+            rows = [{"t": 1000.0, "exports": ["oldexp"], "event": "call"}, {"t": 1000.0 + 8 * 86400, "event": "call"}]
+            (art / "ledger.jsonl").write_text("\n".join([*map(json.dumps, rows), "not json"]) + "\n", encoding="utf-8")
+            self.assertEqual(P.art_keep(c, now=1000.0 + 6 * 86400, store=art), {"newexp", "upnew", "oldexp", "upold"})
+            self.assertEqual(P.art_keep(c, now=1000.0 + 8 * 86400 + 1, store=art), {"newexp", "upnew"})
 
 
 if __name__ == "__main__":

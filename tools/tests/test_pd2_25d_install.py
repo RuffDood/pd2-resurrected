@@ -330,33 +330,46 @@ class FineKeyTests(unittest.TestCase):
             self.patch.start()
 
 
-class DevicesTests(unittest.TestCase):
-    def test_a_cached_step_starts_no_probe_and_a_miss_probes_once(self):
-        """#2492: the stored probe keys the steps; Real-ESRGAN starts only on a miss, and a stale store re-keys."""
+class NoUpscaleTests(unittest.TestCase):
+    """#2970: the install never starts Real-ESRGAN: no probe, no upscale, no flag."""
+    def test_devices_come_from_the_store_or_error_without_probing(self):
         from unittest import mock
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(I.U, "devices") as probe:
             cache = Path(tmp)
-            I.Devices(cache, cache / "x.exe")   # writes nothing
-            with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
-                self.assertEqual(I.Devices(cache, cache / "x.exe").stored(), ["0 GPU"])   # no store yet: probed
-                self.assertEqual(probe.call_count, 1)
-                dev = I.Devices(cache, cache / "x.exe")   # the next build
-                env = {"devices": dev.stored()}
-                (cache / "hit" / "out").mkdir(parents=True)
-                (cache / "hit" / ".done").write_text("hit")
-                made, hits = [], []
-                got = I.cached_step(cache, "hit", cache / "w" / "s1", made.append, hits, lambda: dev.check(env))
-                self.assertEqual((got, made, hits, probe.call_count), (cache / "hit" / "out", [], ["s1"], 1))
-                I.cached_step(cache, "miss", cache / "w" / "4x", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
-                I.cached_step(cache, "miss2", cache / "w" / "lit", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
-                self.assertEqual(probe.call_count, 2)   # one live probe per build, on its first miss
-                probe.return_value = ["1 Other GPU"]
-                dev = I.Devices(cache, cache / "x.exe")
-                with self.assertRaises(I.DevicesChanged):
-                    I.cached_step(cache, "miss3", cache / "w" / "x", made.append, hits, lambda: dev.check({"devices": ["0 GPU"]}))
-                self.assertEqual((made, dev.stored(), I.Devices(cache, cache / "x.exe").stored()),
-                                 ([], ["1 Other GPU"], ["1 Other GPU"]))   # the miss never built; the store took the live answer
+            with self.assertRaises(I.InstallError) as e:
+                I.Devices(cache).stored()   # no devices.json
+            self.assertIn("never probes", str(e.exception))
+            dev = I.Devices(cache)
+            (cache / "devices.json").write_text(json.dumps({"of": dev.of, "devices": ["0 GPU"]}), encoding="utf-8")
+            self.assertEqual(I.Devices(cache).stored(), ["0 GPU"])
+            (cache / "devices.json").write_text(json.dumps({"of": {"esrgan": "old"}, "devices": ["0 GPU"]}), encoding="utf-8")
+            with self.assertRaises(I.InstallError):   # stale pins/runtime
+                I.Devices(cache).stored()
+            self.assertEqual(probe.call_count, 0)
 
+    def test_build_map_stops_at_an_upscale_miss_and_runs_no_upscaler(self):
+        from unittest import mock
+        ran = []
+
+        def step(store, key, out, make, hits, miss=None):   # every step a miss
+            make(out)
+            return out
+        m = {"name": "ashenplains1", "act": 1, "biome": 1, "dt1": [], "level": 1, "stock_level": 1}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(I.U, "devices") as probe,                 mock.patch.object(I, "cached_step", step), mock.patch.object(I, "run", lambda *c: ran.append(c)),                 mock.patch.object(I, "map_key", lambda *a: "k1"), mock.patch.object(I, "step_key", lambda **k: "ku"),                 mock.patch.object(I, "kept_sha", lambda *a: ""), mock.patch.object(I, "code_of", lambda n: {}):
+            t = Path(tmp)
+            with self.assertRaises(I.InstallError) as e:
+                I.build_map(0, m, t, t, {}, t, t / "esrgan.exe", t, t, {"devices": []})
+            self.assertIn("ashenplains1", str(e.exception))
+            self.assertIn("ku", str(e.exception))
+            self.assertIn("owner's direct approval", str(e.exception))
+            self.assertEqual(len(ran), 1)   # stage 1x only
+            self.assertNotIn("pd2_25d_upscale", str(ran))
+            self.assertEqual(probe.call_count, 0)
+
+    def test_no_opt_in_flag(self):
+        with self.assertRaises(SystemExit):
+            I.main(["--allow-upscale"])
+        self.assertNotIn("allow-upscale", I.__doc__)
 
 class MergeTests(unittest.TestCase):
     def test_lod_merge_replays_each_maps_add_in_map_order_onto_the_one_before(self):
@@ -576,11 +589,11 @@ class SharedTests(unittest.TestCase):
             self.assertEqual([p.name for p in shared.parent.iterdir()], ["k"])
             os.chmod(f, 0o666)
 
-    def run_main(self, tmp: Path, built: dict, maps=()):
-        """main in copy mode on a mocked build of BUILT (rel: bytes) -> the build mock."""
+    def run_main(self, tmp: Path, built: dict, maps=(), link=()):
+        """main in copy mode (LINK: ["--link", MOD_DATA]) on a mocked build of BUILT (rel: bytes) -> the build mock."""
         from unittest import mock
         put(tmp / "game", {".build.info": b"v1"})
-        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache")]
+        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache"), *link]
         def build(*a):
             out = tmp / "built"
             if out.exists():
@@ -607,6 +620,21 @@ class SharedTests(unittest.TestCase):
                 I.check_against_git(tmp / "built", data, tmp / "keep")
             self.assertEqual((data / img).read_bytes(), b"m")   # what was laid stays
             writable_tree(tmp / "cache")
+
+    def test_link_onto_mod_data_with_a_stale_bin_stops_before_anything_is_built(self):
+        import struct
+        old, cur = struct.pack("<2i", 0, 4), struct.pack("<2iI28x3I", 1, 4, 0x1234, 0, 0, 1)   # #3043: an entry short
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp / "proj/files/data", {I.S.LOD_DESC: cur})
+            put(tmp / "mod", {I.S.LOD_DESC: old})
+            with self.assertRaises(SystemExit) as e:
+                self.run_main(tmp, {}, link=["--link", str(tmp / "mod")])
+            self.assertNotEqual(e.exception.code, 0)
+            self.assertIn(str(tmp / "mod" / I.S.LOD_DESC), str(e.exception))
+            self.assertFalse((tmp / "cache").exists())   # nothing built, published or linked
+            put(tmp / "mod", {I.S.LOD_DESC: cur + b"pad"})   # same entries: passes
+            I.check_mod_bin(tmp / "proj/files/data", tmp / "mod")
 
     def test_an_empty_or_partial_tree_is_built_again_and_replaced(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -797,3 +825,30 @@ class DefaultCacheTests(unittest.TestCase):
                 for k in {"PD2R_25D_CACHE", "PD2R_CACHE"} - env.keys():
                     os.environ.pop(k, None)
                 self.assertEqual(I.default_cache(), want)
+
+
+class PreflightTests(unittest.TestCase):
+    """#3090: --preflight counts the maps whose upscale step is cached, missing, or not keyable yet (no stage 1x)."""
+    def test_counts_hits_misses_and_maps_with_no_stage1(self):
+        import contextlib
+        import io
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp) / "maps"
+            for k in ("s1a", "s1b"):
+                (store / k / "out/export").mkdir(parents=True)
+                (store / k / "out/export" / "a_atlas.png").write_bytes(k.encode())
+                (store / k / ".done").write_text(k)
+            maps_ = [{"name": n} for n in ("hit", "miss", "none")]
+            ka = I.upscale_key(store / "s1a" / "out", {})
+            (store / ka).mkdir()
+            (store / ka / ".done").write_text(ka)
+            out = io.StringIO()
+            with mock.patch.object(I, "map_env", return_value={}), mock.patch.object(I, "Devices"), \
+                    mock.patch.object(I, "map_key", side_effect=lambda m, *_: {"hit": "s1a", "miss": "s1b"}.get(m["name"], "gone")), \
+                    mock.patch.object(I, "build_map", side_effect=AssertionError("a build step ran")), \
+                    contextlib.redirect_stdout(out):
+                code = I.preflight(Path(tmp), Path(tmp), {}, Path(tmp), Path(tmp), maps_, stage1=False)
+            r = json.loads(out.getvalue())
+            self.assertEqual(code, 1)
+            self.assertEqual((r["upscale_hits"], r["misses"], r["no_stage1"]), (1, ["miss"], ["none"]))

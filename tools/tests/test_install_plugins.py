@@ -12,6 +12,8 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1]
 SCRIPT = (TOOLS / "install.ps1").read_text(encoding="utf-8")
 MOD = json.loads((TOOLS.parent / "mod.json").read_text(encoding="utf-8"))["name"]
+sys.path.insert(0, str(TOOLS))
+KIT = __import__("pd2_table").toolkit(TOOLS.parent)
 
 # Stands in for `py` on PATH: logs each call, a base install resets both modinfo savepaths as modkit install does,
 # and FAKE_FAIL makes the companions install or the 2.5D map link fail, or `modkit build` report a validation error or crash.
@@ -30,7 +32,10 @@ def base_install():
     for m in (root / "modinfo.json", root / (os.environ["FAKE_MOD"] + ".mpq") / "modinfo.json"):
         m.parent.mkdir(parents=True, exist_ok=True)
         m.write_text(json.dumps({"name": os.environ["FAKE_MOD"], "savepath": os.environ["FAKE_MOD"] + "/"}))
-if head.endswith("install_target.py"):
+if head == "-c":  # the toolkit's move_retired: run it for real
+    import subprocess
+    sys.exit(subprocess.call([sys.executable, *a]))
+elif head.endswith("install_target.py"):
     print("backup=" + os.environ["FAKE_BACKUP"])
 elif head == "-m" and "install" in a:
     base_install()
@@ -51,8 +56,11 @@ elif head.endswith("pd2_25d_install.py"):
         for root in (Path(a[a.index("--unlink") + 1]), Path(a[a.index("--data") + 1]) / "files" / "data"):
             shutil.rmtree(root / "hd" / "env" / "model" / "pd2r25d", ignore_errors=True)
     with open(os.environ["FAKE_LOG"], "a") as f:
-        print("2.5D", "--link" if "--link" in a else "--unlink", file=f)
-    sys.exit(1 if fail == "maps" and "--link" in a else 0)
+        print("2.5D --link" if "--link" in a else "2.5D --unlink", file=f)
+elif head.endswith("link_maps.py"):
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("2.5D link_maps", file=f)
+    sys.exit(1 if fail == "maps" else 2 if fail == "nomaps" else 0)
 """
 
 
@@ -78,7 +86,7 @@ class KnownPlugins(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
-class ManualInstallSavepaths(unittest.TestCase):
+class InstallHarness(unittest.TestCase):
     """#2617: a manual -Data install runs the base install once and puts both custom savepaths back, even when a later
     step fails. Scratch folders and a fake py only: no game, slot, save or cache is touched."""
 
@@ -89,12 +97,11 @@ class ManualInstallSavepaths(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         repo = self.tmp / "repo"
         (repo / "tools").mkdir(parents=True)
-        for name in ("install.ps1", "stray_companions.ps1"):
-            shutil.copy(TOOLS / name, repo / "tools" / name)
+        shutil.copy(TOOLS / "install.ps1", repo / "tools" / "install.ps1")
         (repo / "tools" / "pd2_25d_install.py").write_text("", encoding="utf-8")
         (repo / "mod.json").write_text(json.dumps({"name": MOD}), encoding="utf-8")
         (repo / "companions").mkdir()
-        (repo / "companions" / "manifest.json").write_text('{"companions": []}', encoding="utf-8")
+        shutil.copy(TOOLS.parent / "companions" / "manifest.json", repo / "companions" / "manifest.json")
         release = repo / "plugin" / "build" / "Release"
         release.mkdir(parents=True)
         for name in ("core-rules", "core-events", "core-ui", "aa-settings-host"):
@@ -106,7 +113,6 @@ class ManualInstallSavepaths(unittest.TestCase):
             f = self.game / "mods" / MOD / rel
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps({"name": MOD, "savepath": save}), encoding="utf-8")
-        (self.tmp / "kit").mkdir()
         bin_ = self.tmp / "bin"
         bin_.mkdir()
         (bin_ / "fake_py.py").write_text(FAKE_PY, encoding="utf-8")
@@ -119,8 +125,16 @@ class ManualInstallSavepaths(unittest.TestCase):
 
     def run_install(self, fail="", *extra):
         return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
-                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(self.tmp / "kit"), *extra],
+                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(KIT), *extra],
                               env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+
+    def calls(self):
+        return self.log.read_text().splitlines() if self.log.exists() else []
+
+
+@unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
+class ManualInstallSavepaths(InstallHarness):
+    """#2617: see InstallHarness."""
 
     def install(self, fail=""):
         r = self.run_install(fail)
@@ -139,8 +153,10 @@ class ManualInstallSavepaths(unittest.TestCase):
     def test_map_link_failure(self):
         self.assertNotEqual(self.install("maps"), 0)
 
-    def calls(self):
-        return self.log.read_text().splitlines() if self.log.exists() else []
+    def test_first_install_builds_the_maps_once(self):  # #3054: link_maps finds no tree, pd2_25d_install builds it
+        self.assertEqual(self.install("nomaps"), 0)
+        self.assertEqual([c for c in self.calls() if c.startswith("2.5D") and c != "2.5D --unlink"],
+                         ["2.5D link_maps", "2.5D --link"])
 
     def test_validation_error_stops_the_install(self):  # #171: no install of data the validator rejects
         images = "hd/env/model/pd2r25d/m.model"
@@ -170,42 +186,63 @@ class ManualInstallSavepaths(unittest.TestCase):
         self.assertNotEqual(self.run_install("validate", "-NoValidate").returncode, 0)
 
 
-@unittest.skipUnless(shutil.which("powershell"), "stray_companions.ps1 needs Windows PowerShell")
-class DroppedCompanionCleanup(unittest.TestCase):
-    """#2687: the companions 1.4 dropped or replaced leave with their configs, whether or not the toolkit's prune
-    already deleted the DLL; retained companions and unrelated configs stay."""
+@unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
+class DroppedCompanionCleanup(InstallHarness):
+    """#1920, #2687, #2875: a full -Data install backs up, through the toolkit's move_retired, every unlisted DLL that is
+    not ours with its config, and the dropped companions' configs; listed companions, first-party plugins and
+    bindandsummon.toml stay. Not with -KeepExtras, not when the install fails, not from the toolkit's own install."""
 
-    DROPPED_DLLS = ("Item Roll Ranges.dll", "d2rl-mercenary-drop-on-hire.dll",
-                    "d2rl-celestialrayone-left-click-auras.dll", "BindAndSummon.dll")
-    DROPPED_CONFIGS = ("item-roll-ranges.toml", "celestialrayone.left-click-auras.toml")
-    KEPT = ("plugins/left-click-auras.dll", "plugins/bind-and-summon.dll", "plugins/pyre-lootfilter.dll",
-            "config/pyre-lootfilter.toml", "config/d2rloader.toml",
+    MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
+             "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
+             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
+    KEPT = ("plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/pyre-lootfilter.dll",
+            "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/pyre-lootfilter.toml",
             "config/bindandsummon.toml")  # still read by the retained Bind And Summon
 
-    def sweep(self, dlls):
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, True)
-        loader = tmp / "d2rloader"
-        files = [f"plugins/{n}" for n in dlls] + [f"config/{n}" for n in self.DROPPED_CONFIGS] + list(self.KEPT)
-        for rel in files:
-            (loader / rel).parent.mkdir(parents=True, exist_ok=True)
-            (loader / rel).write_text(rel, encoding="utf-8")
-        run = (f". '{TOOLS / 'stray_companions.ps1'}'; Move-UnlistedCompanions -Plugins '{loader / 'plugins'}' "
-               f"-Manifest '{TOOLS.parent / 'companions' / 'manifest.json'}' -Backup '{tmp / 'backup'}'")
-        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", run], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        for rel in self.KEPT:
+    def lay(self, base):
+        for rel in self.MOVED + self.KEPT:
+            f = base / "d2rloader" / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(rel, encoding="utf-8")
+        return base / "d2rloader"
+
+    def assert_kept(self, loader, rels):
+        for rel in rels:
             self.assertTrue((loader / rel).is_file(), rel)
-        for rel in files:
-            if rel not in self.KEPT:
-                self.assertFalse((loader / rel).exists(), rel)
-                self.assertEqual((tmp / "backup" / Path(rel).name).read_text(encoding="utf-8"), rel)
 
-    def test_dlls_and_configs_move(self):
-        self.sweep(self.DROPPED_DLLS)
+    def test_default_install_backs_up_unlisted(self):  # review point 2
+        loader = self.lay(self.game / "mods" / MOD)
+        r = self.run_install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assert_kept(loader, self.KEPT)
+        for rel in self.MOVED:
+            self.assertFalse((loader / rel).exists(), rel)
+            self.assertEqual((self.tmp / "backup" / "d2rloader" / rel).read_text(encoding="utf-8"), rel)
 
-    def test_configs_move_after_the_dlls_were_pruned(self):
-        self.sweep(())
+    def test_keep_extras_moves_nothing(self):  # review point 1
+        loader = self.lay(self.game / "mods" / MOD)
+        r = self.run_install("", "-KeepExtras")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assert_kept(loader, self.MOVED + self.KEPT)
+
+    def test_failed_map_link_moves_nothing(self):  # review point 4
+        loader = self.lay(self.game / "mods" / MOD)
+        self.assertNotEqual(self.run_install("maps").returncode, 0)
+        self.assert_kept(loader, self.MOVED + self.KEPT)
+
+    def test_toolkit_install_alone_moves_nothing(self):  # review point 3: companions.py install / overlay, no record
+        sys.path.insert(0, str(KIT))
+        from release.companions import overlay
+        manifest = json.loads((self.repo / "companions" / "manifest.json").read_text(encoding="utf-8"))
+        self.assertNotIn("retired", manifest)
+        (self.repo / "companions" / "config").mkdir()
+        for dst in (d for c in manifest["companions"] for d in c["files"].values() if not d.endswith("/")):
+            f = self.repo / "generated" / "companions" / dst
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(dst, encoding="utf-8")
+        loader = self.lay(self.game / "mods" / MOD)
+        overlay(self.repo, self.game / "mods" / MOD, prune=True, backup=self.tmp / "backup")
+        self.assert_kept(loader, self.MOVED + self.KEPT)
 
 
 if __name__ == "__main__":

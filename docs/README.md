@@ -6,13 +6,15 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 
 - [loader-1.4.md](loader-1.4.md) — players: D2RLoader 1.4.x support, one-way saves, changed companions, multiplayer
 - [deviations.md](deviations.md) — every place the port differs from PD2 (CI gate input)
+- [deviations/README.md](deviations/README.md) — the deviation list by section (CI gate input): [01-features-cut](deviations/01-features-cut.md), [02-features-not-yet](deviations/02-features-not-yet.md), [03-features-approximated-1](deviations/03-features-approximated-1.md), [04-features-approximated-2](deviations/04-features-approximated-2.md), [05-engine-cut](deviations/05-engine-cut.md), [06-engine-not-yet](deviations/06-engine-not-yet.md), [07-engine-approximated-1](deviations/07-engine-approximated-1.md), [08-engine-approximated-2](deviations/08-engine-approximated-2.md), [09-data-rows](deviations/09-data-rows.md), [10-gate-patterns](deviations/10-gate-patterns.md)
 - [roadmap.md](roadmap.md) — alpha roadmap, one row per issue with its merged PR
-- [adr/](adr/) — architecture decision records (0001-0007; 0002 and 0005 are superseded)
-- [agents/](agents/) — agent conventions: [issue-tracker.md](agents/issue-tracker.md), [triage-labels.md](agents/triage-labels.md), [domain.md](agents/domain.md), [game-check.md](agents/game-check.md), [game-slots.md](agents/game-slots.md), [next-main-cutover.md](agents/next-main-cutover.md)
+- [adr/](adr/) — architecture decision records (0001-0008; 0002 and 0005 are superseded, 0006 in part by 0008)
+- [agents/](agents/) — agent conventions: [issue-tracker.md](agents/issue-tracker.md), [triage-labels.md](agents/triage-labels.md), [domain.md](agents/domain.md), [game-check.md](agents/game-check.md), [game-slots.md](agents/game-slots.md), [maintainer.md](agents/maintainer.md), [ci-tiers.md](agents/ci-tiers.md), [fork-validation.md](agents/fork-validation.md), [local-tools.md](agents/local-tools.md)
 - [controller.md](controller.md) — every controller control the mod ships, with source and status
 - [console-commands.md](console-commands.md) — console commands the plugins add
 - [testing/TESTING.md](testing/TESTING.md) — regression checks
-- [release-notes/](release-notes/) — player release notes, 0.2.1 to 0.4.1
+- [player-persistence.md](player-persistence.md) — the player SQLite database core-rules keeps
+- [release-notes/](release-notes/) — archival player release notes, 0.2.1 to 0.2.6; later notes are in [release/notes/](../release/notes/)
 
 ## Player guides
 
@@ -28,10 +30,12 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 
 - [features/core-rules-inventory.md](features/core-rules-inventory.md) — Inventory of core-rules engine rules
 - [features/core-rules.md](features/core-rules.md) — core-rules hook list
+- [features/core-rules/README.md](features/core-rules/README.md) — core-rules hook list, by section: [work-items](features/core-rules/work-items.md), [skill-functions-amazon](features/core-rules/skill-functions-amazon.md), [skill-functions-sorceress](features/core-rules/skill-functions-sorceress.md), [skill-functions-necromancer](features/core-rules/skill-functions-necromancer.md), [skill-functions-paladin](features/core-rules/skill-functions-paladin.md), [skill-functions-barbarian](features/core-rules/skill-functions-barbarian.md), [skill-functions-druid](features/core-rules/skill-functions-druid.md), [skill-functions-assassin](features/core-rules/skill-functions-assassin.md), [skill-functions-shared](features/core-rules/skill-functions-shared.md), [start-functions](features/core-rules/start-functions.md), [missile-functions](features/core-rules/missile-functions.md), [item-rules](features/core-rules/item-rules.md), [hot-path-log-lines](features/core-rules/hot-path-log-lines.md), [cube-ops](features/core-rules/cube-ops.md), [server-rules-1](features/core-rules/server-rules-1.md), [server-rules-2](features/core-rules/server-rules-2.md)
 - [features/d2r-only-content.md](features/d2r-only-content.md) — D2R-only content ledger
 - [features/event-link.md](features/event-link.md) — Event link: the Catalyst marker contract (#944)
 - [features/item-rules.md](features/item-rules.md) — PD2's remaining item rules in the port
 - [features/map-system.md](features/map-system.md) — PD2's map system in the port
+- [features/original-monsters.md](features/original-monsters.md) — Original monster art: one Blender master for HD and Legacy (#3096)
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port
 - [features/warlock.md](features/warlock.md) — The Warlock in PD2's style
 - [features/inventory-hotkeys.md](features/inventory-hotkeys.md) — Inventory hotkeys
@@ -52,12 +56,14 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [pd2/origin-bugs.md](pd2/origin-bugs.md) — PD2-origin bugs
 - [pd2/pandemonium-uber-tristram.md](pd2/pandemonium-uber-tristram.md) — Inventory of PD2's Pandemonium and Uber Tristram
 - [pd2/patch-table-audit.md](pd2/patch-table-audit.md) — PD2's patch table and table writes against our ports
+- [pd2/patch-table/README.md](pd2/patch-table/README.md) — PD2's patch table against our ports, by section: [summary](pd2/patch-table/summary.md), [missing-features](pd2/patch-table/missing-features.md), [open-questions](pd2/patch-table/open-questions.md), [records-by-feature-1](pd2/patch-table/records-by-feature-1.md), [records-by-feature-2](pd2/patch-table/records-by-feature-2.md), [records-by-feature-3](pd2/patch-table/records-by-feature-3.md), [records-outside-range-1](pd2/patch-table/records-outside-range-1.md), [records-outside-range-2](pd2/patch-table/records-outside-range-2.md), [records-outside-range-3](pd2/patch-table/records-outside-range-3.md), [installer-table-writes](pd2/patch-table/installer-table-writes.md)
 - [pd2/plrmodes.md](pd2/plrmodes.md) — What PD2's PlrModes.cpp changes
 - [pd2/strings-inventory.md](pd2/strings-inventory.md) — Inventory of PD2's strings against D2R's
 - [pd2/uber-bosses-dll.md](pd2/uber-bosses-dll.md) — PD2's uber bosses in ProjectDiablo.dll
 - [pd2/unported-rows.md](pd2/unported-rows.md) — The remaining unported rows in the port
 - [pd2/summon-ai.md](pd2/summon-ai.md) — PD2's summon AI changes
 - [contributions/ascendant-assets.md](contributions/ascendant-assets.md) — RuffnecKk's Dark and Light Ascendant assets
+- [contributions/pathways.md](contributions/pathways.md) — Contribution pathways
 
 ## Process and tooling
 
@@ -65,6 +71,12 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 
 - [process/modkit-validation.md](process/modkit-validation.md) — modkit validation errors
 - [process/release-rehearsal.md](process/release-rehearsal.md) — Release rehearsal: install, upgrade, roll back (#966)
+- [process/maintainer-release.md](process/maintainer-release.md) — Maintainer build, import and release
+- [process/art-generation.md](process/art-generation.md) — Map remaster: Codex generation runbook (#2922)
+- [process/contributor-qualification.md](process/contributor-qualification.md) — Contributor qualification runbook
+- [process/next-main-cutover.md](process/next-main-cutover.md) — next/main cutover plan (done: #2449, #2450)
+- [upstream-requests/drafts.md](upstream-requests/drafts.md) — Upstream request drafts (D2RLoader, PluginSDK)
+- [research/hd-remaster-2842/README.md](research/hd-remaster-2842/README.md) — HD remaster plan and evidence (#2842)
 
 ## Research: skills, missiles and combat hooks (W-lane notes)
 
@@ -153,6 +165,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 ## Research: process and tooling
 
 - [research/process/pd2-merge-speed.md](research/process/pd2-merge-speed.md) — pd2_merge speed (#803)
+- [research/loader-1.4.0/](research/loader-1.4.0/README.md) — D2RLoader 1.4.0 compatibility audit and migration (closed: #2673, #2675)
 - [research/architecture/assessment-2026-12/](research/architecture/assessment-2026-12/README.md) — repository structure assessment, refreshed 2026-12-05, and the open owner decisions (#2856)
 
 ## Research: multiplayer

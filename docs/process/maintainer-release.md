@@ -26,11 +26,11 @@ python tools/prepare_release.py --bump patch|minor|major|X.Y.Z[-suffix] [--no-pa
 python tools/prepare_release.py --bump patch [--no-packs]                                           # edit the tree
 ```
 
-It sets the version at every site (`mod.json` version and description, README status, `docs/README.md`, the four
+It sets the version at every site (`mod.json` version and description, README status, the four
 plugin versions in `plugin/CMakeLists.txt` and each `plugin.cpp`), folds `changelog.d/` into `CHANGELOG.md` under
 `### <version> (<date>)` with the toolkit's fold (the fragments are deleted; the changelog keeps issue numbers), and
-drafts the player notes `release/notes/<version>.md` and `docs/release-notes/<version>.md` without issue numbers or
-links. Edit the drafts in the PR: a rerun never overwrites them, and refuses launcher notes that carry `#<n>` or a link.
+drafts the player notes `release/notes/<version>.md` (the only notes copy) without issue numbers or
+links. Edit the draft in the PR: a rerun never overwrites them, and refuses launcher notes that carry `#<n>` or a link.
 A keyword bumps the last published version (tag `v<version>` on origin); while `mod.json`'s version is still
 unpublished, a rerun keeps it and folds newer fragments into the same section, so reruns are safe. A version that is
 already tagged is refused. It also stages `dist/release-stage.toml` to check the package inputs.
@@ -60,7 +60,7 @@ release metadata back. Repository settings and rulesets are #2449's; nothing her
 ## Release
 
 The toolkit's `release/stage.py` packages the built mod (the whole build above, plus the plugins below) with
-`release/package_release.py` and `release.toml`: `dist/PD2Resurrected-<version>.7z`, release notes with the changelog
+the toolkit's `release/package_release.py` and `release.toml`: `dist/PD2Resurrected-<version>.7z`, release notes with the changelog
 section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <version> (<date>)` section in
 `CHANGELOG.md` for mod.json's version: rename `### Unreleased` on release day.
 
@@ -68,7 +68,7 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
 python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
 python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
-python tools/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
+python <toolkit>/release/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
 ```
 
 **Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
@@ -95,7 +95,7 @@ only warns, since launchers 0.1.9 and older then show a refresh error for every 
 launcher's validator. Build it from launcher tag `launcher-v0.2.1` or later (an older build refuses schema-4 and `loader_series`
 manifests), in that checkout's `src-tauri` with `cargo build --locked --release --example validate-release`, and point
 the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
-exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (`release_validate.py`) and the publish job
+exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (the toolkit's `release/release_validate.py`) and the publish job
 (`github_release.py --assets`) both run it; packs-off runs do not use it.
 
 The `release` workflow (Actions > release > Run workflow, from `main` only; untick `dry_run`, on by default, to
@@ -105,11 +105,11 @@ repository page). It fails if that version already has a release. It needs the P
 only on a self-hosted Windows runner with the labels `self-hosted, windows, pd2r` (Settings > Actions > Runners > New self-hosted runner;
 add the `pd2r` label when `config.cmd` asks). That machine needs the PD2 install `pd2-baseline.json` pins, Python
 3.13 with `py`, CMake and Visual Studio, and 7-Zip. Set these repository variables (Settings > Secrets and variables >
-Actions > Variables): `PD2R_PD2_INSTALL`, the PD2 folder the gate extracts from; `PD2R_CACHE`, the runner's cache folder (the gate's extracts and the toolkit worktrees; unset, the runner's tool cache is used); `D2R_TOOLKIT`, the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit `toolkit.version` pins, in its own worktree under `<PD2R_CACHE>\toolkit`, made by `tools/ci_toolkit.ps1`, so the checkout itself is only fetched, never moved; the toolkit tests and the gate, `tests` and `release` workflows all run on this runner), and `D2R_GAME`, the
+Actions > Variables): `PD2R_PD2_INSTALL`, the PD2 folder the gate extracts from; `PD2R_CACHE`, the runner's cache folder (the gate's extracts and the toolkit worktrees; unset, the runner's tool cache is used); `D2R_TOOLKIT`, the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit `toolkit.version` pins, in its own worktree under `<PD2R_CACHE>\toolkit`, made by the toolkit `tools/ci_toolkit_pin.ps1` (run from the pinned commit by `.github/actions/pin-toolkit`), so the checkout itself is only fetched, never moved; the toolkit tests and the gate, `tests` and `release` workflows all run on this runner), and `D2R_GAME`, the
 D2R folder. The repository is public, so Settings > Actions > General > "Fork pull request workflows from outside
 collaborators" must stay on "Require approval for all external contributors": a fork's PR could otherwise edit a
 workflow to run on this runner. Read a fork PR's workflow changes before approving its run. Each runner also needs the
-job-started hook `tools/ci_runner_guard.ps1` (set in its `.env`), which refuses fork PRs and any other untrusted run before
+job-started hook, the toolkit's `tools/ci_runner_guard.ps1` (set in its `.env`; install, refresh and verify: [Runner hook install and verify](../agents/fork-validation.md#runner-hook-install-and-verify)), which refuses fork PRs and any other untrusted run before
 a step starts; setup, and how a fork PR gets `table-diff` and `unit` on its reviewed commit:
 [docs/agents/fork-validation.md](../agents/fork-validation.md).
 
