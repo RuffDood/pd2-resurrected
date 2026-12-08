@@ -210,6 +210,52 @@ class HiddenTileTests(unittest.TestCase):
         self.assertTrue(S.hidden_floor(0x01e00001))
         self.assertFalse(S.hidden_floor(0x01e04101))   # the engine reads the whole byte: 0x41 is not 1
 
+    def test_a_floor_atlas_over_the_4x_limits_is_cut_into_atlases_that_fit(self):
+        # #3082: Poisoned Well's 8-bit keys make MXL pick 4096 x 4096 (16384 wide at 4x); a map that fits is untouched
+        import types
+        import numpy as np
+
+        def pack(sizes, width, pad):   # MXL walls_sprite.pack
+            x = y = shelf = 0
+            places = {}
+            for k in sorted(sizes, key=lambda k: (-sizes[k][1], -sizes[k][0], k)):
+                w, h = sizes[k][0] + 2 * pad, sizes[k][1] + 2 * pad
+                if x + w > width:
+                    x, y, shelf = 0, y + shelf, 0
+                places[k] = (x + pad, y + pad)
+                x, shelf = x + w, max(shelf, h)
+            return places, y + shelf
+
+        ws = types.SimpleNamespace(PAD=4, pack=pack, bleed=lambda a: a,
+                                   rect_of=lambda px: (min(p[0] for p in px), min(p[1] for p in px),
+                                                       max(p[0] for p in px) + 1, max(p[1] for p in px) + 1))
+        pal = np.zeros((256, 4), np.uint8)
+        pal[:, 0] = np.arange(256)
+        pixels = {(0, 1, i, 0): [(0, 0, 1 + i % 200), (159, 78, 1 + i % 200)] for i in range(700)}
+        fits = (np.zeros((4096, 2048, 4), np.uint8), {}, {})
+        ss = types.SimpleNamespace(ws=ws, MIN_SIDE=64, make_atlas=lambda px, p: fits)
+        self.assertIs(S.floor_atlases(ss, pixels, pal)[0], fits)
+        ss.make_atlas = lambda px, p: (np.zeros((4096, 4096, 4), np.uint8), {}, {})
+        atlases = S.floor_atlases(ss, pixels, pal)
+        self.assertEqual(len(atlases), 2)
+        seen = set()
+        for rgba, places, rects in atlases:
+            self.assertEqual(rgba.shape[1], S.FLOOR_FIT[0])
+            self.assertLessEqual(rgba.shape[0], S.FLOOR_FIT[1])
+            for k, (x, y) in places.items():
+                self.assertEqual(rgba[y, x, 0], pixels[k][0][2])   # each picture lands at its place
+                self.assertEqual(rgba[y + 78, x + 159, 0], pixels[k][1][2])
+            self.assertEqual(set(places), set(rects))
+            seen |= set(places)
+        self.assertEqual(seen, set(pixels))
+
+    def test_cell_key_reads_the_whole_sequence_byte(self):
+        # #3082: Poisoned Well's bridge 0/59/200 is not 0/59/8 (sequence & 63, a sparse plank-gap tile); bits 16-19 and
+        # 26-31 are not part of the key
+        self.assertEqual(S.cell_key(0x03b0c801), (59, 200))
+        self.assertEqual(S.cell_key(0x83bfc801 | 0x7c000000), (59, 200))
+        self.assertEqual(S.cell_key(0x00a00305), (10, 3))
+
 
 class KeySpecularTests(unittest.TestCase):
     """#2342: the black ground and dark art reflected the stock key light (specularContribution 1.0) as a grey sheet."""
@@ -773,6 +819,9 @@ class TextureLimitTests(unittest.TestCase):
                                      "scene_bytes": opts["bytes"] + 500 * kept}
                 return stats
             def main(argv):
+                if isinstance(argv, list):   # the key a cell of sequence byte 200 draws (#3082)
+                    import ds1_remap
+                    return ds1_remap.cell_key(0x03b0c801)
                 return build([H("pd2r25d/jungle1.ds1")], None, argv)
             ''')
         walls_hd = ("MAX_PLACED, MAX_BYTES = 4423, 4_651_080\nMAP_LIMITS = {%r: (8620, 7_999_943)}\n"
@@ -781,16 +830,20 @@ class TextureLimitTests(unittest.TestCase):
             (Path(tmp) / "tools").mkdir()
             (Path(tmp) / "tools/sprite_scene.py").write_text(fake, "utf-8")
             (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd + "KINK, PAD = 80, 4\nfloor_mesh = None\n", "utf-8")
+            (Path(tmp) / "tools/ds1_remap.py").write_text("def cell_key(c):\n    return (c >> 20) & 0x3F, (c >> 8) & 0x3F\n", "utf-8")
 
-            def run(**opts):
-                for m in ("sprite_scene", "walls_hd"):
+            def run(argv=None, **opts):
+                for m in ("sprite_scene", "walls_hd", "ds1_remap"):
                     sys.modules.pop(m, None)
                 try:
-                    return S.sprite_scene(tmp, opts)
+                    return S.sprite_scene(tmp, opts if argv is None else argv)
                 finally:
                     sys.path.remove(str(Path(tmp) / "tools"))
-                    for m in ("sprite_scene", "walls_hd"):
+                    for m in ("sprite_scene", "walls_hd", "ds1_remap"):
                         sys.modules.pop(m, None)
+            # #3082: Poisoned Well reads the whole sequence byte; every other map keeps MXL's 6-bit key
+            self.assertEqual(run(["build", "m.ds1", "--name", "pd2r25d/poisonedwellv2.ds1"]), (59, 200))
+            self.assertEqual(run(["build", "m.ds1", "--name", "pd2r25d/descend.ds1"]), (59, 8))
             stats = run(base=100, pieces=6000, bytes=1000)
             self.assertEqual(stats["pd2r25d/jungle1.ds1"]["capped"], 0)
             self.assertEqual(stats["pd2r25d/jungle1.ds1"]["entities"], 6100)
