@@ -409,6 +409,20 @@ def _refs(nodes: list, name: str, aliases: dict):
                 yield from ((_tool(n.module), "*" if a.name == "*" else a.name) for a in n.names)
 
 
+# A rewrite whose output is byte-identical whenever it returns keeps the replaced definition's hash, so no cached step
+# reruns for it: {"file:name": (the new definition's hash, the old one's)}, each with its test. Only that exact new
+# hash is mapped: a later edit moves the key.
+SAME_CODE = {
+    "pd2_25d_art.py:mxl_bleed": ("f0d62141d0b7d86696a4675b97d680818d28e435d29a03fa405eece921800aeb",   # #3090: MXL's bleed,
+                                 "a0aa22246c567e504551557512414cd0bc545c3427cf786f9111c0c62bc2bb0f"),   # bit for bit (test_pd2_25d_art)
+    # #3090: a tile-cache miss and the device probe raise unless PD2R_ESRGAN_OWNER_RUN=1; else unchanged (test_pd2_25d_upscale)
+    "pd2_25d_upscale.py:tile_cache": ("0ec681b3511453e74351cf14b808b72923a23e8caf5f96c1337095cc0734422a",
+                                      "e16890bb809a997ae0b708fa109c7f99d5b0d41736345eb566e979ba75be5aa5"),
+    "pd2_25d_upscale.py:devices": ("35f798383bab83619e776b36a719894133659992ddd4884a34214b5c97696d53",
+                                   "5158df52c5ecbf744527212e3084a3f1ef8f874b42373c679dc89ec98b940533"),
+}
+
+
 def code_used(name: str) -> dict:
     """#2505: the code a step can run, not whole files: from NAME's top level (its `if __name__` call of main), each
     top-level def, class or assignment of a tools/ module that reached code names, transitively, hashed as its AST, so
@@ -428,6 +442,8 @@ even when its right side has side effects (it runs on import, but only its name 
             if s not in g or key in out:
                 continue   # a builtin, a local or an import's name: nothing of its own to hash
             out[key], refs = g[s]
+            if SAME_CODE.get(key, ("",))[0] == out[key]:   # this exact definition only: a later edit moves the key
+                out[key] = SAME_CODE[key][1]
             todo += refs
     return {**out, "python": "%d.%d" % sys.version_info[:2]}
 
@@ -550,8 +566,37 @@ def upscale_miss(name: str, key: str):
                        "run the upscale tool separately")
 
 
+def upscale_key(s1: Path, env: dict) -> str:
+    """The key of a map's upscale step, from its stage 1x output folder."""
+    return step_key(step="upscale", export=kept_sha(s1, "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
+                    esrgan=U.PINS, env=env)
+
+
+def preflight(data: Path, d2r: Path, d2r_sha: dict, mxl: Path, cache: Path, MAPS: list, stage1: bool) -> int:
+    """--preflight (#3090): is every map's upscale step in CACHE? Never part of a build, never Real-ESRGAN. A map whose
+    stage 1x entry is missing has no upscale key yet: --stage1 builds those (CPU, cached for the build), else they
+    count as unknown. -> the exit code: 0 only when every map's upscale entry is there."""
+    store, env = cache / "maps", map_env(mxl, Devices(cache))
+    store.mkdir(parents=True, exist_ok=True)
+    if stage1:
+        with tempfile.TemporaryDirectory(prefix="pd2_25d_preflight_") as tmp, ThreadPoolExecutor(jobs()) as pool:
+            list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, None, cache, Path(tmp), env, True),
+                          range(len(MAPS))))
+    missing, unknown = [], []
+    for m in MAPS:
+        k1 = map_key(m, data, d2r_sha, env)
+        if not (store / k1 / ".done").exists():
+            unknown.append(m["name"])
+        elif not (store / upscale_key(store / k1 / "out", env) / ".done").exists():
+            missing.append(m["name"])
+    print(json.dumps({"maps": len(MAPS), "upscale_hits": len(MAPS) - len(missing) - len(unknown),
+                      "upscale_misses": len(missing), "no_stage1_yet": len(unknown), "misses": missing,
+                      "no_stage1": unknown}, indent=1))
+    return 1 if missing or unknown else 0
+
+
 def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, esrgan: Path, cache: Path, work: Path,
-              env: dict) -> Path:
+              env: dict, stage1_only: bool = False) -> Path:
     """One map through stage 1x, upscale, stage 4x, light + verify, onto D2R's LOD table, each step cached by its own
     key in CACHE/maps/ -> the lit folder (its data/ and LOD_ADD)."""
     store, w = cache / "maps", work / str(i)
@@ -566,8 +611,9 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     k1 = map_key(m, data, d2r_sha, env)
     hits, miss = [], None
     s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), hits, miss)
-    ku = step_key(step="upscale", export=kept_sha(s1, "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
-                  esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
+    if stage1_only:
+        return s1
+    ku = upscale_key(s1, env)
     up = cached_step(store, ku, w / "4x", lambda o: upscale_miss(m["name"], ku), hits, miss)   # a hit skips the upscale's GPU lock
     ka = art_key(m["name"], s1 / "export", kept_sha(s1, "export"), kept_sha(up), env)
     if ka:   # stored repaint art for some of its tiles (#2920)
@@ -712,8 +758,11 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
     store.mkdir(parents=True, exist_ok=True)
     dev = Devices(cache)
     env = map_env(mxl, dev) if MAPS else {}
+    # the biggest DS1 first (#3090), so no large map starts last and runs alone; the results stay in map order
+    order = sorted(range(len(MAPS)), key=lambda i: -(data / "global/tiles" / MAPS[i]["name"]).stat().st_size)
     with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
-        built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env), range(len(MAPS))))
+        runs = {i: pool.submit(build_map, i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env) for i in order}
+        built = [runs[i].result() for i in range(len(MAPS))]
     stale = A.unused(ART_USED)
     if stale:   # art for a tile no map lays now (repacked or dropped): drawn by nothing, so fix or drop the row
         print(f"art: {len(stale)} manifest rows match no tile of any map: {', '.join(t[:12] for t in stale[:20])}", flush=True)
@@ -1038,6 +1087,8 @@ def main(argv=None) -> int:
     ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
     ap.add_argument("--link", metavar="MOD_DATA", help="junction MOD_DATA's image folders to the shared tree instead")
     ap.add_argument("--unlink", metavar="MOD_DATA", help="only remove the image folders of MOD_DATA (junctions: the link) and files/data")
+    ap.add_argument("--preflight", action="store_true", help="only report whether every map's upscale step is cached (exit 1 if not)")
+    ap.add_argument("--stage1", action="store_true", help="with --preflight: build the missing stage 1x steps (CPU) to key them")
     a = ap.parse_args(argv)
     data = Path(a.data).resolve() / "files" / "data"
     if a.unlink:   # files/data's older copies would reach the mod through modkit build too
@@ -1053,6 +1104,13 @@ def main(argv=None) -> int:
     cache, game = Path(a.cache), Path(a.game)
     cache.mkdir(parents=True, exist_ok=True)
     todo = maps(data)
+    if a.preflight:
+        mxl = Path(os.environ["PD2R_MXL"]) if os.environ.get("PD2R_MXL") else fetch_zip(MXL_ZIP, cache / f"mxl-{MXL_REV[:12]}")
+        mxl = pd2r_names(mxl, cache / f"pd2r25d-{MXL_REV[:12]}")
+        with tempfile.TemporaryDirectory(prefix="pd2_25d_install_") as tmp:
+            d2r = Path(tmp) / "d2r"
+            d2r_sha = d2r_extract(game, Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo))
+            return preflight(data, d2r, d2r_sha, mxl, cache, todo, a.stage1)
     # the D2R build stands for its files, so a current key reads no CASC; the map steps key the files themselves
     key = cache_key({".build.info": sha_bytes((game / ".build.info").read_bytes())}, data, MXL_REV,
                     json.dumps(U.PINS, sort_keys=True), todo)
