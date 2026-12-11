@@ -173,6 +173,7 @@ struct Rest {
 	uint32_t code, itemLevel, parentId;
 	int32_t count;
 	bool local;
+	D2RL::Network::PeerHandle peer;  // a remote owner's peer, checked to hold the filler when the rest was queued
 };
 Rest g_rests[MaxPending];
 int g_restCount = 0;
@@ -470,11 +471,11 @@ constexpr int SetItemStatNotifyOffset = -10;
 using SetItemStatNotifyFn = void (*)(Unit* item, void* client, uint8_t send, int32_t stat, int32_t value, uint16_t layer) noexcept;
 SetItemStatNotifyFn g_setItemStat = nullptr;
 
-// Game thread: the player a split or a rest is made for, or InvalidPlayerHandle when it left
-auto PlayerOf(uint32_t owner, bool local) noexcept -> D2RL::PlayerHandle {
+// Game thread: the player a rest is made for, or InvalidPlayerHandle when it left
+auto PlayerOf(net::PeerHandle peer, bool local) noexcept -> D2RL::PlayerHandle {
 	D2RL::PlayerHandle player = local ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
-	const net::PeerHandle peer = local ? net::InvalidPeerHandle : PeerOf(owner);
-	if (peer != net::InvalidPeerHandle && g_network->getPeerPlayer(g_context, g_channel, peer, &player) != net::Result::Success) {
+	if (!local && (peer == net::InvalidPeerHandle ||
+	               g_network->getPeerPlayer(g_context, g_channel, peer, &player) != net::Result::Success)) {
 		player = D2RL::InvalidPlayerHandle;
 	}
 	return player;
@@ -495,7 +496,7 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 	}
 	for (int i = 0; i < count; ++i) {
 		const Rest& r = rests[i];
-		const D2RL::PlayerHandle player = PlayerOf(r.owner, r.local);
+		const D2RL::PlayerHandle player = PlayerOf(r.peer, r.local);
 		D2RL::ItemHandle held = D2RL::InvalidItemHandle;
 		const bool cursorEmpty = player != D2RL::InvalidPlayerHandle &&
 		                         !(g_inventory->getCursorItem(context, player, &held) == D2RL::Inventory::Result::Success &&
@@ -543,15 +544,29 @@ struct Ports {
 	uint8_t flag;
 	uint32_t owner;
 	bool local;
+	net::PeerHandle peer = net::InvalidPeerHandle;  // Prepare: a remote owner's peer, once it is shown to hold the filler
 
 	auto AlreadySplit() noexcept -> bool {
 		std::lock_guard<std::mutex> lock(g_restLock);
 		return g_splitFillers.Has(fillerId);
 	}
+	// A client names its own unit id and the host cannot check that claim (OnHostMessage), so the peer named for a remote
+	// owner must be the player holding this filler on its cursor. Otherwise a false claim would take another player's rest.
+	auto PeerHoldsFiller() noexcept -> bool {
+		peer = PeerOf(owner);
+		D2RL::PlayerHandle claimed = D2RL::InvalidPlayerHandle;
+		D2RL::ItemHandle held = D2RL::InvalidItemHandle;
+		D2RL::Items::ItemInfo info {.structSize = D2RL::Items::ItemInfoSize};
+		const bool read = peer != net::InvalidPeerHandle &&
+		                  g_network->getPeerPlayer(g_context, g_channel, peer, &claimed) == net::Result::Success &&
+		                  g_inventory->getCursorItem(g_context, claimed, &held) == D2RL::Inventory::Result::Success &&
+		                  held != D2RL::InvalidItemHandle && g_items->getItemInfo(g_context, held, &info) == D2RL::Items::Result::Success;
+		return pd2::socketstack::HoldsFiller(read, info.runtimeId, fillerId);
+	}
 	auto Prepare() noexcept -> bool {
 		if (g_setItemStat == nullptr || client == nullptr ||
-		    (local ? g_localPlayer == D2RL::InvalidPlayerHandle : PeerOf(owner) == net::InvalidPeerHandle)) {
-			return false;  // no quantity write, or the job could not name the player to make the rest for
+		    (local ? g_localPlayer == D2RL::InvalidPlayerHandle : !PeerHoldsFiller())) {
+			return false;  // no quantity write, or the job could not name the player holding the stack
 		}
 		std::lock_guard<std::mutex> lock(g_restLock);
 		if (g_restCount >= MaxPending) {
@@ -578,7 +593,7 @@ struct Ports {
 	}
 	void Queue(int32_t rest) noexcept {
 		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(filler),
-		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemLevel)(filler), parentId, rest, local};
+		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemLevel)(filler), parentId, rest, local, peer};
 		std::lock_guard<std::mutex> lock(g_restLock);
 		if (g_restCount < MaxPending) {  // Prepare saw room, and only the game thread queues
 			g_rests[g_restCount++] = r;
@@ -605,7 +620,7 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 		break;
 	case pd2::socketstack::Path::Whole:
 		if (plog::Sample(g_whole)) {
-			plog::Warn("sockets: player %u's stack of %d socketed whole (no quantity write, player or job slot), insert %d", owner, quantity,
+			plog::Warn("sockets: player %u's stack of %d socketed whole (no quantity write, no player holding it, or no job slot), insert %d", owner, quantity,
 			           decision.result);
 		}
 		break;

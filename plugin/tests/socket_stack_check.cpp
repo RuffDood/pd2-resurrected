@@ -67,6 +67,9 @@ int main() {
 	check("a single goes straight in", !SocketsOne(1, true) && !SocketsOne(0, true));
 	check("a stack on the cursor sockets one", SocketsOne(10, true));
 	check("a socketed child loaded from a save is never split", !SocketsOne(10, false));
+	check("a peer holding the filler on its cursor gets its rest", HoldsFiller(true, 7, 7));
+	check("a peer that falsely claims the owner's unit id holds another item: no rest", !HoldsFiller(true, 8, 7));
+	check("a peer whose cursor cannot be read gets no rest", !HoldsFiller(false, 7, 7));
 
 	const World one = Run({});
 	check("a held stack of 10: one in the socket, nine queued, nothing on the cursor",

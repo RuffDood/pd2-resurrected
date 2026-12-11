@@ -21,6 +21,13 @@ constexpr auto SocketsOne(int32_t quantity, bool onCursor) noexcept -> bool {
 	return onCursor && quantity > 1;
 }
 
+// Whether the player a remote owner's peer resolves to holds the filler on its cursor: `read` when its cursor item was
+// read, `heldId` that item's unit id. A client names its own unit id unchecked, so a false claim fails here and the stack
+// sockets whole instead of cutting another player's stack and giving the claimant its rest.
+constexpr auto HoldsFiller(bool read, uint32_t heldId, uint32_t fillerId) noexcept -> bool {
+	return read && heldId == fillerId;
+}
+
 enum class Path : uint8_t {
 	Native,    // not a held stack: D2R's insert, unchanged
 	Whole,     // no rest job could be prepared: D2R's insert, unchanged (the whole stack goes in, as before #2119)
