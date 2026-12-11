@@ -19,8 +19,11 @@ the empty cursor, else on the ground).
    - The local player's handle comes from `LocalPlayerReady`.
    - A joined player's handle comes from its peer (`getPeerPlayer`). Each client's core-rules opens a private SDK network
      channel (`ChannelId` 1, token `PD2R2119`) once its player is ready, and names its player unit id to the host. The host
-     keeps unit id -> peer, cleared when a game starts; the first claim of an id wins.
-3. With no job possible (no stat write found, a joined player with no known peer, or a full queue of 16) D2R's insert runs
+     keeps unit id -> peer, cleared when a game starts; the first claim of an id wins. Before the quantity write, the hook
+     checks that the claimed peer's player holds this filler on its cursor (`socket_stack.h` `HoldsFiller`) and queues
+     the rest for that peer.
+3. With no job possible (no stat write found, a joined player whose claimed peer does not hold the filler, or a full
+   queue of 16) D2R's insert runs
    unchanged and the whole stack goes in the socket, as before #2119. If D2R's insert itself refuses after the write, the
    quantity is written back and nothing is queued.
 
@@ -58,8 +61,10 @@ stacks D2R's insert refused after the write.
   later (`0x4b1a29`), so the socketed unit must stay the packet's filler id: never socket a substitute unit. The replay
   inserts the same filler again and reads its quantity, so the hook remembers each split filler id (`SplitFillers`, 32,
   cleared when a game starts): a replay writes 1 and queues no second rest.
-- **Multiplayer trust.** The SDK cannot map a `PlayerHandle` back to a unit id, so a client's claim is not checked. First
-  claim wins, so a modified client can only claim an id nobody holds yet.
+- **Multiplayer trust.** The SDK cannot map a `PlayerHandle` back to a unit id, so the claim itself is not checked, and
+  a modified client can claim another player's id before that player does. Ownership is checked per click instead: the
+  claimed peer's player must hold the filler on its cursor, else the stack sockets whole. The rest goes to that checked
+  peer, never to a fresh unit id lookup.
 - **Matching plugin sets.** A TCP/IP client with a different plugin set (or plugin versions) than the host could not join.
   Test slots must carry the same companions before a hosted check.
 
