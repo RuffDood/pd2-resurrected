@@ -10,4 +10,3 @@ Part of the [deviation list](README.md) index.
 | Deviation | Status | Why | Work item |
 |---|---|---|---|
 | Loot allocation | not yet | stand-in: D2R's own behaviour | [#2127](https://github.com/synpoox/pd2-resurrected/issues/2127) |
-| Native dungeons: the boss blockers are blank | not yet | stand-in: blank OperateFn 9 (`merge/standins.tsv`): PD2's barriers lock a dungeon's boss until it dies; the boss swap itself is built (`maps/native_area.h`) | [#533](https://github.com/synpoox/pd2-resurrected/issues/533) |
