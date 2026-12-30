@@ -68,6 +68,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [pd2/unported-rows.md](pd2/unported-rows.md) — The remaining unported rows in the port
 - [pd2/summon-ai.md](pd2/summon-ai.md) — PD2's summon AI changes
 - [contributions/ascendant-assets.md](contributions/ascendant-assets.md) — RuffnecKk's Dark and Light Ascendant assets
+- [contributions/ground-models.md](contributions/ground-models.md) — 3D ground models for 79 mod items: contents, origin and how to add one
 - [contributions/pathways.md](contributions/pathways.md) — Contribution pathways
 
 ## Process and tooling

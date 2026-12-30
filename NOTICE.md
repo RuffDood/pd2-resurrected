@@ -37,6 +37,8 @@ It does **not** cover, and grants no rights to:
   They are derived from Blizzard and PD2 art, so the MIT license does not cover them. The unique item icons in
   [`merge/art/unique-icons/`](merge/art/unique-icons/README.md) (contributed by RuffDood) are also made with it, from Blizzard's art,
   and the MIT license does not cover them either.
+- **Ground models** of 79 mod items (contributed by RuffDood): shaped and coloured from the item icons, in a container copied from
+  one of D2R's own model files, so the MIT license does not cover them ([`docs/contributions/ground-models.md`](docs/contributions/ground-models.md)).
 
 | Companion | Source | Author | License |
 |---|---|---|---|

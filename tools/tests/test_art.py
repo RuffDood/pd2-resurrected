@@ -221,7 +221,7 @@ class GroundGraphicTests(unittest.TestCase):
 
         def model(code):
             return (self.GEN / "hd/items/misc" / f"{entries[code]}.json").read_text("utf-8")
-        for code, want in (("r01s", "/rune/"), ("gpvs", "/gem/"), ("lbox", "horadric_cube")):
+        for code, want in (("r01s", "/rune/"), ("gpvs", "/gem/"), ("lbox", "pd2/invlbox/invlbox.model")):
             self.assertIn(want, model(code), code)
 
 

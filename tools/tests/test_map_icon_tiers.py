@@ -1,4 +1,4 @@
-"""Maps keep their tier's icon paths and share the dropped scroll model."""
+"""Maps keep their tier's icon paths, and each drops as its own medallion model."""
 import json
 import re
 import struct
@@ -19,13 +19,13 @@ class MapIconTiers(unittest.TestCase):
     def test_icon_path_matches_tier(self):
         maps = {r["code"]: r for r in rows("misc") if re.fullmatch(r"m\d\d", r["code"])}
         items = {k: v["asset"] for e in json.loads((ROOT / "files/data/hd/items/items.json").read_text("utf-8")) for k, v in e.items() if k in maps}
-        ice = (PD2 / "cartoicon_white_01.json").read_bytes()
         for code, row in maps.items():
             icon = row["invfile"]
             color = ICON_PREFIX[row["type"]]
             self.assertRegex(icon, rf"^cartoicon_{color}_\d\d$", code)
             self.assertEqual(items.get(code), "pd2/" + icon, code)
-            self.assertEqual((PD2 / (icon + ".json")).read_bytes(), ice, code)
+            unit = json.loads((PD2 / (icon + ".json")).read_text("utf-8"))
+            self.assertEqual(unit["dependencies"]["models"], [{"path": f"data/hd/items/misc/pd2/{icon}/{icon}.model"}], code)
         self.assertEqual(len({r["invfile"] for r in maps.values()}), len(maps), "icons must be unique")
 
     def test_dungeon_and_unique_art_has_distinct_centered_sprites(self):
